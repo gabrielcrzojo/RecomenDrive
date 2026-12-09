@@ -3,13 +3,25 @@ name: Tarefa
 about: Planejar uma entrega verificável
 title: 'chore: '
 ---
-<!-- Escolha feat:, fix:, docs: ou chore: no título. -->
+<!-- Use feat:, fix:, docs: ou chore: seguido de um verbo no infinitivo. -->
 ## Resumo
 
+<!-- Descreva o problema, a entrega e o resultado esperado. -->
+
 ## Instruções
-<!-- Contexto, requisitos, dependências e limites. -->
+
+### Contexto e escopo
+
+<!-- Informe o ID RD, os requisitos, as dependências e os limites da entrega. -->
+
+### Implementação
+
+<!-- Identifique os pontos de entrada, as regras e os cenários de erro aplicáveis. -->
+
 ### Critérios de aceite
-- [ ] Descreva um resultado observável.
+
+- [ ] Descreva uma condição, uma ação e um resultado observável.
 
 ### Validação e evidências
-<!-- Comandos, resultado esperado e links. -->
+
+<!-- Informe os comandos ou cenários de teste e as evidências esperadas. -->
