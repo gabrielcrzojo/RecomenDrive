@@ -1,8 +1,10 @@
-<!-- Use Closes #N quando o merge concluir a issue ou Refs #N para entregas parciais. -->
+## Resumo
+
+<!-- Explique o problema e o resultado da mudança em poucas frases. -->
 
 ## Alterações
 
-<!-- Explique o objetivo e descreva as mudanças relevantes. -->
+<!-- Liste as mudanças que o revisor precisa conferir. -->
 
 ## Documentação
 
@@ -11,3 +13,7 @@
 ## Validação e evidências
 
 <!-- Registre os comandos, resultados, verificações manuais e pendências. -->
+
+## Issues relacionadas
+
+<!-- Use Closes #N quando o merge concluir a issue ou Refs #N para entregas parciais. Remova a seção se não houver issues relacionadas. -->
