@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "lint": "eslint src",
+    "lint": "eslint src \"docs-site/.vitepress/*.mts\"",
     "typecheck": "next typegen && tsc --noEmit",
     "build": "next build",
     "docs:build": "vitepress build docs-site",
@@ -19,14 +19,15 @@
     "react-dom": "^19"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "typescript": "^5.9",
     "eslint": "^9",
     "eslint-config-next": "^16",
+    "parse5": "^8.1.1",
     "tailwindcss": "^4",
-    "@tailwindcss/postcss": "^4",
+    "typescript": "^5.9",
     "vitepress": "^1.6"
   }
 }
