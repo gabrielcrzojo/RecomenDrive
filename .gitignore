@@ -8,3 +8,4 @@ next-env.d.ts
 docs-site/.vitepress/cache/
 docs-site/.vitepress/dist/
 .neon
+/test-results/

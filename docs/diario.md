@@ -11,3 +11,9 @@ A revisão da [RD-01](https://github.com/gabrielcrzojo/RecomenDrive/issues/1) re
 Na [RD-02](https://github.com/gabrielcrzojo/RecomenDrive/issues/2), `GET /api/health` retornou `200` no PostgreSQL 17 do Compose inicializado com volume vazio e nas branches Neon de produção e Preview, com a aplicação executada localmente. O endpoint retornou `503` após parar o Compose, com a URL ausente e com uma conexão sem resposta. O retorno a `200` após religar o Compose foi validado com a mesma instância da aplicação. `npm run build` passou com Turbopack em um contêiner Node.js 24.
 
 O build da Preview na Vercel concluiu com sucesso e o health retornou `{"status":"ok"}` com a credencial exclusiva da branch Neon `preview`. A URL usa a autenticação da Vercel. [Health da Preview](https://recomendrive-gx577zcop-gabrieldacruzteixeiraojo-6507.vercel.app/api/health)
+
+## 10/12/2026
+
+A RD-03 adicionou a migração, o importador transacional e a exportação por revisão. A suíte de integração passou em PostgreSQL 17 descartável. A instalação congelada, o lint, a verificação de tipos e o build da documentação passaram. O build padrão da aplicação passou em um contêiner Node.js 24 sem arquivos de ambiente. [RD-03](https://github.com/gabrielcrzojo/RecomenDrive/issues/3) · [Evidências do catálogo](./catalogo.md)
+
+A suíte do health passou a rodar junto com a do catálogo na configuração de CI. Na execução local com PostgreSQL 17, os 16 testes passaram. O endpoint retornou `503` em 2,51 s quando a resposta à consulta foi bloqueada e em 2,51 s quando o handshake ficou pendente. A mesma instância voltou a retornar `200` após a recuperação. O prazo de 5 s passou no teste com relógio simulado. [Escopo das verificações](./contribuicao.md#o-que-verificar-antes-do-pr)

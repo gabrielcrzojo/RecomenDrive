@@ -1,6 +1,6 @@
 # RecomenDrive
 
-[Planejamento](./planejamento.md) · [Diário](./diario.md) · [Contribuição](./contribuicao.md)
+[Planejamento](./planejamento.md) · [Catálogo](./catalogo.md) · [Diário](./diario.md) · [Contribuição](./contribuicao.md)
 
 ## Requisitos funcionais
 

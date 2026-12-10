@@ -18,6 +18,11 @@ Quando a mudança não exigir edição, indique no PR quais referências você c
 ## O que verificar antes do PR
 
 - Execute a instalação congelada, o lint, a verificação de tipos e os builds da aplicação e da documentação.
+- Rode `pnpm test` após o build da aplicação com PostgreSQL 17 de teste. A CI executa o health e o importador em pull requests e pushes para `main`.
 - Exercite o comportamento afetado e registre os passos e resultados.
 - Confira os links internos. Para referenciar uma seção, use a âncora do título publicado.
 - Vincule a issue e liste os documentos alterados ou conferidos. Registre eventuais verificações pendentes.
+
+### Testes de navegador
+
+A CI roda a suíte Playwright com Chromium sobre a aplicação compilada. A página inicial em tela estreita e o health com banco indisponível são os primeiros cenários. Quando o formulário entrar, a suíte poderá cobrir busca manual, correção de filtros, resultado vazio e falha da busca textual com o adaptador de IA simulado. [RNF-06](./requisitos.md#rnf-06) · [Guia oficial do Next.js](https://nextjs.org/docs/app/guides/testing/playwright)

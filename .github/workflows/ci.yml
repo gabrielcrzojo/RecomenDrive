@@ -8,6 +8,20 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: recomendrive
+          POSTGRES_PASSWORD: recomendrive-test
+          POSTGRES_DB: recomendrive_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U recomendrive -d recomendrive_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -20,3 +34,11 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
       - run: pnpm docs:build
+      - name: Testar health e importação com PostgreSQL 17
+        run: pnpm test
+        env:
+          TEST_DATABASE_URL: postgresql://recomendrive:recomendrive-test@127.0.0.1:${{ job.services.postgres.ports[5432] }}/recomendrive_test
+      - name: Instalar Chromium para Playwright
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Testar a aplicação no navegador
+        run: pnpm test:e2e
