@@ -1,0 +1,1103 @@
+{
+  "id": "c223f152-1127-4f50-a56f-b5bc0e77bd67",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.catalog_evidence": {
+      "name": "catalog_evidence",
+      "schema": "",
+      "columns": {
+        "revision_id": {
+          "name": "revision_id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_id": {
+          "name": "version_id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_id": {
+          "name": "source_id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "field": {
+          "name": "field",
+          "type": "catalog_evidence_field",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reference_date": {
+          "name": "reference_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "collected_date": {
+          "name": "collected_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "market": {
+          "name": "market",
+          "type": "varchar(2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model_year": {
+          "name": "model_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "variant": {
+          "name": "variant",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "raw_value": {
+          "name": "raw_value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "raw_unit": {
+          "name": "raw_unit",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "normalized_value": {
+          "name": "normalized_value",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "normalized_unit": {
+          "name": "normalized_unit",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "methodology": {
+          "name": "methodology",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "condition": {
+          "name": "condition",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "value_state": {
+          "name": "value_state",
+          "type": "catalog_value_state",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "review_status": {
+          "name": "review_status",
+          "type": "catalog_review_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "selected": {
+          "name": "selected",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "review_note": {
+          "name": "review_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price_type": {
+          "name": "price_type",
+          "type": "catalog_price_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "amount_cents": {
+          "name": "amount_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "region": {
+          "name": "region",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fuel": {
+          "name": "fuel",
+          "type": "catalog_fuel",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cycle": {
+          "name": "cycle",
+          "type": "catalog_cycle",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "protocol": {
+          "name": "protocol",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "catalog_evidence_selected_field": {
+          "name": "catalog_evidence_selected_field",
+          "columns": [
+            {
+              "expression": "revision_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "version_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "field",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"catalog_evidence\".\"selected\" AND \"catalog_evidence\".\"field\" NOT IN ('price', 'consumption', 'range')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "catalog_evidence_selected_price": {
+          "name": "catalog_evidence_selected_price",
+          "columns": [
+            {
+              "expression": "revision_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "version_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "price_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "coalesce(lower(\"region\"), '')",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"catalog_evidence\".\"selected\" AND \"catalog_evidence\".\"field\" = 'price'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "catalog_evidence_selected_energy": {
+          "name": "catalog_evidence_selected_energy",
+          "columns": [
+            {
+              "expression": "revision_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "version_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "field",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "fuel",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "cycle",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "normalized_unit",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"protocol\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"catalog_evidence\".\"selected\" AND \"catalog_evidence\".\"field\" IN ('consumption', 'range')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "catalog_evidence_revision_id_catalog_revisions_id_fk": {
+          "name": "catalog_evidence_revision_id_catalog_revisions_id_fk",
+          "tableFrom": "catalog_evidence",
+          "tableTo": "catalog_revisions",
+          "columnsFrom": [
+            "revision_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "catalog_evidence_version_year_fk": {
+          "name": "catalog_evidence_version_year_fk",
+          "tableFrom": "catalog_evidence",
+          "tableTo": "catalog_versions",
+          "columnsFrom": [
+            "revision_id",
+            "version_id",
+            "model_year"
+          ],
+          "columnsTo": [
+            "revision_id",
+            "id",
+            "model_year"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "catalog_evidence_source_fk": {
+          "name": "catalog_evidence_source_fk",
+          "tableFrom": "catalog_evidence",
+          "tableTo": "catalog_sources",
+          "columnsFrom": [
+            "revision_id",
+            "source_id"
+          ],
+          "columnsTo": [
+            "revision_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "catalog_evidence_revision_id_id_pk": {
+          "name": "catalog_evidence_revision_id_id_pk",
+          "columns": [
+            "revision_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "catalog_evidence_id_format": {
+          "name": "catalog_evidence_id_format",
+          "value": "\"catalog_evidence\".\"id\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"
+        },
+        "catalog_evidence_market": {
+          "name": "catalog_evidence_market",
+          "value": "\"catalog_evidence\".\"market\" = 'BR'"
+        },
+        "catalog_evidence_raw_value": {
+          "name": "catalog_evidence_raw_value",
+          "value": "\"catalog_evidence\".\"value_state\" = 'unknown' OR \"catalog_evidence\".\"raw_value\" IS NOT NULL"
+        },
+        "catalog_evidence_selected_review": {
+          "name": "catalog_evidence_selected_review",
+          "value": "NOT \"catalog_evidence\".\"selected\" OR\n    (\"catalog_evidence\".\"review_status\" = 'verified' AND \"catalog_evidence\".\"value_state\" <> 'unknown')"
+        },
+        "catalog_evidence_equipment_state": {
+          "name": "catalog_evidence_equipment_state",
+          "value": "\"catalog_evidence\".\"field\" = 'isofix' OR \"catalog_evidence\".\"value_state\" NOT IN ('optional', 'absent')"
+        },
+        "catalog_evidence_normalized_value": {
+          "name": "catalog_evidence_normalized_value",
+          "value": "(CASE WHEN \"catalog_evidence\".\"field\" = 'price'\n    THEN (\"catalog_evidence\".\"amount_cents\" IS NOT NULL) = (\"catalog_evidence\".\"value_state\" = 'known') AND \"catalog_evidence\".\"normalized_value\" IS NULL\n    ELSE (\"catalog_evidence\".\"normalized_value\" IS NOT NULL) = (\"catalog_evidence\".\"value_state\" = 'known') END)\n    AND (\"catalog_evidence\".\"normalized_value\" IS NULL OR jsonb_typeof(\"catalog_evidence\".\"normalized_value\") IN ('number', 'string', 'boolean'))"
+        },
+        "catalog_evidence_normalized_domain": {
+          "name": "catalog_evidence_normalized_domain",
+          "value": "CASE\n    WHEN \"catalog_evidence\".\"value_state\" <> 'known' OR \"catalog_evidence\".\"field\" = 'price' THEN true\n    WHEN \"catalog_evidence\".\"field\" IN ('model_year', 'seats', 'payload', 'trunk', 'length', 'width', 'height',\n      'wheelbase', 'power', 'top_speed', 'zero_to_hundred', 'consumption', 'range') THEN\n      CASE WHEN jsonb_typeof(\"catalog_evidence\".\"normalized_value\") = 'number' THEN\n        CASE\n          WHEN \"catalog_evidence\".\"field\" = 'model_year' THEN\n            (\"catalog_evidence\".\"normalized_value\" #>> '{}')::numeric BETWEEN 1886 AND 9999\n            AND mod((\"catalog_evidence\".\"normalized_value\" #>> '{}')::numeric, 1) = 0\n          WHEN \"catalog_evidence\".\"field\" = 'seats' THEN (\"catalog_evidence\".\"normalized_value\" #>> '{}')::numeric > 0\n            AND mod((\"catalog_evidence\".\"normalized_value\" #>> '{}')::numeric, 1) = 0\n          WHEN \"catalog_evidence\".\"field\" IN ('payload', 'trunk') THEN (\"catalog_evidence\".\"normalized_value\" #>> '{}')::numeric >= 0\n          ELSE (\"catalog_evidence\".\"normalized_value\" #>> '{}')::numeric > 0\n        END\n      ELSE false END\n    WHEN \"catalog_evidence\".\"field\" = 'isofix' THEN \"catalog_evidence\".\"normalized_value\" = 'true'::jsonb\n    ELSE jsonb_typeof(\"catalog_evidence\".\"normalized_value\") = 'string' END"
+        },
+        "catalog_evidence_price": {
+          "name": "catalog_evidence_price",
+          "value": "CASE WHEN \"catalog_evidence\".\"field\" = 'price'\n    THEN \"catalog_evidence\".\"price_type\" IS NOT NULL AND \"catalog_evidence\".\"reference_date\" IS NOT NULL\n      AND (\"catalog_evidence\".\"amount_cents\" IS NULL OR \"catalog_evidence\".\"amount_cents\" > 0)\n    ELSE \"catalog_evidence\".\"price_type\" IS NULL AND \"catalog_evidence\".\"amount_cents\" IS NULL AND \"catalog_evidence\".\"region\" IS NULL END"
+        },
+        "catalog_evidence_energy": {
+          "name": "catalog_evidence_energy",
+          "value": "CASE WHEN \"catalog_evidence\".\"field\" IN ('consumption', 'range')\n    THEN \"catalog_evidence\".\"fuel\" IS NOT NULL AND \"catalog_evidence\".\"cycle\" IS NOT NULL\n      AND \"catalog_evidence\".\"protocol\" IS NOT NULL AND \"catalog_evidence\".\"normalized_unit\" IS NOT NULL\n    ELSE \"catalog_evidence\".\"fuel\" IS NULL AND \"catalog_evidence\".\"cycle\" IS NULL AND \"catalog_evidence\".\"protocol\" IS NULL END"
+        },
+        "catalog_evidence_units": {
+          "name": "catalog_evidence_units",
+          "value": "CASE \"catalog_evidence\".\"field\"\n    WHEN 'consumption' THEN \"catalog_evidence\".\"normalized_unit\" IN ('km/L', 'L/100km', 'km/kWh', 'Wh/km', 'kWh/100km', 'MJ/km', 'km/kg', 'kg/100km', 'km/m³', 'm³/100km')\n    WHEN 'range' THEN \"catalog_evidence\".\"normalized_unit\" IS NOT DISTINCT FROM 'km'\n    WHEN 'payload' THEN \"catalog_evidence\".\"normalized_unit\" IS NOT DISTINCT FROM 'kg'\n    WHEN 'trunk' THEN \"catalog_evidence\".\"normalized_unit\" IS NOT DISTINCT FROM 'L'\n    WHEN 'length' THEN \"catalog_evidence\".\"normalized_unit\" IS NOT DISTINCT FROM 'mm'\n    WHEN 'width' THEN \"catalog_evidence\".\"normalized_unit\" IS NOT DISTINCT FROM 'mm'\n    WHEN 'height' THEN \"catalog_evidence\".\"normalized_unit\" IS NOT DISTINCT FROM 'mm'\n    WHEN 'wheelbase' THEN \"catalog_evidence\".\"normalized_unit\" IS NOT DISTINCT FROM 'mm'\n    WHEN 'power' THEN \"catalog_evidence\".\"normalized_unit\" IS NOT DISTINCT FROM 'kW'\n    WHEN 'top_speed' THEN \"catalog_evidence\".\"normalized_unit\" IS NOT DISTINCT FROM 'km/h'\n    WHEN 'zero_to_hundred' THEN \"catalog_evidence\".\"normalized_unit\" IS NOT DISTINCT FROM 's'\n    ELSE \"catalog_evidence\".\"normalized_unit\" IS NULL END"
+        },
+        "catalog_evidence_performance_condition": {
+          "name": "catalog_evidence_performance_condition",
+          "value": "\"catalog_evidence\".\"field\" NOT IN ('power', 'top_speed', 'zero_to_hundred')\n    OR \"catalog_evidence\".\"value_state\" <> 'known' OR \"catalog_evidence\".\"condition\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.catalog_media": {
+      "name": "catalog_media",
+      "schema": "",
+      "columns": {
+        "revision_id": {
+          "name": "revision_id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_id": {
+          "name": "version_id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_id": {
+          "name": "source_id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "catalog_media_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "review_status": {
+          "name": "review_status",
+          "type": "catalog_review_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "compatibility_notes": {
+          "name": "compatibility_notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "catalog_media_revision_id_catalog_revisions_id_fk": {
+          "name": "catalog_media_revision_id_catalog_revisions_id_fk",
+          "tableFrom": "catalog_media",
+          "tableTo": "catalog_revisions",
+          "columnsFrom": [
+            "revision_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "catalog_media_version_fk": {
+          "name": "catalog_media_version_fk",
+          "tableFrom": "catalog_media",
+          "tableTo": "catalog_versions",
+          "columnsFrom": [
+            "revision_id",
+            "version_id"
+          ],
+          "columnsTo": [
+            "revision_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "catalog_media_source_fk": {
+          "name": "catalog_media_source_fk",
+          "tableFrom": "catalog_media",
+          "tableTo": "catalog_sources",
+          "columnsFrom": [
+            "revision_id",
+            "source_id"
+          ],
+          "columnsTo": [
+            "revision_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "catalog_media_revision_id_id_pk": {
+          "name": "catalog_media_revision_id_id_pk",
+          "columns": [
+            "revision_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "catalog_media_id_format": {
+          "name": "catalog_media_id_format",
+          "value": "\"catalog_media\".\"id\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"
+        },
+        "catalog_media_active_review": {
+          "name": "catalog_media_active_review",
+          "value": "NOT \"catalog_media\".\"active\" OR \"catalog_media\".\"review_status\" = 'verified'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.catalog_models": {
+      "name": "catalog_models",
+      "schema": "",
+      "columns": {
+        "revision_id": {
+          "name": "revision_id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make": {
+          "name": "make",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "catalog_model_identity": {
+          "name": "catalog_model_identity",
+          "columns": [
+            {
+              "expression": "revision_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"make\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"name\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "catalog_models_revision_id_catalog_revisions_id_fk": {
+          "name": "catalog_models_revision_id_catalog_revisions_id_fk",
+          "tableFrom": "catalog_models",
+          "tableTo": "catalog_revisions",
+          "columnsFrom": [
+            "revision_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "catalog_models_revision_id_id_pk": {
+          "name": "catalog_models_revision_id_id_pk",
+          "columns": [
+            "revision_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "catalog_model_id_format": {
+          "name": "catalog_model_id_format",
+          "value": "\"catalog_models\".\"id\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.catalog_publication": {
+      "name": "catalog_publication",
+      "schema": "",
+      "columns": {
+        "singleton": {
+          "name": "singleton",
+          "type": "boolean",
+          "primaryKey": true,
+          "notNull": true,
+          "default": true
+        },
+        "revision_id": {
+          "name": "revision_id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "catalog_publication_revision_id_catalog_revisions_id_fk": {
+          "name": "catalog_publication_revision_id_catalog_revisions_id_fk",
+          "tableFrom": "catalog_publication",
+          "tableTo": "catalog_revisions",
+          "columnsFrom": [
+            "revision_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "catalog_publication_singleton": {
+          "name": "catalog_publication_singleton",
+          "value": "\"catalog_publication\".\"singleton\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.catalog_revisions": {
+      "name": "catalog_revisions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(96)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "batch_hash": {
+          "name": "batch_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "catalog_revision_parent_fk": {
+          "name": "catalog_revision_parent_fk",
+          "tableFrom": "catalog_revisions",
+          "tableTo": "catalog_revisions",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "catalog_revision_id_format": {
+          "name": "catalog_revision_id_format",
+          "value": "\"catalog_revisions\".\"id\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"
+        },
+        "catalog_revision_hash_format": {
+          "name": "catalog_revision_hash_format",
+          "value": "\"catalog_revisions\".\"batch_hash\" ~ '^[0-9a-f]{64}$'"
+        },
+        "catalog_revision_parent_distinct": {
+          "name": "catalog_revision_parent_distinct",
+          "value": "\"catalog_revisions\".\"id\" <> \"catalog_revisions\".\"parent_id\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.catalog_sources": {
+      "name": "catalog_sources",
+      "schema": "",
+      "columns": {
+        "revision_id": {
+          "name": "revision_id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "catalog_source_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "publisher": {
+          "name": "publisher",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "catalog_sources_revision_id_catalog_revisions_id_fk": {
+          "name": "catalog_sources_revision_id_catalog_revisions_id_fk",
+          "tableFrom": "catalog_sources",
+          "tableTo": "catalog_revisions",
+          "columnsFrom": [
+            "revision_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "catalog_sources_revision_id_id_pk": {
+          "name": "catalog_sources_revision_id_id_pk",
+          "columns": [
+            "revision_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "catalog_source_id_format": {
+          "name": "catalog_source_id_format",
+          "value": "\"catalog_sources\".\"id\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.catalog_versions": {
+      "name": "catalog_versions",
+      "schema": "",
+      "columns": {
+        "revision_id": {
+          "name": "revision_id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model_id": {
+          "name": "model_id",
+          "type": "varchar(96)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "generation": {
+          "name": "generation",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model_year": {
+          "name": "model_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "engine": {
+          "name": "engine",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "transmission": {
+          "name": "transmission",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trim": {
+          "name": "trim",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "catalog_version_identity": {
+          "name": "catalog_version_identity",
+          "columns": [
+            {
+              "expression": "revision_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "model_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"generation\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "model_year",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"engine\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"transmission\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"trim\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "catalog_versions_revision_id_catalog_revisions_id_fk": {
+          "name": "catalog_versions_revision_id_catalog_revisions_id_fk",
+          "tableFrom": "catalog_versions",
+          "tableTo": "catalog_revisions",
+          "columnsFrom": [
+            "revision_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "catalog_version_model_fk": {
+          "name": "catalog_version_model_fk",
+          "tableFrom": "catalog_versions",
+          "tableTo": "catalog_models",
+          "columnsFrom": [
+            "revision_id",
+            "model_id"
+          ],
+          "columnsTo": [
+            "revision_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "catalog_versions_revision_id_id_pk": {
+          "name": "catalog_versions_revision_id_id_pk",
+          "columns": [
+            "revision_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "catalog_version_year_key": {
+          "name": "catalog_version_year_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "revision_id",
+            "id",
+            "model_year"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "catalog_version_id_format": {
+          "name": "catalog_version_id_format",
+          "value": "\"catalog_versions\".\"id\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"
+        },
+        "catalog_version_year_domain": {
+          "name": "catalog_version_year_domain",
+          "value": "\"catalog_versions\".\"model_year\" BETWEEN 1886 AND 9999"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.catalog_cycle": {
+      "name": "catalog_cycle",
+      "schema": "public",
+      "values": [
+        "city",
+        "highway",
+        "combined",
+        "other"
+      ]
+    },
+    "public.catalog_evidence_field": {
+      "name": "catalog_evidence_field",
+      "schema": "public",
+      "values": [
+        "make",
+        "model",
+        "generation",
+        "model_year",
+        "engine",
+        "transmission",
+        "transmission_type",
+        "trim",
+        "availability",
+        "body_style",
+        "propulsion",
+        "energy_carrier",
+        "seats",
+        "isofix",
+        "payload",
+        "trunk",
+        "length",
+        "width",
+        "height",
+        "wheelbase",
+        "power",
+        "top_speed",
+        "zero_to_hundred",
+        "price",
+        "consumption",
+        "range"
+      ]
+    },
+    "public.catalog_fuel": {
+      "name": "catalog_fuel",
+      "schema": "public",
+      "values": [
+        "gasoline",
+        "ethanol",
+        "diesel",
+        "electricity",
+        "natural_gas",
+        "hydrogen"
+      ]
+    },
+    "public.catalog_media_kind": {
+      "name": "catalog_media_kind",
+      "schema": "public",
+      "values": [
+        "photo",
+        "cover",
+        "glb"
+      ]
+    },
+    "public.catalog_price_type": {
+      "name": "catalog_price_type",
+      "schema": "public",
+      "values": [
+        "list",
+        "fipe",
+        "offer"
+      ]
+    },
+    "public.catalog_review_status": {
+      "name": "catalog_review_status",
+      "schema": "public",
+      "values": [
+        "pending",
+        "verified",
+        "rejected"
+      ]
+    },
+    "public.catalog_source_kind": {
+      "name": "catalog_source_kind",
+      "schema": "public",
+      "values": [
+        "manufacturer",
+        "inmetro",
+        "fipe",
+        "dealer",
+        "press",
+        "other"
+      ]
+    },
+    "public.catalog_value_state": {
+      "name": "catalog_value_state",
+      "schema": "public",
+      "values": [
+        "known",
+        "unknown",
+        "not_applicable",
+        "optional",
+        "absent"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

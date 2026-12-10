@@ -63,7 +63,22 @@ Na Vercel, use **Settings → Environment Variables** para configurar `DATABASE_
 
 ### Health do banco
 
-Com a aplicação em execução, rode `curl -i http://localhost:3000/api/health`. A rota executa `SELECT 1` a cada requisição e retorna `200` com `{"status":"ok"}` quando o banco responde. Se a URL estiver ausente ou o banco estiver indisponível, retorna `503` com `{"status":"unavailable"}`. A aquisição da conexão e a consulta têm limite de 2,5 s cada, somando até 5 s para a comunicação com o banco. Em caso de `503`, confira a variável do ambiente, o status do serviço no Compose ou da branch no Neon e a disponibilidade de um deploy com a configuração atualizada.
+Com a aplicação em execução, rode `curl -i http://localhost:3000/api/health`. A rota executa `SELECT 1` a cada requisição e retorna `200` com `{"status":"ok"}` quando o banco responde. Se a URL estiver ausente, o banco estiver indisponível ou a verificação expirar, retorna `503` com `{"status":"unavailable"}`.
+
+O driver limita a aquisição da conexão e a consulta a 2,5 s por etapa. A rota também aplica um prazo global de 5 s para a verificação, contado a partir do início do handler. O tempo observado pelo cliente inclui a rede, o início da aplicação e o agendamento do Node.js. Em caso de `503`, confira a variável do ambiente, o status do serviço no Compose ou da branch no Neon e a disponibilidade de um deploy com a configuração atualizada.
+
+## Manutenção do catálogo
+
+Defina `DATABASE_URL_UNPOOLED` no terminal de manutenção com a URL direta e a credencial de escrita do banco escolhido. Para experimentar, use um banco local ou de teste e a fixture. [Lote sintético](data/fixtures/catalogo-sintetico.json)
+
+```sh
+pnpm catalog:migrate
+pnpm catalog:import data/fixtures/catalogo-sintetico.json --revision sintetica-1 --dry-run
+pnpm catalog:import data/fixtures/catalogo-sintetico.json --revision sintetica-1
+pnpm --silent catalog:export --revision sintetica-1 > /tmp/catalogo-sintetico-exportado.json
+```
+
+`catalog:export` sem `--revision` exporta a revisão atual. Ao mudar o schema, execute `pnpm catalog:generate --name <nome>` e versione o SQL e os metadados gerados. [Contrato do lote](data/README.md)
 
 ## Verificações
 
@@ -101,12 +116,40 @@ Para visualizar o resultado estático, execute o comando abaixo e abra a URL inf
 pnpm docs:preview
 ```
 
+### Testes automatizados
+
+Com o PostgreSQL 17 local de teste em execução, defina `TEST_DATABASE_URL` com a URL TCP direta e uma credencial de teste com permissão para criar bancos. Rode o build da aplicação antes dos testes da rota.
+
+```sh
+pnpm build
+pnpm test
+```
+
+A CI usa um serviço PostgreSQL 17 descartável em cada execução. Cada suíte também tem um comando próprio.
+
+- `pnpm test:health` testa o prazo global com relógio simulado e o contrato HTTP contra a aplicação compilada e o PostgreSQL, incluindo ausência de configuração, lentidão de conexão e consulta, falha e recuperação. [Cenários do health](tests/health.integration.test.ts)
+- `pnpm test:catalog` testa o importador em um banco vazio com nome aleatório que a suíte remove ao final. Pode rodar antes do build da aplicação. [Cenários do catálogo](docs/catalogo.md#verificação)
+
+Para testar no navegador, instale o Chromium e execute a suíte após o build. A suíte inicia a aplicação local na porta 3100 com a conexão do banco desabilitada.
+
+```sh
+pnpm exec playwright install chromium
+pnpm build
+pnpm test:e2e
+```
+
+O teste no Chromium verifica que a página inicial está visível e cabe em uma tela estreita. A suíte de integração do health verifica o contrato HTTP. [Cenário do navegador](tests/e2e/smoke.spec.ts)
+
 ## Estrutura
 
 | Caminho | Responsabilidade |
 | --- | --- |
 | [`src/app/`](src/app/) | Rotas e layout do Next.js App Router |
 | [`src/server/`](src/server/) | Conexão PostgreSQL usada pelas rotas do servidor |
+| [`drizzle/`](drizzle/) | Migrações e histórico do schema |
+| [`data/`](data/) | Contrato, fixture sintética e exemplo de exportação |
+| [`scripts/`](scripts/) | Comandos de manutenção do catálogo |
+| [`tests/`](tests/) | Testes do health e do catálogo com PostgreSQL |
 | [`docs/`](docs/index.md) | Requisitos, decisões, planejamento e diário do projeto |
 | [`docs-site/.vitepress/`](docs-site/.vitepress/) | Configuração e validação do site estático |
 | [`.github/`](.github/) | CI e templates de issues e pull requests |

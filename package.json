@@ -1,17 +1,26 @@
 {
   "name": "recomendrive",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@10.28.2",
   "engines": {
     "node": "24.x"
   },
   "scripts": {
     "dev": "next dev",
-    "lint": "eslint src \"docs-site/.vitepress/*.mts\"",
+    "lint": "eslint src scripts tests drizzle.config.ts playwright.config.ts \"docs-site/.vitepress/*.mts\"",
     "typecheck": "next typegen && tsc --noEmit",
     "build": "next build",
     "docs:build": "vitepress build docs-site",
-    "docs:preview": "vitepress preview docs-site"
+    "docs:preview": "vitepress preview docs-site",
+    "catalog:generate": "drizzle-kit generate",
+    "catalog:migrate": "node scripts/catalog.ts migrate",
+    "catalog:import": "node scripts/catalog.ts import",
+    "catalog:export": "node scripts/catalog.ts export",
+    "test": "node --test tests/*.test.ts",
+    "test:catalog": "node --test tests/catalog.integration.test.ts",
+    "test:health": "node --test tests/health.integration.test.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@neon/config": "^1.14.18",
@@ -21,14 +30,17 @@
     "next": "^16",
     "pg": "^8.23.1",
     "react": "^19",
-    "react-dom": "^19"
+    "react-dom": "^19",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "^16",
     "parse5": "^8.1.1",
