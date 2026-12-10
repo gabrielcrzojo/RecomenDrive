@@ -14,13 +14,19 @@
     "docs:preview": "vitepress preview docs-site"
   },
   "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21",
+    "@vercel/functions": "^3.12.2",
+    "drizzle-orm": "^0.45.4",
     "next": "^16",
+    "pg": "^8.23.1",
     "react": "^19",
     "react-dom": "^19"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
