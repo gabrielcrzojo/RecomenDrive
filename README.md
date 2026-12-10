@@ -138,7 +138,7 @@ pnpm build
 pnpm test:e2e
 ```
 
-Os testes verificam a página inicial em tela estreita e o contrato público do health quando o banco está indisponível. A CI instala o Chromium e roda a mesma suíte. [Cenários do navegador](tests/e2e/smoke.spec.ts)
+O teste no Chromium verifica que a página inicial está visível e cabe em uma tela estreita. A suíte de integração do health verifica o contrato HTTP. [Cenário do navegador](tests/e2e/smoke.spec.ts)
 
 ## Estrutura
 

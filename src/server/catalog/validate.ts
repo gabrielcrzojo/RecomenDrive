@@ -1,32 +1,68 @@
+import { sql } from "drizzle-orm";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { CatalogInputError, type CatalogRecords, type Collection, type parseBatch } from "./contract.ts";
+import { catalogTextKey } from "./schema.ts";
 
 type Version = CatalogRecords["versions"][number];
 type Evidence = CatalogRecords["evidence"][number];
 
-function modelIdentity(model: CatalogRecords["models"][number]) {
-  return JSON.stringify([model.make.toLowerCase(), model.name.toLowerCase()]);
-}
-
-function versionIdentity(version: Version) {
-  return JSON.stringify([
-    version.modelId, version.generation.toLowerCase(), version.modelYear,
-    version.engine.toLowerCase(), version.transmission.toLowerCase(), version.trim.toLowerCase(),
-  ]);
-}
-
-function selectionIdentity(item: Evidence) {
-  if (item.field === "price") {
-    return JSON.stringify([item.versionId, item.field, item.priceType, item.region?.toLowerCase() ?? ""]);
+async function readTextKeys(db: NodePgDatabase, previous: CatalogRecords, incoming: CatalogRecords) {
+  const values = new Set<string>();
+  for (const catalog of [previous, incoming]) {
+    for (const model of catalog.models) {
+      values.add(model.make).add(model.name);
+    }
+    for (const version of catalog.versions) {
+      values.add(version.generation).add(version.engine).add(version.transmission).add(version.trim);
+    }
+    for (const evidence of catalog.evidence) {
+      if (!evidence.selected) continue;
+      if (evidence.region !== null) values.add(evidence.region);
+      if (evidence.protocol !== null) values.add(evidence.protocol);
+      if (typeof evidence.normalizedValue === "string") values.add(evidence.normalizedValue);
+    }
   }
-  if (item.field === "consumption" || item.field === "range") {
-    return JSON.stringify([item.versionId, item.field, item.fuel, item.cycle, item.normalizedUnit, item.protocol?.toLowerCase()]);
-  }
-  return JSON.stringify([item.versionId, item.field]);
+  const { rows } = await db.execute<{ value: string; key: string }>(sql`
+    SELECT value, ${catalogTextKey(sql`value`)} AS key
+    FROM jsonb_array_elements_text(${JSON.stringify([...values])}::jsonb) AS input(value)
+  `);
+  return new Map(rows.map(({ value, key }) => [value, key]));
 }
 
-export function validateMergedCatalog(file: string, previous: CatalogRecords, batch: ReturnType<typeof parseBatch>) {
+export async function validateMergedCatalog(
+  db: NodePgDatabase, file: string, previous: CatalogRecords, batch: ReturnType<typeof parseBatch>,
+) {
   const issues = [...batch.issues];
   const { records, locations } = batch;
+  const textKeys = await readTextKeys(db, previous, records);
+
+  function textKey(value: string) {
+    const key = textKeys.get(value);
+    if (key === undefined) throw new Error("Chave de comparação ausente.");
+    return key;
+  }
+
+  function modelIdentity(model: CatalogRecords["models"][number]) {
+    return JSON.stringify([textKey(model.make), textKey(model.name)]);
+  }
+
+  function versionIdentity(version: Version) {
+    return JSON.stringify([
+      version.modelId, textKey(version.generation), version.modelYear,
+      textKey(version.engine), textKey(version.transmission), textKey(version.trim),
+    ]);
+  }
+
+  function selectionIdentity(item: Evidence) {
+    if (item.field === "price") {
+      return JSON.stringify([item.versionId, item.field, item.priceType, item.region === null ? "" : textKey(item.region)]);
+    }
+    if (item.field === "consumption" || item.field === "range") {
+      return JSON.stringify([item.versionId, item.field, item.fuel, item.cycle, item.normalizedUnit,
+        item.protocol === null ? null : textKey(item.protocol)]);
+    }
+    return JSON.stringify([item.versionId, item.field]);
+  }
 
   function location(collection: Collection, id: string) {
     return locations.get(`${collection}/${id}`) ?? `${collection} (chave "${id}" da revisão atual)`;
@@ -106,7 +142,7 @@ export function validateMergedCatalog(file: string, previous: CatalogRecords, ba
     };
     if (Object.hasOwn(identity, item.field)) {
       const expected = identity[item.field as keyof typeof identity];
-      const normalize = (value: typeof item.normalizedValue | undefined) => typeof value === "string" ? value.toLowerCase() : value;
+      const normalize = (value: typeof item.normalizedValue | undefined) => typeof value === "string" ? textKey(value) : value;
       if (expected !== undefined && normalize(item.normalizedValue) !== normalize(expected)) {
         issues.push(`${path}.normalizedValue: diverge da identidade da versão "${version.id}".`);
       }

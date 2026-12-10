@@ -25,4 +25,4 @@ Quando a mudança não exigir edição, indique no PR quais referências você c
 
 ### Testes de navegador
 
-A CI roda a suíte Playwright com Chromium sobre a aplicação compilada. A página inicial em tela estreita e o health com banco indisponível são os primeiros cenários. Quando o formulário entrar, a suíte poderá cobrir busca manual, correção de filtros, resultado vazio e falha da busca textual com o adaptador de IA simulado. [RNF-06](./requisitos.md#rnf-06) · [Guia oficial do Next.js](https://nextjs.org/docs/app/guides/testing/playwright)
+A CI roda a suíte Playwright com Chromium sobre a aplicação compilada. O primeiro cenário verifica a página inicial em tela estreita, incluindo a ausência de rolagem horizontal. Quando o formulário entrar, a suíte poderá cobrir busca manual, correção de filtros, resultado vazio e falha da busca textual com o adaptador de IA simulado. [RNF-06](./requisitos.md#rnf-06) · [Guia oficial do Next.js](https://nextjs.org/docs/app/guides/testing/playwright)

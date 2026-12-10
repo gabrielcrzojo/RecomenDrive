@@ -105,10 +105,60 @@ test("catálogo em PostgreSQL 17", async (context) => {
     assert.deepEqual(await counts(), empty);
   });
 
+  await context.test("rejeita URLs que o PostgreSQL não armazena fielmente nos dois modos", async () => {
+    const empty = await counts();
+    const path = await batchFile("urls-invalidas", {
+      ...fixture,
+      sources: [{ ...fixture.sources[0], url: "https://example.invalid/a\u0000b" }, ...fixture.sources.slice(1)],
+      media: [{ ...fixture.media[0], url: "https://example.invalid/a\ud800b" }],
+    });
+    for (const args of [["--dry-run"], []]) {
+      await assert.rejects(run("import", path, "--revision", initialRevision, ...args), {
+        code: 1,
+        stderr: /sources\[0\]\.url:.*Unicode[^\n]*\n[^\n]*media\[0\]\.url:.*Unicode/,
+      });
+      assert.deepEqual(await counts(), empty);
+    }
+  });
+
+  await context.test("detecta colisões Unicode de identidade e seleção nos dois modos", async () => {
+    const [model] = fixture.models;
+    const [version] = fixture.versions;
+    const price = fixture.evidence.find((item) => item.field === "price" && item.selected);
+    const energy = fixture.evidence.find((item) => item.field === "consumption" && item.selected);
+    assert.ok(price && energy);
+    const file = await batchFile("duplicatas-unicode", {
+      ...fixture,
+      models: [model, { ...model, name: "Café", id: "cafe-um" }, { ...model, name: "Cafe\u0301", id: "cafe-dois" }],
+      versions: [...fixture.versions,
+        { ...version, trim: "Série", id: "serie-um" }, { ...version, trim: "Se\u0301rie", id: "serie-dois" }],
+      evidence: [
+        { ...price, region: "Café", id: "preco-um" }, { ...price, region: "Cafe\u0301", id: "preco-dois" },
+        { ...energy, protocol: "Café", id: "energia-um" }, { ...energy, protocol: "Cafe\u0301", id: "energia-dois" },
+      ],
+    });
+    const empty = await counts();
+    for (const args of [["--dry-run"], []]) {
+      await assert.rejects(run("import", file, "--revision", initialRevision, ...args), (error: Error & { code: number; stderr: string }) => {
+        assert.equal(error.code, 1);
+        assert.match(error.stderr, /models\[2\]\.name:.*cafe-um/);
+        assert.match(error.stderr, /versions\[3\]\.id:.*serie-um/);
+        assert.match(error.stderr, /evidence\[1\]\.selected:.*preco-um/);
+        assert.match(error.stderr, /evidence\[3\]\.selected:.*energia-um/);
+        return true;
+      });
+      assert.deepEqual(await counts(), empty);
+    }
+  });
+
   await context.test("publica e reimporta sem alterar IDs, contagens ou data da revisão", async () => {
     const { stdout } = await run("import", fixturePath, "--revision", initialRevision);
     assert.equal(JSON.parse(stdout).status, "published");
     const original = await catalog();
+    assert.deepEqual(original.sources.toSorted((a, b) => a.id.localeCompare(b.id)),
+      fixture.sources.toSorted((a, b) => a.id.localeCompare(b.id)));
+    assert.deepEqual(original.evidence.toSorted((a, b) => a.id.localeCompare(b.id)),
+      fixture.evidence.toSorted((a, b) => a.id.localeCompare(b.id)));
     const initialCounts = await counts();
     const equivalent = await batchFile("reordenado", { ...fixture, evidence: [...fixture.evidence].reverse() });
     for (const file of [fixturePath, equivalent]) {
@@ -141,11 +191,26 @@ test("catálogo em PostgreSQL 17", async (context) => {
     await assert.rejects(database.query(`INSERT INTO catalog_models (revision_id, id, make, name)
       VALUES ($1, 'outro-id', 'MONTADORA EXEMPLO', 'vetor')`, [initialRevision]),
       { code: "23505", constraint: "catalog_model_identity" });
+    await database.query(`INSERT INTO catalog_models (revision_id, id, make, name)
+      VALUES ($1, 'cafe-sql', 'Montadora Exemplo', 'Café')`, [initialRevision]);
+    try {
+      await assert.rejects(database.query(`INSERT INTO catalog_models (revision_id, id, make, name)
+        VALUES ($1, 'cafe-duplicado', 'Montadora Exemplo', $2)`, [initialRevision, "Cafe\u0301"]),
+        { code: "23505", constraint: "catalog_model_identity" });
+    } finally {
+      await database.query("DELETE FROM catalog_models WHERE revision_id = $1 AND id = 'cafe-sql'", [initialRevision]);
+    }
+    for (const field of ["transmission_type", "availability", "body_style", "propulsion", "energy_carrier"]) {
+      await assert.rejects(database.query(`UPDATE catalog_evidence
+        SET field = $2, normalized_value = '"inventado"'::jsonb, selected = false
+        WHERE revision_id = $1 AND id = 'exemplo-carroceria-base'`, [initialRevision, field]),
+        { code: "23514", constraint: "catalog_evidence_category_domain" });
+    }
     await assert.rejects(database.query("UPDATE catalog_media SET version_id = 'ausente' WHERE revision_id = $1", [initialRevision]),
       { code: "23503", constraint: "catalog_media_version_fk" });
   });
 
-  await context.test("rollback integral após gravar revisão, modelos, versões e evidências", async () => {
+  await context.test("rollback integral mesmo quando a falha ocorre após atualizar o ponteiro", async () => {
     const original = await catalog();
     const beforeCounts = await counts();
     const retry = await batchFile("rollback", {
@@ -153,20 +218,21 @@ test("catálogo em PostgreSQL 17", async (context) => {
     });
     await database.query(`CREATE FUNCTION fail_after_catalog_writes() RETURNS trigger LANGUAGE plpgsql AS $$
       BEGIN
-        IF NOT EXISTS (SELECT FROM catalog_evidence WHERE revision_id = NEW.revision_id) THEN
+        IF NOT EXISTS (SELECT FROM catalog_evidence WHERE revision_id = NEW.revision_id)
+           OR NOT EXISTS (SELECT FROM catalog_media WHERE revision_id = NEW.revision_id) THEN
           RAISE EXCEPTION 'a injeção ocorreu cedo demais';
         END IF;
         RAISE check_violation USING CONSTRAINT = 'rollback_injetado';
       END;
       $$;
-      CREATE TRIGGER catalog_media_rollback BEFORE INSERT ON catalog_media
+      CREATE TRIGGER catalog_publication_rollback AFTER UPDATE ON catalog_publication
       FOR EACH ROW EXECUTE FUNCTION fail_after_catalog_writes();`);
     try {
       const valid = await run("import", retry, "--revision", removedRevision, "--dry-run");
       assert.equal(JSON.parse(valid.stdout).status, "valid");
       await assert.rejects(run("import", retry, "--revision", removedRevision), { code: 1, stderr: /23514, rollback_injetado/ });
     } finally {
-      await database.query("DROP TRIGGER catalog_media_rollback ON catalog_media; DROP FUNCTION fail_after_catalog_writes()");
+      await database.query("DROP TRIGGER catalog_publication_rollback ON catalog_publication; DROP FUNCTION fail_after_catalog_writes()");
     }
     assert.deepEqual(await counts(), beforeCounts);
     assert.deepEqual(await catalog(), original);
@@ -201,10 +267,6 @@ test("catálogo em PostgreSQL 17", async (context) => {
     assert.equal(current.evidence.find((item) => item.id === price.id)?.amountCents, 10_199_000);
     const prices = current.evidence.filter((item) => item.field === "price" && item.versionId === retired.id);
     assert.deepEqual(prices.map((item) => item.priceType).sort(), ["fipe", "list", "offer"]);
-    for (const item of current.evidence) {
-      assert.ok(item.location);
-      assert.match(current.sources.find((source) => source.id === item.sourceId)!.url, /^https:\/\/example\.invalid\//);
-    }
     assert.deepEqual(await catalog(initialRevision), original);
 
     const repeat = await run("import", fixturePath, "--revision", initialRevision);

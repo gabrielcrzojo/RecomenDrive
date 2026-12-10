@@ -1,19 +1,23 @@
 import { z } from "zod";
 import {
-  consumptionUnits, cycles, evidenceFields, fuels, idPattern, maxModelYear, maxPriceCents,
+  categoricalFacts, consumptionUnits, cycles, evidenceFields, fuels, idPattern, maxModelYear, maxPriceCents,
   mediaKinds, minModelYear, priceTypes, reviewStatuses, sourceKinds, valueStates,
 } from "./domain.ts";
 
-const text = (max: number) => z.string().trim().min(1).max(max).refine(
-  (value) => !value.includes("\0") && value.isWellFormed(),
-  "Use texto Unicode válido, sem caractere nulo.",
-);
+function isStorableText(value: string) {
+  return !value.includes("\0") && value.isWellFormed();
+}
+
+const text = (max: number) => z.string().trim().min(1).max(max)
+  .refine(isStorableText, "Use texto Unicode válido, sem caractere nulo.");
 const label = text(120);
 const detail = text(2_000);
-const url = z.url({ protocol: /^https?$/ }).max(2_048).refine((value) => {
-  const parsed = URL.parse(value);
-  return parsed !== null && !parsed.username && !parsed.password;
-}, "Use uma URL HTTP(S) sem credenciais.");
+const url = z.url({ protocol: /^https?$/ }).max(2_048)
+  .refine(isStorableText, "Use uma URL Unicode válida, sem caractere nulo.")
+  .refine((value) => {
+    const parsed = URL.parse(value);
+    return parsed !== null && !parsed.username && !parsed.password;
+  }, "Use uma URL HTTP(S) sem credenciais.");
 const date = z.iso.date().refine((value) => !value.startsWith("0000"), "Informe um ano maior que zero.");
 const modelYear = z.int().min(minModelYear).max(maxModelYear);
 const positiveNumber = z.number().positive();
@@ -54,12 +58,12 @@ const facts = {
   model_year: { schema: modelYear, unit: null },
   engine: { schema: label, unit: null },
   transmission: { schema: label, unit: null },
-  transmission_type: { schema: z.enum(["manual", "automatic", "cvt", "automated", "dual_clutch", "single_speed"]), unit: null },
+  transmission_type: { schema: z.enum(categoricalFacts.transmission_type), unit: null },
   trim: { schema: label, unit: null },
-  availability: { schema: z.enum(["available", "discontinued", "announced"]), unit: null },
-  body_style: { schema: z.enum(["hatchback", "sedan", "suv", "pickup", "wagon", "van", "coupe", "convertible", "other"]), unit: null },
-  propulsion: { schema: z.enum(["combustion", "hybrid", "plug_in_hybrid", "battery_electric", "fuel_cell"]), unit: null },
-  energy_carrier: { schema: z.enum([...fuels, "flex", "gasoline_electricity", "ethanol_electricity", "flex_electricity", "diesel_electricity"]), unit: null },
+  availability: { schema: z.enum(categoricalFacts.availability), unit: null },
+  body_style: { schema: z.enum(categoricalFacts.body_style), unit: null },
+  propulsion: { schema: z.enum(categoricalFacts.propulsion), unit: null },
+  energy_carrier: { schema: z.enum(categoricalFacts.energy_carrier), unit: null },
   seats: { schema: z.int().positive(), unit: null },
   isofix: { schema: z.literal(true), unit: null },
   payload: { schema: z.number().nonnegative(), unit: "kg" },
@@ -87,7 +91,7 @@ const evidence = z.strictObject({
   modelYear,
   variant: detail,
   rawValue: z.string().max(2_000).refine(
-    (value) => Boolean(value.trim()) && !value.includes("\0") && value.isWellFormed(),
+    (value) => Boolean(value.trim()) && isStorableText(value),
     "Informe o valor bruto em texto Unicode válido.",
   ).nullable().default(null),
   rawUnit: label.nullable().default(null),

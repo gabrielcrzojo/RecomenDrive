@@ -74,7 +74,7 @@ export async function importCatalog(
     }
 
     const previous = current ? await readCatalog(tx, current) : emptyCatalog;
-    const merged = validateMergedCatalog(file, previous, batch);
+    const merged = await validateMergedCatalog(tx, file, previous, batch);
     if (dryRun) return { status: "valid", revision: revisionId, publishedRevision: current } as const;
 
     await tx.insert(catalogRevisions).values({ id: revisionId, parentId: current, batchHash: hash });

@@ -12,14 +12,18 @@ O modelo registra identidade comercial, preço de tabela em centavos, medições
 
 | Cenário | Resultado conferido |
 | --- | --- |
-| Migração | Aplicação e nova execução em banco vazio. O PostgreSQL rejeita duplicidade, vínculo inexistente e valores fora dos domínios testados. |
+| Migração | Aplicação e nova execução em banco vazio. O PostgreSQL rejeita vínculos inexistentes, identidades Unicode duplicadas e valores fora dos domínios de transmissão, disponibilidade, carroceria, propulsão e vetor energético. |
+| Atualização da migração | Em teste local, a aplicação da migração 0001 sobre um banco com a 0000 e uma revisão sintética publicada preservou a exportação byte a byte. |
 | Dry-run | A fixture retorna `status: "valid"` com `publishedRevision: null`. Um lote inválido retorna código 1 e aponta `versions[0].modelYear`, `media[0].sourceId` e `models[1].id`. As contagens permanecem zeradas. |
+| Colisões Unicode | Os dois modos rejeitam grafias equivalentes em modelos, versões, regiões de preço e protocolos de energia, com o campo de cada conflito. |
 | Reimportação | A primeira execução retorna `status: "published"` e a repetição retorna `status: "unchanged"`. IDs, contagens e data de publicação permanecem iguais. Conteúdo diferente com a mesma revisão retorna código 1. |
-| Rollback | Um gatilho de teste retorna `23514, rollback_injetado` depois da gravação de evidências. As contagens e a revisão publicada permanecem iguais às anteriores. |
+| Rollback | Um gatilho de teste retorna `23514, rollback_injetado` depois da gravação de evidências e mídia e da atualização do ponteiro. As contagens e a revisão publicada permanecem iguais às anteriores. |
 | Histórico | Após desativação, a versão e a mídia deixam o conjunto ativo. A revisão anterior continua exportável com os valores e as fontes originais. |
 | Concorrência | Duas importações simultâneas são publicadas em sequência. A última revisão incorpora as duas alterações. |
 
 - [Migração gerada pelo Drizzle](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/drizzle/0000_catalog.sql).
+- [Migração de unicidade Unicode e domínios de evidência](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/drizzle/0001_catalog_domains.sql).
 - [Fixture sintética](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/data/fixtures/catalogo-sintetico.json).
 - [Exportação de exemplo com fontes sintéticas](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/data/examples/catalogo-sintetico-exportado.json).
 - [Testes de integração](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/tests/catalog.integration.test.ts).
+- [Execução da integração no PR #9](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/48660087183/job/149558347398#step:11:1).

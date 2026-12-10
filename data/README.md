@@ -10,7 +10,7 @@ O importador recebe um arquivo JSON UTF-8. O objeto raiz tem `schemaVersion: 1` 
 
 Cada registro tem um `id` estável em sua lista, de até 96 caracteres, com letras ASCII minúsculas e números em grupos separados por hífen. Use a mesma chave para atualizar o mesmo registro. Por exemplo, o modelo `exemplo-vetor` tem a versão `exemplo-vetor-g1-2026-10-manual-base`. A chave da versão identifica uma configuração comercial brasileira. Reserve outra chave quando geração, ano-modelo, motor, câmbio ou acabamento distinguirem uma variante.
 
-As referências podem apontar para registros no lote ou na revisão atual. O importador verifica também a unicidade de marca e modelo, e da combinação modelo, geração, ano-modelo, motor, câmbio e acabamento, sem distinguir maiúsculas de minúsculas.
+As referências podem apontar para registros no lote ou na revisão atual. O importador verifica também a unicidade de marca e modelo, e da combinação modelo, geração, ano-modelo, motor, câmbio e acabamento. O dry-run e os índices usam a mesma função de comparação do PostgreSQL, com normalização Unicode NFC e minúsculas conforme a configuração do banco. A regra também vale para região de preço e protocolo de energia ao verificar seleções concorrentes. A comparação preserva a grafia original na revisão.
 
 | Lista | Campos além de `id` |
 | --- | --- |

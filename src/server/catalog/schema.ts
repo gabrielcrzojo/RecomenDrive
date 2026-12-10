@@ -1,10 +1,10 @@
-import { sql } from "drizzle-orm";
+import { sql, type SQLWrapper } from "drizzle-orm";
 import {
   boolean, check, date, foreignKey, integer, jsonb, pgEnum, pgTable, primaryKey,
   text, timestamp, unique, uniqueIndex, varchar,
 } from "drizzle-orm/pg-core";
 import {
-  consumptionUnits, cycles, evidenceFields, fuels, idPattern, maxModelYear, mediaKinds, minModelYear,
+  categoricalFacts, consumptionUnits, cycles, evidenceFields, fuels, idPattern, maxModelYear, mediaKinds, minModelYear,
   priceTypes, reviewStatuses, sourceKinds, valueStates,
 } from "./domain.ts";
 
@@ -21,7 +21,13 @@ const stableId = (name: string) => varchar(name, { length: 96 });
 const revisionId = () => stableId("revision_id").notNull().references(() => catalogRevisions.id);
 const label = (name: string) => varchar(name, { length: 120 });
 const stableIdRegex = sql.raw(`'${idPattern}'`);
-const energyUnits = sql.join(consumptionUnits.map((unit) => sql.raw(`'${unit}'`)), sql`, `);
+const literals = (values: readonly string[]) =>
+  sql.join(values.map((value) => sql.raw(`'${value.replaceAll("'", "''")}'`)), sql`, `);
+const energyUnits = literals(consumptionUnits);
+
+export function catalogTextKey(value: SQLWrapper) {
+  return sql`(normalize(lower(normalize(${value}, NFC)), NFC) COLLATE "C")`;
+}
 
 export const catalogRevisions = pgTable("catalog_revisions", {
   id: stableId("id").primaryKey(),
@@ -50,7 +56,7 @@ export const catalogModels = pgTable("catalog_models", {
 }, (table) => [
   primaryKey({ columns: [table.revisionId, table.id] }),
   check("catalog_model_id_format", sql`${table.id} ~ ${stableIdRegex}`),
-  uniqueIndex("catalog_model_identity").on(table.revisionId, sql`lower(${table.make})`, sql`lower(${table.name})`),
+  uniqueIndex("catalog_model_identity").on(table.revisionId, catalogTextKey(table.make), catalogTextKey(table.name)),
 ]);
 
 export const catalogVersions = pgTable("catalog_versions", {
@@ -73,8 +79,8 @@ export const catalogVersions = pgTable("catalog_versions", {
     name: "catalog_version_model_fk",
   }),
   uniqueIndex("catalog_version_identity").on(
-    table.revisionId, table.modelId, sql`lower(${table.generation})`, table.modelYear,
-    sql`lower(${table.engine})`, sql`lower(${table.transmission})`, sql`lower(${table.trim})`,
+    table.revisionId, table.modelId, catalogTextKey(table.generation), table.modelYear,
+    catalogTextKey(table.engine), catalogTextKey(table.transmission), catalogTextKey(table.trim),
   ),
   check("catalog_version_year_domain", sql`${table.modelYear} BETWEEN ${sql.raw(String(minModelYear))} AND ${sql.raw(String(maxModelYear))}`),
 ]);
@@ -135,11 +141,11 @@ export const catalogEvidence = pgTable("catalog_evidence", {
   uniqueIndex("catalog_evidence_selected_field").on(table.revisionId, table.versionId, table.field)
     .where(sql`${table.selected} AND ${table.field} NOT IN ('price', 'consumption', 'range')`),
   uniqueIndex("catalog_evidence_selected_price").on(
-    table.revisionId, table.versionId, table.priceType, sql`coalesce(lower(${table.region}), '')`,
+    table.revisionId, table.versionId, table.priceType, sql`coalesce(${catalogTextKey(table.region)}, '')`,
   ).where(sql`${table.selected} AND ${table.field} = 'price'`),
   uniqueIndex("catalog_evidence_selected_energy").on(
     table.revisionId, table.versionId, table.field, table.fuel, table.cycle,
-    table.normalizedUnit, sql`lower(${table.protocol})`,
+    table.normalizedUnit, catalogTextKey(table.protocol),
   ).where(sql`${table.selected} AND ${table.field} IN ('consumption', 'range')`),
   check("catalog_evidence_market", sql`${table.market} = 'BR'`),
   check("catalog_evidence_raw_value", sql`${table.valueState} = 'unknown' OR ${table.rawValue} IS NOT NULL`),
@@ -167,6 +173,11 @@ export const catalogEvidence = pgTable("catalog_evidence", {
       ELSE false END
     WHEN ${table.field} = 'isofix' THEN ${table.normalizedValue} = 'true'::jsonb
     ELSE jsonb_typeof(${table.normalizedValue}) = 'string' END`),
+  check("catalog_evidence_category_domain", sql`${table.valueState} <> 'known' OR CASE ${table.field}
+    ${sql.join(Object.entries(categoricalFacts).map(([field, values]) =>
+      sql`WHEN ${literals([field])} THEN (${table.normalizedValue} #>> '{}') COLLATE "C" IN (${literals(values)})`
+    ), sql` `)}
+    ELSE true END`),
   check("catalog_evidence_price", sql`CASE WHEN ${table.field} = 'price'
     THEN ${table.priceType} IS NOT NULL AND ${table.referenceDate} IS NOT NULL
       AND (${table.amountCents} IS NULL OR ${table.amountCents} > 0)

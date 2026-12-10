@@ -82,9 +82,6 @@ test("health retorna 503 sanitizado e sem cache quando DATABASE_URL está ausent
   // Uma variável vazia impede a Next de recuperar a URL do .env local.
   const origin = await startApp(context, "");
   await checkHealth(origin, 503);
-  const home = await fetch(origin, { signal: AbortSignal.timeout(7_000) });
-  assert.equal(home.status, 200);
-  assert.match(await home.text(), /<h1\b[^>]*>RecomenDrive<\/h1>/);
 });
 
 test("health consulta PostgreSQL e se recupera de falhas de rede", async (context) => {
