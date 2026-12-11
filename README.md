@@ -149,7 +149,7 @@ O teste no Chromium verifica que a página inicial está visível e cabe em uma 
 | [`drizzle/`](drizzle/) | Migrações e histórico do schema |
 | [`data/`](data/) | Contrato, fixture sintética e [amostra brasileira curada](docs/amostra-catalogo.md) |
 | [`scripts/`](scripts/) | Comandos de manutenção do catálogo |
-| [`scripts/3d/`](scripts/3d/) | Diagnóstico offline do Blender para a [produção 3D](docs/producao-3d.md) |
+| [`scripts/3d/`](scripts/3d/) | Diagnóstico do Blender e inspeção offline de GLBs para a [produção 3D](docs/producao-3d.md) |
 | [`tests/`](tests/) | Testes do health e do catálogo com PostgreSQL |
 | [`docs/`](docs/index.md) | Requisitos, decisões, planejamento e diário do projeto |
 | [`docs-site/.vitepress/`](docs-site/.vitepress/) | Configuração e validação do site estático |

@@ -21,3 +21,5 @@ A suíte do health passou a rodar junto com a do catálogo na configuração de 
 ## 11/12/2026
 
 A revisão de teste `rd-04-amostra-br-2` consolidou a amostra da RD-04 com seis versões brasileiras e 98,0% de cobertura dos campos aplicáveis. A segunda busca confirmou o consumo do Polo Track no PBEV 2025 e o comprimento e a altura dos dois Tera nas fichas de lançamento. A importação preservou a revisão anterior e os IDs para a triagem 3D. [Amostra e validação da RD-04](./amostra-catalogo.md)
+
+A RD-05 reprovou o Polo 170 TSI para o Track da amostra. O GLB do Dolphin Mini foi importado no Blender. A exportação provisória coube no orçamento com 3.126.548 bytes e 98.832 triângulos. O mantenedor autorizou seu uso exclusivamente como base para RD-13, com o padrão visual do Ddiaz Design como referência de acabamento. A publicação depende da revisão das vistas do modelo refinado. [Manifesto dos dois candidatos](./triagem-piloto-3d.md)
