@@ -4,6 +4,7 @@ O importador recebe um arquivo JSON UTF-8. O objeto raiz tem `schemaVersion: 1` 
 
 - [Fixture sintética](fixtures/catalogo-sintetico.json).
 - [Exemplo de revisão exportada da fixture](examples/catalogo-sintetico-exportado.json).
+- [Lote curado de seis versões brasileiras](curadoria/amostra-br-2026-2027.json) e [relatório de cobertura e validação](../docs/amostra-catalogo.md).
 - [Comandos de migração, importação e exportação](../README.md#manutenção-do-catálogo).
 
 ## Chaves e referências

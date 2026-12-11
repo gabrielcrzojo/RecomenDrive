@@ -24,6 +24,8 @@ Comparar duas ou três versões da busca atual. Uma versão abre sua ficha. Most
 
 Carregar o GLB sob demanda, oferecer rotação e manter capa, foto ou placeholder recuperável. Mostrar 3D apenas quando publicado e compatível.
 
+Todos os modelos do projeto representam exclusivamente o exterior do veículo fechado. Priorizar a fidelidade da carroceria e dos detalhes externos da versão. A parte inferior pode receber acabamento mínimo. [Padrão de produção](./producao-3d.md#escopo-dos-modelos)
+
 ## RF-07 · Importação. {#rf-07}
 
 Validar lote com dry-run, indicar linha e motivo de erro, importar de forma transacional e repetir sem duplicatas. Permitir desativar versões e mídia.
@@ -86,7 +88,7 @@ Completar a busca manual e a comparação por teclado e em tela estreita. Foco v
 
 ## RNF-04 · Desempenho 3D. {#rnf-04}
 
-GLB de até 4.000.000 bytes, zero erro no validador, rotação em celular e teste de rede sem transferência do GLB antes de sua abertura.
+Até 4.000.000 bytes e 120.000 triângulos por GLB publicado, zero erro no validador, rotação em celular e teste de rede sem transferência do GLB antes de sua abertura.
 
 ## RNF-05 · Segurança e privacidade. {#rnf-05}
 

@@ -1,0 +1,81 @@
+{
+  "postgresqlVersion": "17.12",
+  "batch": "data/curadoria/amostra-br-2026-2027.json",
+  "batchFileSha256": "f2a77ce5aaabe52701b194a2bf3280889b364d88f59d2669820cbeefd8a42d1b",
+  "dryRun": {
+    "status": "valid",
+    "revision": "rd-04-amostra-br-1",
+    "publishedRevision": null
+  },
+  "import": {
+    "status": "published",
+    "revision": "rd-04-amostra-br-1",
+    "publishedRevision": "rd-04-amostra-br-1"
+  },
+  "reimport": {
+    "status": "unchanged",
+    "revision": "rd-04-amostra-br-1",
+    "publishedRevision": "rd-04-amostra-br-1"
+  },
+  "export": {
+    "file": "data/curadoria/revisao-rd-04-amostra-br-1.json",
+    "revision": {
+      "id": "rd-04-amostra-br-1",
+      "parentId": null,
+      "publishedAt": "2026-12-11T00:54:12.463Z"
+    },
+    "counts": {
+      "models": 4,
+      "versions": 6,
+      "sources": 29,
+      "evidence": 193,
+      "media": 0
+    }
+  },
+  "coverage": {
+    "verifiedFields": 143,
+    "missingFields": 8,
+    "notApplicableFields": 5,
+    "applicableFields": 151,
+    "requiredFieldsVerified": 84,
+    "requiredFieldsApplicable": 84,
+    "byVersion": [
+      {
+        "versionId": "vw-polo-g6-2026-mpi-m5-track",
+        "verifiedFields": 24,
+        "missingFields": 1,
+        "notApplicableFields": 1
+      },
+      {
+        "versionId": "vw-tera-g1-2026-mpi-m5",
+        "verifiedFields": 23,
+        "missingFields": 2,
+        "notApplicableFields": 1
+      },
+      {
+        "versionId": "vw-tera-g1-2026-170-tsi-a6-comfort",
+        "verifiedFields": 23,
+        "missingFields": 2,
+        "notApplicableFields": 1
+      },
+      {
+        "versionId": "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+        "verifiedFields": 25,
+        "missingFields": 1,
+        "notApplicableFields": 0
+      },
+      {
+        "versionId": "byd-dolphin-mini-g1-2027-gs-38-88-kwh",
+        "verifiedFields": 25,
+        "missingFields": 1,
+        "notApplicableFields": 0
+      },
+      {
+        "versionId": "fiat-strada-g2-2027-13-m5-endurance-cabine-plus",
+        "verifiedFields": 23,
+        "missingFields": 1,
+        "notApplicableFields": 2
+      }
+    ]
+  }
+}
