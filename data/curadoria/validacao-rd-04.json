@@ -1,63 +1,51 @@
 {
   "postgresqlVersion": "17.12",
   "batch": "data/curadoria/amostra-br-2026-2027.json",
-  "batchFileSha256": "f2a77ce5aaabe52701b194a2bf3280889b364d88f59d2669820cbeefd8a42d1b",
+  "batchFileSha256": "f5cb2cb25e49550e8149eaad4888aed194c86dc41337a19ca31ff0c2877c5599",
   "dryRun": {
     "status": "valid",
-    "revision": "rd-04-amostra-br-1",
-    "publishedRevision": null
+    "revision": "rd-04-amostra-br-2",
+    "publishedRevision": "rd-04-amostra-br-1"
   },
   "import": {
     "status": "published",
-    "revision": "rd-04-amostra-br-1",
-    "publishedRevision": "rd-04-amostra-br-1"
+    "revision": "rd-04-amostra-br-2",
+    "publishedRevision": "rd-04-amostra-br-2"
   },
   "reimport": {
     "status": "unchanged",
-    "revision": "rd-04-amostra-br-1",
-    "publishedRevision": "rd-04-amostra-br-1"
+    "revision": "rd-04-amostra-br-2",
+    "publishedRevision": "rd-04-amostra-br-2"
   },
   "export": {
-    "file": "data/curadoria/revisao-rd-04-amostra-br-1.json",
+    "file": "data/curadoria/revisao-rd-04-amostra-br-2.json",
     "revision": {
-      "id": "rd-04-amostra-br-1",
-      "parentId": null,
-      "publishedAt": "2026-12-11T00:54:12.463Z"
+      "id": "rd-04-amostra-br-2",
+      "parentId": "rd-04-amostra-br-1",
+      "publishedAt": "2026-12-11T03:52:35.853Z"
     },
     "counts": {
       "models": 4,
       "versions": 6,
-      "sources": 29,
-      "evidence": 193,
+      "sources": 34,
+      "evidence": 207,
       "media": 0
     }
   },
+  "checks": {
+    "dryRunPreservedPublication": true,
+    "exportedRecordsMatchBatch": true,
+    "previousRevisionPreserved": true,
+    "stableModelAndVersionIds": true
+  },
   "coverage": {
-    "verifiedFields": 143,
-    "missingFields": 8,
+    "verifiedFields": 148,
+    "missingFields": 3,
     "notApplicableFields": 5,
     "applicableFields": 151,
     "requiredFieldsVerified": 84,
     "requiredFieldsApplicable": 84,
     "byVersion": [
-      {
-        "versionId": "vw-polo-g6-2026-mpi-m5-track",
-        "verifiedFields": 24,
-        "missingFields": 1,
-        "notApplicableFields": 1
-      },
-      {
-        "versionId": "vw-tera-g1-2026-mpi-m5",
-        "verifiedFields": 23,
-        "missingFields": 2,
-        "notApplicableFields": 1
-      },
-      {
-        "versionId": "vw-tera-g1-2026-170-tsi-a6-comfort",
-        "verifiedFields": 23,
-        "missingFields": 2,
-        "notApplicableFields": 1
-      },
       {
         "versionId": "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
         "verifiedFields": 25,
@@ -75,6 +63,24 @@
         "verifiedFields": 23,
         "missingFields": 1,
         "notApplicableFields": 2
+      },
+      {
+        "versionId": "vw-polo-g6-2026-mpi-m5-track",
+        "verifiedFields": 25,
+        "missingFields": 0,
+        "notApplicableFields": 1
+      },
+      {
+        "versionId": "vw-tera-g1-2026-170-tsi-a6-comfort",
+        "verifiedFields": 25,
+        "missingFields": 0,
+        "notApplicableFields": 1
+      },
+      {
+        "versionId": "vw-tera-g1-2026-mpi-m5",
+        "verifiedFields": 25,
+        "missingFields": 0,
+        "notApplicableFields": 1
       }
     ]
   }
