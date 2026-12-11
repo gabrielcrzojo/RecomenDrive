@@ -21,12 +21,12 @@ Um filtro omitido deixa o critério livre. O objeto vazio é válido. Prioridade
 
 ## Respostas e exemplos offline
 
-O status HTTP segue fora do corpo. Em 200, ok e empty exigem filters, revision, results e coverage. Cada um dos até três resultados traz versionId, name, modelYear, price (amountCents, referenceDate, region e source) e reasons (texto e fonte de cada motivo). Cada fonte inclui id e url. Uma pergunta antecede a consulta e contém apenas status, filters e question com code e text. Em erro, o corpo contém apenas status igual a error e code. O formulário preserva localmente a frase para correção ou retorno ao manual.
+O status HTTP segue fora do corpo. Em 200, ok e empty exigem filters, revision, results e coverage. Cada um dos até três resultados traz versionId, name, modelYear, price (amountCents, referenceDate, region e source) e reasons (código, texto e fonte de cada motivo). Cada motivo identifica um requisito atendido (requirement_met), uma prioridade apoiada por evidência (priority_match) ou um fato da ficha (catalog_fact). Cada fonte inclui id e url. Uma pergunta antecede a consulta e contém apenas status, filters e question com code e text. Em erro, o corpo contém apenas status igual a error e code. O formulário preserva localmente a frase para correção ou retorno ao manual.
 
 | Pedido ou condição controlada | Filtros, pergunta ou código | HTTP e estado |
 | --- | --- | --- |
 | Automático até R$ 130 mil e porta-malas grande | 13.000.000 centavos, automatic, primeira prioridade luggage_space | 200 ok, complete |
-| Viajo com crianças | {} | Interpretação válida, segue ao catálogo |
+| Viajo com crianças | {} | 200 ok, complete no catálogo simulado |
 | Até R$ 1.500 por mês | monthly_budget | 200 clarification |
 | Preciso que seja manual e automático | conflicting_requirements | 200 clarification |
 | Preciso de pelo menos 400 L de porta-malas | unsupported_requirement | 200 clarification |
@@ -38,7 +38,7 @@ O status HTTP segue fora do corpo. Em 200, ok e empty exigem filters, revision, 
 | Simular indisponibilidade | ai_unavailable | 503 error |
 | Falha ao consultar o catálogo no modo manual | catalog_unavailable | 503 error |
 
-O adaptador em `mock.ts` reconhece as frases literais da tabela e simula indisponibilidade para texto fora do repertório. A RD-08 implementa a mesma assinatura Interpreter e valida a saída com interpretation. A RD-07 fornece SearchCatalog e fixa uma revisão publicada por consulta. A RD-09 usa RecommendationRequest e RecommendationResponse, incluindo a revisão e as fontes efetivamente retornadas. A interface HTTP de produção fica para a integração dos serviços.
+A tabela executável em `tests/fixtures/recommendations.ts` reúne o pedido e a resposta HTTP esperada de cada cenário. O teste injeta a resposta do catálogo ou simula a falha de leitura e confere quais serviços foram chamados. O adaptador em `mock.ts` reconhece as frases da tabela independentemente de maiúsculas e minúsculas e simula indisponibilidade para texto fora do repertório. A RD-08 implementa a mesma assinatura Interpreter e valida a saída com interpretation. A RD-07 fornece SearchCatalog e fixa uma revisão publicada por consulta. A RD-09 usa RecommendationRequest e RecommendationResponse, incluindo a revisão e as fontes efetivamente retornadas. A interface HTTP de produção fica para a integração dos serviços.
 
 ## Decisões aprovadas para a RD-07
 
@@ -46,10 +46,10 @@ O mantenedor aprovou os cinco critérios em 11/12/2026. A referência inicial é
 
 | Decisão | Exemplo e resultado aprovado | Teste em recommendations.test.ts |
 | --- | --- | --- |
-| Cobertura obrigatória por versão | Uma versão sem um dos 14 campos obrigatórios fica fora. Outra completa na mesma revisão pode entrar. | decisões de cobertura; resultados confirmados |
+| Cobertura obrigatória por versão | Uma versão sem um dos 14 campos obrigatórios fica fora. Outra completa na mesma revisão pode entrar. | decisões de cobertura; tabela offline |
 | Preço nacional | Só preço list nacional selecionado e verificado. Com apenas preço de SP, falta o preço nacional, mesmo sem teto informado. | decisões de cobertura, caso nationalListPriceCents nulo |
 | Câmbio | automatic inclui convencional, CVT, dupla embreagem e elétrico de marcha única. Tera Comfort e Dolphin Mini passam. Manual e automatizado simples ficam fora. Os outros filtros de câmbio exigem o tipo exato. | automático inclui Tera e Dolphin; decisões de cobertura |
 | Disponibilidade | Exige active e available. Um anunciado ativo e um disponível desativado ficam fora. | decisões de cobertura, casos announced e active falso |
-| Cobertura parcial | Devolver confirmados e contar uma vez cada versão cuja elegibilidade segue indeterminada. Uma incompatibilidade já comprovada exclui a versão da contagem. Sem confirmados, a contagem distingue cobertura insuficiente de zero comprovado. | resultados confirmados; decisões de cobertura |
+| Cobertura parcial | Devolver confirmados e contar uma vez cada versão cuja elegibilidade segue indeterminada. Uma incompatibilidade já comprovada exclui a versão da contagem. Sem confirmados, a contagem distingue cobertura insuficiente de zero comprovado. | tabela offline; decisões de cobertura |
 
 A função classifyCandidate em `src/recommendations/eligibility.ts` exemplifica a aplicação das decisões a fatos já selecionados. O teste da consulta na RD-07 deverá repetir os cenários sobre os registros persistidos.

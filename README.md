@@ -127,6 +127,7 @@ pnpm test
 
 A CI usa um serviço PostgreSQL 17 descartável em cada execução. Cada suíte também tem um comando próprio.
 
+- `node --test tests/recommendations.test.ts` valida o [contrato de busca](docs/contrato-busca.md) com exemplos offline, sem banco ou chave.
 - `pnpm test:health` testa o prazo global com relógio simulado e o contrato HTTP contra a aplicação compilada e o PostgreSQL, incluindo ausência de configuração, lentidão de conexão e consulta, falha e recuperação. [Cenários do health](tests/health.integration.test.ts)
 - `pnpm test:catalog` testa o importador em um banco vazio com nome aleatório que a suíte remove ao final. Pode rodar antes do build da aplicação. [Cenários do catálogo](docs/catalogo.md#verificação)
 
@@ -145,12 +146,13 @@ O teste no Chromium verifica que a página inicial está visível e cabe em uma 
 | Caminho | Responsabilidade |
 | --- | --- |
 | [`src/app/`](src/app/) | Rotas e layout do Next.js App Router |
+| [`src/recommendations/`](src/recommendations/) | Contrato de busca e adaptador simulado |
 | [`src/server/`](src/server/) | Conexão PostgreSQL usada pelas rotas do servidor |
 | [`drizzle/`](drizzle/) | Migrações e histórico do schema |
 | [`data/`](data/) | Contrato, fixture sintética e [amostra brasileira curada](docs/amostra-catalogo.md) |
 | [`scripts/`](scripts/) | Comandos de manutenção do catálogo |
 | [`scripts/3d/`](scripts/3d/) | Diagnóstico do Blender e inspeção offline de GLBs para a [produção 3D](docs/producao-3d.md) |
-| [`tests/`](tests/) | Testes do health e do catálogo com PostgreSQL |
+| [`tests/`](tests/) | Contrato de busca offline, integração com PostgreSQL e testes de navegador |
 | [`docs/`](docs/index.md) | Requisitos, decisões, planejamento e diário do projeto |
 | [`docs-site/.vitepress/`](docs-site/.vitepress/) | Configuração e validação do site estático |
 | [`.github/`](.github/) | CI e templates de issues e pull requests |

@@ -1,7 +1,8 @@
+import { isDeepStrictEqual } from "node:util";
+import type { z } from "zod";
 import { catalogAnswer, interpretation, parseBody, type Filters, type Interpreter, type RecommendationResponse } from "./contract.ts";
 
-type Success = Extract<RecommendationResponse, { http: 200 }>["body"];
-type CatalogAnswer = Exclude<Success, { status: "clarification" }>;
+type CatalogAnswer = z.infer<typeof catalogAnswer>;
 export type SearchCatalog = (filters: Filters) => Promise<CatalogAnswer>;
 
 // A camada HTTP transmite somente body e usa http como status da resposta.
@@ -30,8 +31,9 @@ export async function evaluate(bytes: Uint8Array, interpret: Interpreter, search
     }
   }
   try {
-    const answer = await search(filters);
-    return { http: 200, body: catalogAnswer.parse({ ...answer, filters }) };
+    const answer = catalogAnswer.parse(await search(filters));
+    if (!isDeepStrictEqual(answer.filters, filters)) throw new Error("Filtros divergentes na resposta do catálogo");
+    return { http: 200, body: answer };
   } catch {
     return { http: 503, body: { status: "error", code: "catalog_unavailable" } };
   }

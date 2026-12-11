@@ -18,6 +18,7 @@ export const examples = {
 } as const;
 
 export const mockInterpreter: Interpreter = async query => {
-  const example = Object.entries(examples).find(([text]) => text === query);
+  const normalized = query.toLocaleLowerCase("pt-BR");
+  const example = Object.entries(examples).find(([text]) => text.toLocaleLowerCase("pt-BR") === normalized);
   return interpretation.parse(example?.[1] ?? { status: "error", code: "ai_unavailable" });
 };

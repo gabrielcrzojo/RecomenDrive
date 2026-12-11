@@ -51,7 +51,10 @@ const result = z.strictObject({
     amountCents: z.int().min(0).max(maxPriceCents), referenceDate: z.iso.date(),
     region: z.literal("BR"), source,
   }),
-  reasons: z.array(z.strictObject({ text: z.string().min(1), source })).min(1),
+  reasons: z.array(z.strictObject({
+    code: z.enum(["requirement_met", "priority_match", "catalog_fact"]),
+    text: z.string().min(1), source,
+  })).min(1),
 });
 const catalog = { revision: z.string().min(1), filters };
 const ok = z.strictObject({

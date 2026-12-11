@@ -44,11 +44,11 @@ Recomendar versão comercial e ano-modelo para o mercado brasileiro. Conciliar g
 
 ## BR-02 · Orçamento. {#br-02}
 
-Teto inclusivo em centavos. Usar preço de tabela selecionado na revisão publicada, com data, fonte e região quando aplicável. Mostrar o valor efetivamente filtrado. FIPE e ofertas ficam em campos distintos.
+Teto inclusivo em centavos. Usar preço de tabela selecionado na revisão publicada, com data, fonte e região quando aplicável. Mostrar o valor efetivamente filtrado. FIPE e ofertas ficam em campos distintos. A busca do MVP exige preço de tabela nacional verificado, inclusive quando o pedido omite o teto. [Decisões de elegibilidade](./contrato-busca.md#decisoes-aprovadas-para-a-rd-07)
 
 ## BR-03 · Obrigatórios. {#br-03}
 
-Aplicar todos por AND. Valor nulo não comprova atendimento. Pedido obrigatório fora do contrato pede esclarecimento. Flexibilização depende de ação explícita.
+Aplicar todos por AND. Valor nulo não comprova atendimento. Pedido obrigatório fora do contrato pede esclarecimento. Flexibilização depende de ação explícita. O [contrato de busca](./contrato-busca.md#decisoes-aprovadas-para-a-rd-07) fixa os tipos que atendem ao pedido de automático e a disponibilidade exigida.
 
 ## BR-04 · Preferências. {#br-04}
 
@@ -68,7 +68,7 @@ Aprovar procedência, direito de servir o arquivo, fidelidade e desempenho antes
 
 ## BR-08 · Revisão e lacunas. {#br-08}
 
-Registrar a revisão na resposta e desativar itens retirados. Usar null para desconhecido e distinguir item opcional, não ofertado e não aplicável quando comprovado.
+Registrar a revisão na resposta e desativar itens retirados. Usar null para desconhecido e distinguir item opcional, não ofertado e não aplicável quando comprovado. A busca informa quantas versões ficaram com elegibilidade indeterminada na revisão consultada. [Cobertura parcial](./contrato-busca.md#decisoes-aprovadas-para-a-rd-07)
 
 ## BR-09 · Desempenho. {#br-09}
 
