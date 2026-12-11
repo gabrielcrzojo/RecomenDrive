@@ -17,3 +17,7 @@ O build da Preview na Vercel concluiu com sucesso e o health retornou `{"status"
 A RD-03 adicionou a migração, o importador transacional e a exportação por revisão. A suíte de integração passou em PostgreSQL 17 descartável. A instalação congelada, o lint, a verificação de tipos e o build da documentação passaram. O build padrão da aplicação passou em um contêiner Node.js 24 sem arquivos de ambiente. [RD-03](https://github.com/gabrielcrzojo/RecomenDrive/issues/3) · [Evidências do catálogo](./catalogo.md)
 
 A suíte do health passou a rodar junto com a do catálogo na configuração de CI. Na execução local com PostgreSQL 17, os 16 testes passaram. O endpoint retornou `503` em 2,51 s quando a resposta à consulta foi bloqueada e em 2,51 s quando o handshake ficou pendente. A mesma instância voltou a retornar `200` após a recuperação. O prazo de 5 s passou no teste com relógio simulado. [Escopo das verificações](./contribuicao.md#o-que-verificar-antes-do-pr)
+
+## 11/12/2026
+
+A revisão de teste `rd-04-amostra-br-2` consolidou a amostra da RD-04 com seis versões brasileiras e 98,0% de cobertura dos campos aplicáveis. A segunda busca confirmou o consumo do Polo Track no PBEV 2025 e o comprimento e a altura dos dois Tera nas fichas de lançamento. A importação preservou a revisão anterior e os IDs para a triagem 3D. [Amostra e validação da RD-04](./amostra-catalogo.md)
