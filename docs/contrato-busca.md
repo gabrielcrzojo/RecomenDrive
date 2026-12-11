@@ -1,0 +1,55 @@
+# Contrato de busca da RD-06
+
+`POST /api/v1/recommendations` recebe JSON UTF-8. O contrato pode ser exercitado com `node --test tests/recommendations.test.ts`, sem banco, rede ou chave. A RD-07 fornece a consulta, a RD-08 fornece o intérprete e a RD-09 consome a resposta HTTP. As três importam de `src/recommendations/contract.ts` os esquemas ou tipos inferidos. A composição com serviços injetados está em `evaluate.ts`. O exemplo de sucesso usa uma versão da revisão curada; os retornos de catálogo nos testes são simulados. [Issue #13](https://github.com/gabrielcrzojo/RecomenDrive/issues/13) · [Amostra brasileira](./amostra-catalogo.md)
+
+## Entrada
+
+São válidos, por exemplo, `{"mode":"text","query":"Viajo com crianças"}` e `{"mode":"manual","filters":{"maxPriceCents":13000000,"transmission":"automatic","priorities":["luggage_space"]}}`. Todos os objetos são fechados. Cada modo exige exatamente as duas chaves do exemplo. O limite inclusivo de 4.096 bytes considera todo o corpo recebido, inclusive espaços e escapes JSON. Depois de decodificar o JSON e aplicar `trim()`, a frase em português admite de 1 a 500 pontos de código Unicode, sem normalização. Um emoji simples conta uma vez e um acento combinante conta separadamente. O idioma é o contexto do intérprete.
+
+| Campo manual opcional | Valores |
+| --- | --- |
+| maxPriceCents | Inteiro de 0 a 2.147.483.647. Teto inclusivo em centavos. |
+| transmission | manual, automatic, cvt, automated, dual_clutch, single_speed. A expansão de automatic consta abaixo. |
+| bodyType | hatchback, sedan, suv, pickup, wagon, van, coupe, convertible, other |
+| powertrain | combustion, hybrid, plug_in_hybrid, battery_electric, fuel_cell |
+| minSeats | Inteiro positivo representável com precisão em JavaScript. |
+| minPayloadKg | Número finito maior ou igual a zero, em kg. |
+| requiresIsofix | true exige evidência de série known/true. false e campo ausente deixam o equipamento livre. |
+| priorities | Lista ordenada de até três valores distintos entre luggage_space, cargo_capacity, city_efficiency, urban_size, lower_price. |
+
+Um filtro omitido deixa o critério livre. O objeto vazio é válido. Prioridades omitidas ou vazias mantêm a ordenação de desempate da BR-06. Nenhum campo do pedido, da interpretação ou da resposta aceita null. No catálogo, uma observação desconhecida pode ser nula e nunca comprova um obrigatório. [BR-03](./requisitos.md#br-03) · [BR-06](./requisitos.md#br-06) · [BR-08](./requisitos.md#br-08)
+
+## Respostas e exemplos offline
+
+O status HTTP segue fora do corpo. Em 200, ok e empty exigem filters, revision, results e coverage. Cada um dos até três resultados traz versionId, name, modelYear, price (amountCents, referenceDate, region e source) e reasons (texto e fonte de cada motivo). Cada fonte inclui id e url. Uma pergunta antecede a consulta e contém apenas status, filters e question com code e text. Em erro, o corpo contém apenas status igual a error e code. O formulário preserva localmente a frase para correção ou retorno ao manual.
+
+| Pedido ou condição controlada | Filtros, pergunta ou código | HTTP e estado |
+| --- | --- | --- |
+| Automático até R$ 130 mil e porta-malas grande | 13.000.000 centavos, automatic, primeira prioridade luggage_space | 200 ok, complete |
+| Viajo com crianças | {} | Interpretação válida, segue ao catálogo |
+| Até R$ 1.500 por mês | monthly_budget | 200 clarification |
+| Preciso que seja manual e automático | conflicting_requirements | 200 clarification |
+| Preciso de pelo menos 400 L de porta-malas | unsupported_requirement | 200 clarification |
+| Há confirmado e outro candidato com preço só de SP | partial_coverage, unverifiedVersions igual a 1 | 200 ok |
+| Exijo 800 kg e faltam dados de carga dos dois candidatos restantes | insufficient_coverage, unverifiedVersions igual a 2 | 200 empty |
+| Exijo 800 kg e todos têm carga comprovadamente inferior | no_eligible, unverifiedVersions igual a 0 | 200 empty |
+| Texto em branco ou pedido com os dois modos | invalid_request | 400 error |
+| Simular limite | rate_limited | 429 error |
+| Simular indisponibilidade | ai_unavailable | 503 error |
+| Falha ao consultar o catálogo no modo manual | catalog_unavailable | 503 error |
+
+O adaptador em `mock.ts` reconhece as frases literais da tabela e simula indisponibilidade para texto fora do repertório. A RD-08 implementa a mesma assinatura Interpreter e valida a saída com interpretation. A RD-07 fornece SearchCatalog e fixa uma revisão publicada por consulta. A RD-09 usa RecommendationRequest e RecommendationResponse, incluindo a revisão e as fontes efetivamente retornadas. A interface HTTP de produção fica para a integração dos serviços.
+
+## Decisões aprovadas para a RD-07
+
+O mantenedor aprovou os cinco critérios em 11/12/2026. A referência inicial é rd-04-amostra-br-2. As regras se aplicam à leitura. Mudanças na publicação administrativa exigem decisão própria.
+
+| Decisão | Exemplo e resultado aprovado | Teste em recommendations.test.ts |
+| --- | --- | --- |
+| Cobertura obrigatória por versão | Uma versão sem um dos 14 campos obrigatórios fica fora. Outra completa na mesma revisão pode entrar. | decisões de cobertura; resultados confirmados |
+| Preço nacional | Só preço list nacional selecionado e verificado. Com apenas preço de SP, falta o preço nacional, mesmo sem teto informado. | decisões de cobertura, caso nationalListPriceCents nulo |
+| Câmbio | automatic inclui convencional, CVT, dupla embreagem e elétrico de marcha única. Tera Comfort e Dolphin Mini passam. Manual e automatizado simples ficam fora. Os outros filtros de câmbio exigem o tipo exato. | automático inclui Tera e Dolphin; decisões de cobertura |
+| Disponibilidade | Exige active e available. Um anunciado ativo e um disponível desativado ficam fora. | decisões de cobertura, casos announced e active falso |
+| Cobertura parcial | Devolver confirmados e contar uma vez cada versão cuja elegibilidade segue indeterminada. Uma incompatibilidade já comprovada exclui a versão da contagem. Sem confirmados, a contagem distingue cobertura insuficiente de zero comprovado. | resultados confirmados; decisões de cobertura |
+
+A função classifyCandidate em `src/recommendations/eligibility.ts` exemplifica a aplicação das decisões a fatos já selecionados. O teste da consulta na RD-07 deverá repetir os cenários sobre os registros persistidos.
