@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "lint": "eslint src scripts tests drizzle.config.ts playwright.config.ts \"docs-site/.vitepress/*.mts\"",
+    "lint": "eslint src scripts tests drizzle.config.ts neon.ts playwright.config.ts \"docs-site/.vitepress/*.mts\"",
     "typecheck": "next typegen && tsc --noEmit",
     "build": "next build",
     "docs:build": "vitepress build docs-site",

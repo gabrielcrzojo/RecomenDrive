@@ -32,6 +32,7 @@
     ".next/dev/types/**/*.ts",
     "docs-site/.vitepress/*.mts",
     "drizzle.config.ts",
+    "neon.ts",
     "playwright.config.ts",
     "scripts/**/*.ts",
     "tests/**/*.ts"

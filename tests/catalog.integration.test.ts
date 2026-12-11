@@ -105,6 +105,23 @@ test("catálogo em PostgreSQL 17", async (context) => {
     assert.deepEqual(await counts(), empty);
   });
 
+  await context.test("rejeita arquivos com UTF-8 inválido antes de alterar o catálogo", async () => {
+    const empty = await counts();
+    const path = join(directory, "utf8-invalido.json");
+    const sources = [{ ...fixture.sources[0], title: "Fonte UTF-8" }];
+    const invalid = Buffer.from(`{\n"schemaVersion": 1,\n"sources": ${JSON.stringify(sources)}\n}`);
+    invalid[invalid.indexOf("Fonte UTF-8")] = 0xff;
+    await writeFile(path, invalid);
+
+    for (const args of [["--dry-run"], []]) {
+      await assert.rejects(run("import", path, "--revision", initialRevision, ...args), {
+        code: 1,
+        stderr: /utf8-invalido\.json: linha 3:.*UTF-8 válido/,
+      });
+      assert.deepEqual(await counts(), empty);
+    }
+  });
+
   await context.test("rejeita URLs que o PostgreSQL não armazena fielmente nos dois modos", async () => {
     const empty = await counts();
     const path = await batchFile("urls-invalidas", {

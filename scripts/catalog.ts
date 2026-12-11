@@ -1,3 +1,4 @@
+import { isUtf8 } from "node:buffer";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -24,11 +25,21 @@ async function withDatabase<T>(run: (db: NodePgDatabase) => Promise<T>) {
 }
 
 async function readBatch(file: string) {
-  const raw = await readFile(file, "utf8").catch(() => {
+  const raw = await readFile(file).catch(() => {
     throw new CatalogInputError(file, ["$: não foi possível ler o arquivo."]);
   });
+  if (!isUtf8(raw)) {
+    let line = 1;
+    let start = 0;
+    for (let end = raw.indexOf("\n"); end !== -1; end = raw.indexOf("\n", start)) {
+      if (!isUtf8(raw.subarray(start, end))) break;
+      line++;
+      start = end + 1;
+    }
+    throw new CatalogInputError(file, [`linha ${line}: o arquivo precisa estar em UTF-8 válido.`]);
+  }
   try {
-    return JSON.parse(raw) as unknown;
+    return JSON.parse(raw.toString("utf8")) as unknown;
   } catch (error) {
     const position = error instanceof SyntaxError ? /line (\d+) column (\d+)/.exec(error.message) : null;
     const location = position ? `linha ${position[1]}, coluna ${position[2]}` : "$";
