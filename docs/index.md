@@ -4,7 +4,7 @@
 
 [Produção 3D automotiva](./producao-3d.md) · [Triagem do piloto 3D](./triagem-piloto-3d.md)
 
-[Amostra brasileira do catálogo](./amostra-catalogo.md)
+[Amostra brasileira do catálogo](./amostra-catalogo.md) · [Contrato de busca](./contrato-busca.md)
 
 [Auditoria técnica pós-Sprint 1](./auditoria-sprint-1.md)
 

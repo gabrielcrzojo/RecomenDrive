@@ -12,7 +12,7 @@ A [preparação da produção 3D](./producao-3d.md) pode avançar em paralelo co
 
 O plano v1.2 prevê busca textual e manual sobre a amostra da RD-04, com 24 horas de trabalho e 6 horas de reserva.
 
-- **RD-06 — Contrato e fixtures.** Depende de RD-03 e RD-04. Define esquema, estados de resposta e adaptador simulado.
+- **[RD-06 — Contrato e fixtures](https://github.com/gabrielcrzojo/RecomenDrive/issues/13).** Depende de RD-03 e RD-04. O [contrato de busca](./contrato-busca.md) registra os esquemas, exemplos e decisões de elegibilidade.
 - **RD-07 — Consulta, ranking e razões.** Depende de RD-06. Usa SQL para elegibilidade e TypeScript para ordenação e explicação determinística.
 - **RD-08 — Adaptador Groq.** Depende de RD-06. Integra GPT-OSS 20B com flag, chave apenas no servidor, saída validada, timeout e falhas tipadas. Preserva a busca manual quando a integração está indisponível.
 - **RD-09 — Formulário e resultados.** Depende de RD-07 e RD-08. Integra busca textual, filtros editáveis, fontes e busca manual.
