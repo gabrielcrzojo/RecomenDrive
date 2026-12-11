@@ -2,6 +2,10 @@
 
 [Planejamento](./planejamento.md) · [Catálogo](./catalogo.md) · [Diário](./diario.md) · [Contribuição](./contribuicao.md)
 
+[Produção 3D automotiva](./producao-3d.md)
+
+[Amostra brasileira do catálogo](./amostra-catalogo.md)
+
 ## Requisitos funcionais
 
 - [RF-01 · Busca textual.](./requisitos.md#rf-01)

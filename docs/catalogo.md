@@ -6,6 +6,8 @@ O lote de trabalho é validado com dry-run. A aplicação faz uma nova cópia da
 
 O modelo registra identidade comercial, preço de tabela em centavos, medições de energia comparáveis, lacunas, histórico e condições de desempenho. [BR-01](./requisitos.md#br-01) · [BR-02](./requisitos.md#br-02) · [BR-05](./requisitos.md#br-05) · [BR-08](./requisitos.md#br-08) · [BR-09](./requisitos.md#br-09) · [ADR-05](./requisitos.md#adr-05)
 
+A [amostra brasileira](./amostra-catalogo.md) registra a curadoria, a cobertura por campo, os IDs para triagem 3D e as evidências da revisão de teste.
+
 ## Verificação
 
 `pnpm test:catalog` roda contra um banco PostgreSQL 17 vazio criado pela suíte. O teste usa a mesma interface de linha de comando da manutenção e verifica estes cenários.
