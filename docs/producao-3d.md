@@ -109,6 +109,17 @@ O conector verificado aceita várias imagens para Rodin com chave própria. Para
 7. **Validar.** Use `gltf-transform inspect arquivo.glb`, `wc -c < arquivo.glb` e `sha256sum arquivo.glb` para registrar geometria, dimensões das texturas, peso e hash do exportado. Use `gltf_validator arquivo.glb` para gerar o relatório Khronos. Confirme zero erros e justifique avisos. Confira que os recursos estão embutidos, o asset não excede 4.000.000 bytes, o total de triângulos renderizados da cena é de até 120.000 e cada dimensão de textura é de até 2.048 px. Ao contar triângulos, some as instâncias visíveis, incluindo a repetição de peças como rodas. Confirme que o GLB contém somente o exterior e que a parte inferior simplificada não deixa vazios aparentes na rotação. Aprove direitos e quatro vistas externas com o mantenedor. [RNF-04](./requisitos.md#rnf-04) · [RNF-06](./requisitos.md#rnf-06)
 8. **Publicar e aferir.** Após aceite, envie GLB e pôster a URLs versionadas por hash no Vercel Blob e registre a mídia no lote já suportado pela RD-03. Rode dry-run em Preview antes de publicar a revisão. Valide HTTPS, MIME `model/gltf-binary`, CORS e decoders aplicáveis. Na ficha, só atribua `src` depois da abertura explícita e teste zero transferência prévia, rotação no celular, fechamento e recuperação por capa, foto ou placeholder em falhas. Para retirada, desative o vínculo em nova revisão e, se exigido, retire o objeto público e purgue cópias em cache conforme as regras do armazenamento. [Vercel Blob público](https://vercel.com/docs/vercel-blob/public-storage) · [RF-06](./requisitos.md#rf-06)
 
+### Download autenticado e inspeção de GLB
+
+Na página oficial do candidato no Sketchfab, use a sessão autenticada do navegador, abra **Download 3D Model**, confira o autor e as condições e acione **Download** na linha **GLB**. Prefira a opção de até 2K quando houver escolha. O agente pode executar esses passos nas curadorias autorizadas enquanto a sessão estiver válida. Confirme a conclusão pelo arquivo salvo e pelo hash. No teste com o Polo, o navegador salvou a cópia mesmo sem notificar a automação sobre o fim do download. Para integração por API, o Sketchfab documenta OAuth e links de download temporários. [Download API](https://sketchfab.com/developers/download-api/downloading-models)
+
+Preserve o original fora do repositório. Execute o inspetor em um processo dedicado do Blender com uma cópia do GLB estático e um caminho livre para o relatório. O script abre uma cena vazia e grava JSON com hash, tamanho, versão do Blender, triângulos por instâncias de malha na cena, caixa envolvente em coordenadas mundiais, materiais e dimensões das imagens. Confira também as mensagens do importador e as vistas do veículo ao preencher o manifesto.
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 \
+  --python scripts/3d/inspect_glb.py -- /caminho/candidato.glb /caminho/inspecao.json
+```
+
 ### Manifesto de triagem
 
 Use uma entrada por candidato. Mantenha o manifesto de produção fora do payload do importador. Versione apenas a parte cujos direitos permitem inclusão no repositório.
