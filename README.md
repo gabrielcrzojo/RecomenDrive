@@ -69,7 +69,7 @@ O driver limita a aquisição da conexão e a consulta a 2,5 s por etapa. A rota
 
 ## Manutenção do catálogo
 
-Defina `DATABASE_URL_UNPOOLED` no terminal de manutenção com a URL direta e a credencial de escrita do banco escolhido. Para experimentar, use um banco local ou de teste e a fixture. [Lote sintético](data/fixtures/catalogo-sintetico.json)
+Defina `DATABASE_URL_UNPOOLED` no terminal de manutenção com a URL direta e a credencial de escrita do banco escolhido. Execute as migrações em um único processo por banco antes de importar. Para experimentar com a fixture, use um banco descartável separado do catálogo curado. A importação preserva os registros omitidos no lote seguinte, inclusive as versões sintéticas. [Lote sintético](data/fixtures/catalogo-sintetico.json)
 
 ```sh
 pnpm catalog:migrate

@@ -6,6 +6,8 @@
 
 [Amostra brasileira do catálogo](./amostra-catalogo.md)
 
+[Auditoria técnica pós-Sprint 1](./auditoria-sprint-1.md)
+
 ## Requisitos funcionais
 
 - [RF-01 · Busca textual.](./requisitos.md#rf-01)

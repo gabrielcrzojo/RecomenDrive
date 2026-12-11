@@ -1,6 +1,6 @@
 # Lote do catálogo
 
-O importador recebe um arquivo JSON UTF-8. O objeto raiz tem `schemaVersion: 1` e as listas `models`, `versions`, `sources`, `evidence` e `media`. Listas omitidas equivalem a listas vazias. Cada registro enviado deve estar completo conforme as tabelas abaixo. Campos desconhecidos geram erro.
+O importador recebe um arquivo JSON UTF-8. Uma sequência de bytes inválida gera erro com a linha correspondente antes do acesso ao banco. O objeto raiz tem `schemaVersion: 1` e as listas `models`, `versions`, `sources`, `evidence` e `media`. Listas omitidas equivalem a listas vazias. Cada registro enviado deve estar completo conforme as tabelas abaixo. Campos desconhecidos geram erro.
 
 - [Fixture sintética](fixtures/catalogo-sintetico.json).
 - [Exemplo de revisão exportada da fixture](examples/catalogo-sintetico-exportado.json).

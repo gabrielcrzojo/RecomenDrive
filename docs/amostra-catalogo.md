@@ -77,6 +77,8 @@ No Polo, a carga útil foi calculada pela diferença entre o PBT e o peso em ord
 
 ## Validação da revisão
 
+Ao reproduzir a carga da amostra, use um banco de teste vazio ou um banco com apenas a revisão curada anterior. Reserve um banco separado para a fixture sintética. O importador preserva registros omitidos quando combina o lote com a revisão atual.
+
 A `rd-04-amostra-br-2` foi importada em PostgreSQL 17.12 descartável após recriar a `rd-04-amostra-br-1`. O dry-run retornou `valid` e manteve a primeira revisão publicada. A importação retornou `published`, e a repetição retornou `unchanged`. Foram conferidos o conteúdo do lote exportado, os seis IDs e a preservação da revisão anterior. [Saídas do importador](https://github.com/gabrielcrzojo/RecomenDrive/blob/0f7f6ea5c02ea73d911a596dc36f2704e874dd0b/data/curadoria/validacao-rd-04.json) · [Revisão 2 exportada](https://github.com/gabrielcrzojo/RecomenDrive/blob/0f7f6ea5c02ea73d911a596dc36f2704e874dd0b/data/curadoria/revisao-rd-04-amostra-br-2.json) · [Revisão 1 exportada](https://github.com/gabrielcrzojo/RecomenDrive/blob/6745286bfb129b0fff6388803e262261bfd4c954/data/curadoria/revisao-rd-04-amostra-br-1.json)
 
 ```sh
