@@ -10,8 +10,20 @@ from mathutils import Vector
 
 
 def inspect(source):
+    if not bpy.app.background:
+        raise RuntimeError("Execute a inspeção com blender --background.")
+
+    with source.open("rb") as stream:
+        if stream.read(4) != b"glTF":
+            raise ValueError("A inspeção exige um arquivo GLB.")
+        stream.seek(0)
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=str(source))
+    imported = bpy.ops.import_scene.gltf(filepath=str(source))
+    if imported != {"FINISHED"}:
+        raise RuntimeError(f"A importação GLB falhou: {imported}")
+
     graph = bpy.context.evaluated_depsgraph_get()
     minimum = [float("inf")] * 3
     maximum = [float("-inf")] * 3
@@ -33,8 +45,6 @@ def inspect(source):
     if triangles == 0:
         raise ValueError("GLB sem triângulos na cena importada")
 
-    with source.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
     return {
         "file": source.name,
         "sha256": digest,
