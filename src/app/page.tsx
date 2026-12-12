@@ -1,9 +1,102 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { endpoint, response, textQuery, type Filters, type RecommendationRequest, type RecommendationResponse } from "../recommendations/contract";
+import { FilterFields, readFilters } from "./filter-fields";
+import { Results } from "./results";
+
+const messages = {
+  invalid_request: "Pedido inválido. Confira os campos e envie novamente.",
+  rate_limited: "Limite de interpretações atingido. Aguarde um minuto ou use a busca manual.",
+  ai_unavailable: "A interpretação está indisponível. Continue pela busca manual.",
+  catalog_unavailable: "O catálogo está indisponível. A consulta depende da recuperação do banco. Tente novamente mais tarde.",
+};
+
 export default function Home() {
-  return (
-    <main className="grid min-h-screen place-content-center bg-slate-950 px-6 text-white">
-      <p className="text-sm font-semibold text-teal-300">Guia de carros brasileiros</p>
-      <h1 className="my-4 text-4xl font-bold tracking-tight sm:text-6xl">RecomenDrive</h1>
-      <p className="max-w-md text-slate-300">Em breve, você poderá comparar versões e encontrar carros que cabem no seu orçamento.</p>
-    </main>
-  );
+  const [query, setQuery] = useState("");
+  const [initial, setInitial] = useState<Filters>({});
+  const [manual, setManual] = useState(false);
+  const [formVersion, setFormVersion] = useState(0);
+  const [pending, setPending] = useState(false);
+  const [answer, setAnswer] = useState<RecommendationResponse["body"]>();
+  const [message, setMessage] = useState("");
+  const current = useRef<AbortController | null>(null);
+  useEffect(() => () => current.current?.abort(), []);
+
+  function cancel() {
+    current.current?.abort();
+    setPending(false);
+  }
+
+  async function search(input: RecommendationRequest) {
+    cancel();
+    const controller = new AbortController();
+    current.current = controller;
+    setPending(true);
+    setAnswer(undefined);
+    setMessage("");
+    try {
+      const result = await fetch(endpoint, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input), signal: controller.signal,
+      });
+      const { body } = response.parse({ http: result.status, body: await result.json() });
+      if (controller.signal.aborted) return;
+      setAnswer(body);
+      if (body.status === "error") {
+        setMessage(messages[body.code]);
+      } else {
+        if (input.mode === "text") {
+          setInitial(body.filters);
+          setFormVersion(n => n + 1);
+          setManual(true);
+        }
+        if (body.status === "clarification") setMessage(body.question.text);
+        else setMessage(body.status === "ok" ? `Busca concluída. Versões encontradas: ${body.results.length}.` : "Busca concluída sem versões confirmadas.");
+      }
+    } catch {
+      if (!controller.signal.aborted) setMessage("Falha na comunicação com a busca. Confira a conexão e tente novamente.");
+    } finally {
+      if (!controller.signal.aborted) setPending(false);
+    }
+  }
+
+  return <main>
+    <header><p className="brandline">Guia de carros brasileiros</p><h1>RecomenDrive</h1></header>
+    <section className="panel" aria-labelledby="search-title">
+      <h2 id="search-title">Encontre seu carro</h2>
+      <form onSubmit={event => {
+        event.preventDefault();
+        if (!textQuery.safeParse(query).success) {
+          cancel();
+          setAnswer(undefined);
+          setMessage("Descreva o carro em 1 a 500 caracteres.");
+          return;
+        }
+        void search({ mode: "text", query });
+      }}>
+        <label>Que carro você procura?<textarea value={query} rows={3}
+          placeholder="Ex. Automático até R$ 130 mil e porta-malas grande"
+          onChange={event => setQuery(event.target.value)} /></label>
+        <div className="actions"><button>Buscar por descrição</button>
+          <button type="button" className="secondary" aria-expanded={manual} aria-controls="manual"
+            onClick={() => { cancel(); setManual(!manual); }}>{manual ? "Recolher filtros" : "Abrir busca manual"}</button></div>
+      </form>
+      <p role="status" className="feedback">{pending ? "Consultando…" : message}</p>
+      <form id="manual" hidden={!manual} onSubmit={event => {
+        event.preventDefault();
+        try {
+          void search({ mode: "manual", filters: readFilters(event.currentTarget) });
+        } catch (error) {
+          cancel();
+          setAnswer(undefined);
+          setMessage(error instanceof Error ? error.message : messages.invalid_request);
+        }
+      }}>
+        <h3>Revisar filtros</h3>
+        <FilterFields key={formVersion} initial={initial} />
+        <button>Buscar com estes filtros</button>
+      </form>
+    </section>
+    {answer && (answer.status === "ok" || answer.status === "empty") && <Results answer={answer} />}
+  </main>;
 }

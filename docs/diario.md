@@ -23,3 +23,9 @@ A suíte do health passou a rodar junto com a do catálogo na configuração de 
 A revisão de teste `rd-04-amostra-br-2` consolidou a amostra da RD-04 com seis versões brasileiras e 98,0% de cobertura dos campos aplicáveis. A segunda busca confirmou o consumo do Polo Track no PBEV 2025 e o comprimento e a altura dos dois Tera nas fichas de lançamento. A importação preservou a revisão anterior e os IDs para a triagem 3D. [Amostra e validação da RD-04](./amostra-catalogo.md)
 
 A RD-05 reprovou o Polo 170 TSI para o Track da amostra. O GLB do Dolphin Mini foi importado no Blender. A exportação provisória coube no orçamento com 3.126.548 bytes e 98.832 triângulos. O mantenedor autorizou seu uso exclusivamente como base para RD-13, com o padrão visual do Ddiaz Design como referência de acabamento. A publicação depende da revisão das vistas do modelo refinado. [Manifesto dos dois candidatos](./triagem-piloto-3d.md)
+
+## 12/12/2026
+
+Na [RD-09](https://github.com/gabrielcrzojo/RecomenDrive/issues/16), o Chromium percorreu a busca com teclado em uma janela de 320 × 740 px e PostgreSQL 17 descartável. Com o transporte Groq simulado, o pedido “Automático até R$ 130 mil e porta-malas grande” expôs o teto de R$ 130.000,00, o câmbio automático e a prioridade de porta-malas. O reenvio manual devolveu a mesma resposta na revisão `rd-04-amostra-br-2`, incluindo os IDs, a ordem, os preços e as fontes das três versões.
+
+Ao trocar o teto para R$ 0,29, a API recebeu 29 centavos e o formulário exibiu o vazio com a frase preservada. Limpar o teto e reenviar trouxe resultados novamente. A tecla Enter abriu a URL do preço com foco visível e o conteúdo coube na largura da janela. O teste interceptou a navegação externa para validar o destino sem depender do site da fonte. [Cenários executáveis](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/tests/e2e/smoke.spec.ts)

@@ -1,6 +1,6 @@
 # RecomenDrive
 
-Aplicação para ajudar quem compra carros no Brasil a encontrar e comparar versões de acordo com seu orçamento e suas prioridades. A primeira entrega disponibiliza a página inicial e a estrutura do projeto. A rota `/` funciona sem banco, credenciais ou serviços externos.
+Aplicação para ajudar quem compra carros no Brasil a encontrar e comparar versões de acordo com seu orçamento e suas prioridades. A página inicial abre sem credenciais. Descreva o carro ou abra a busca manual. Confira os filtros, ajuste os campos e envie de novo para consultar até três versões com preço de tabela e fontes. Consultar versões exige um catálogo publicado no PostgreSQL.
 
 ## Pré-requisitos
 
@@ -142,7 +142,7 @@ A CI usa um serviço PostgreSQL 17 descartável em cada execução. Cada suíte 
 - `pnpm test:catalog` testa o importador em um banco vazio com nome aleatório que a suíte remove ao final. Pode rodar antes do build da aplicação. [Cenários do catálogo](docs/catalogo.md#verificação)
 - `node --test tests/ranking.test.ts tests/catalog-search.integration.test.ts` verifica ordenação, razões, cobertura e leitura durante uma publicação. A integração cria bancos separados para a amostra brasileira e a fixture sintética.
 
-Para testar no navegador, instale o Chromium e execute a suíte após o build. A suíte inicia a aplicação local na porta 3100 com a conexão do banco desabilitada.
+Para testar no navegador, instale o Chromium e execute a suíte após o build. Defina `TEST_DATABASE_URL` como na suíte de integração. O Playwright cria um banco descartável, publica a amostra brasileira e inicia a aplicação na porta 3100 com transporte Groq simulado. Uma segunda instância na porta 3101 verifica a recuperação pela busca manual sem chave e a mensagem de falha do catálogo sem banco.
 
 ```sh
 pnpm exec playwright install chromium
@@ -150,7 +150,7 @@ pnpm build
 pnpm test:e2e
 ```
 
-O teste no Chromium verifica que a página inicial está visível e cabe em uma tela estreita. A suíte de integração do health verifica o contrato HTTP. [Cenário do navegador](tests/e2e/smoke.spec.ts)
+Em 320 px, o Chromium exercita o fluxo por teclado, a consulta da fonte, a equivalência dos modos e a edição de filtros. A suíte de integração do health verifica o contrato HTTP. [Cenário do navegador](tests/e2e/smoke.spec.ts)
 
 ## Estrutura
 

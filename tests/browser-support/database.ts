@@ -1,0 +1,30 @@
+import { readFile } from "node:fs/promises";
+import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { parseBatch } from "../../src/server/catalog/contract.ts";
+import { importCatalog } from "../../src/server/catalog/repository.ts";
+
+export default async function setup() {
+  const name = process.env.RD_E2E_DATABASE!;
+  if (!/^rd_e2e_[a-f0-9]{32}$/.test(name)) throw new Error("Nome de banco de teste inválido.");
+  const url = new URL(process.env.TEST_DATABASE_URL!);
+  const admin = new Pool({ connectionString: url.href });
+  const cleanup = async () => {
+    try { await admin.query(`DROP DATABASE "${name}" WITH (FORCE)`); }
+    finally { await admin.end(); }
+  };
+  await admin.query(`CREATE DATABASE "${name}"`);
+  url.pathname = "/" + name;
+  const pool = new Pool({ connectionString: url.href });
+  try {
+    const db = drizzle(pool);
+    await migrate(db, { migrationsFolder: "drizzle" });
+    const path = "data/curadoria/amostra-br-2026-2027.json";
+    await importCatalog(db, path, "rd-04-amostra-br-2", parseBatch(path, JSON.parse(await readFile(path, "utf8"))), false);
+  } catch (error) {
+    await cleanup();
+    throw error;
+  } finally { await pool.end(); }
+  return cleanup;
+}
