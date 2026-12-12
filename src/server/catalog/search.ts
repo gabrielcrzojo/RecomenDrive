@@ -1,0 +1,87 @@
+import { sql } from "drizzle-orm";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import { automaticTypes, type Filters } from "../../recommendations/contract.ts";
+import type { SearchCatalog } from "../../recommendations/evaluate.ts";
+import { type Candidate, type CityMeasurement, type Fact, rankCandidates } from "./ranking.ts";
+
+const required = ["make", "model", "generation", "model_year", "engine", "transmission", "trim",
+  "availability", "body_style", "transmission_type", "propulsion", "energy_carrier", "seats", "price"];
+
+function requirements(f: Filters) {
+  // SQL NULL preserves an undecided requirement unless another one is demonstrably false.
+  const conditions = [sql`facts->'availability'->>'value' = 'available'`];
+  if (f.maxPriceCents !== undefined) conditions.push(sql`(facts->'price'->>'value')::integer <= ${f.maxPriceCents}`);
+  if (f.minSeats !== undefined) conditions.push(sql`(facts->'seats'->>'value')::numeric >= ${f.minSeats}`);
+  if (f.minPayloadKg !== undefined) conditions.push(sql`(facts->'payload'->>'value')::numeric >= ${f.minPayloadKg}
+    AND facts->'payload'->>'state' = 'known'`);
+  if (f.requiresIsofix) conditions.push(sql`facts->'isofix'->>'state' = 'known' AND facts->'isofix'->>'value' = 'true'`);
+  if (f.bodyType) conditions.push(sql`facts->'body_style'->>'value' = ${f.bodyType}`);
+  if (f.powertrain) conditions.push(sql`facts->'propulsion'->>'value' = ${f.powertrain}`);
+  if (f.transmission === "automatic") {
+    conditions.push(sql`facts->'transmission_type'->>'value' IN (${sql.join(automaticTypes.map(t => sql`${t}`), sql`, `)})
+      AND (facts->'transmission_type'->>'value' <> 'single_speed' OR facts->'propulsion'->>'value' IN ('battery_electric','fuel_cell'))`);
+  } else if (f.transmission) conditions.push(sql`facts->'transmission_type'->>'value' = ${f.transmission}`);
+  return sql.join(conditions, sql` AND `);
+}
+
+type PriceFact = Fact & { value: number; date: string };
+type Row = Record<string, unknown> & {
+  id: string; name: string; model_year: number; confirmed: boolean;
+  facts: Record<string, Fact> & { price: PriceFact }; city: CityMeasurement[];
+};
+
+function candidate(row: Row, f: Filters): Candidate {
+  const price = row.facts.price;
+  const reasons: Candidate["result"]["reasons"] = [{
+    code: f.maxPriceCents === undefined ? "catalog_fact" : "requirement_met",
+    text: `Preço de tabela nacional de ${price.value} centavos em ${price.date}.`, source: price.source,
+  }];
+  const requested = [
+    [f.transmission, "transmission_type", "Tipo de câmbio"], [f.bodyType, "body_style", "Carroceria"],
+    [f.powertrain, "propulsion", "Propulsão"], [f.minSeats, "seats", "Lugares"],
+    [f.minPayloadKg, "payload", "Carga útil (kg)"], [f.requiresIsofix, "isofix", "ISOFIX de série"],
+  ] as const;
+  for (const [filter, field, label] of requested) {
+    if (filter === undefined || filter === false) continue;
+    const fact = row.facts[field];
+    reasons.push({ code: "requirement_met", text: `${label}: ${field === "isofix" ? "sim" : fact.value}.`, source: fact.source });
+  }
+  return { facts: row.facts, city: row.city, result: { versionId: row.id, name: row.name, modelYear: row.model_year,
+    price: { amountCents: price.value, referenceDate: price.date, region: "BR", source: price.source }, reasons } };
+}
+
+export function catalogSearch(db: Pick<NodePgDatabase, "execute">): SearchCatalog {
+  return async filters => {
+    const { rows: [publication] } = await db.execute<{ revision_id: string }>(sql`SELECT revision_id FROM catalog_publication WHERE singleton`);
+    if (!publication) throw new Error("Catálogo sem revisão publicada");
+    const revision = publication.revision_id;
+    const { rows } = await db.execute<Row>(sql`
+      WITH evidence AS (
+        SELECT e.version_id, e.field, e.cycle, e.value_state,
+          jsonb_build_object('state', e.value_state, 'value', coalesce(to_jsonb(e.amount_cents), e.normalized_value),
+            'date', e.reference_date, 'source', jsonb_build_object('id', s.id, 'url', s.url),
+            'unit', e.normalized_unit, 'fuel', e.fuel, 'protocol', e.protocol) AS fact
+        FROM catalog_evidence e JOIN catalog_sources s ON (s.revision_id,s.id) = (e.revision_id,e.source_id)
+        WHERE e.revision_id = ${revision} AND e.selected AND e.review_status = 'verified'
+          AND (e.field <> 'price' OR (e.price_type = 'list' AND e.region IS NULL))
+      ), summaries AS (
+        SELECT version_id, jsonb_object_agg(field,fact) FILTER (WHERE field NOT IN ('range','consumption')) AS facts,
+          jsonb_agg(fact) FILTER (WHERE field = 'consumption' AND cycle = 'city' AND value_state = 'known') AS city,
+          count(*) FILTER (WHERE value_state = 'known' AND field IN (${sql.join(required.map(k => sql`${k}`), sql`, `)})) = ${required.length} AS complete
+        FROM evidence GROUP BY version_id
+      ), matches AS (
+        SELECT v.id, v.model_year, concat_ws(' ',m.make,m.name,v.trim,v.engine,v.transmission) AS name,
+          facts, coalesce(city,'[]'::jsonb) AS city, complete, (${requirements(filters)}) AS meets
+        FROM catalog_versions v JOIN catalog_models m ON (m.revision_id,m.id) = (v.revision_id,v.model_id)
+        LEFT JOIN summaries ON version_id = v.id WHERE v.revision_id = ${revision} AND v.active
+      )
+      SELECT *, complete AND meets AS confirmed FROM matches WHERE meets IS NOT FALSE`);
+    const confirmed = rows.filter(r => r.confirmed);
+    const unverifiedVersions = rows.length - confirmed.length;
+    if (!confirmed.length) return { status: "empty", filters, revision, results: [], coverage: unverifiedVersions
+      ? { code: "insufficient_coverage", unverifiedVersions } : { code: "no_eligible", unverifiedVersions: 0 } };
+    const { results, comparisonNotes } = rankCandidates(confirmed.map(r => candidate(r, filters)), filters.priorities);
+    return { status: "ok", filters, revision, results, ...(comparisonNotes.length ? { comparisonNotes } : {}),
+      coverage: unverifiedVersions ? { code: "partial_coverage", unverifiedVersions } : { code: "complete", unverifiedVersions: 0 } };
+  };
+}

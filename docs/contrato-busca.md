@@ -53,3 +53,21 @@ O mantenedor aprovou os cinco critérios em 11/12/2026. A referência inicial é
 | Cobertura parcial | Devolver confirmados e contar uma vez cada versão cuja elegibilidade segue indeterminada. Uma incompatibilidade já comprovada exclui a versão da contagem. Sem confirmados, a contagem distingue cobertura insuficiente de zero comprovado. | tabela offline; decisões de cobertura |
 
 A função classifyCandidate em `src/recommendations/eligibility.ts` exemplifica a aplicação das decisões a fatos já selecionados. O teste da consulta na RD-07 deverá repetir os cenários sobre os registros persistidos.
+
+## Consulta e ordenação da RD-07
+
+A RD-07 exporta `searchCatalog` em `src/server/db.ts` com a conexão de execução. O teste de integração injeta o adaptador PostgreSQL em `evaluate` e compara os resultados dos modos manual e textual. A ligação à rota HTTP fica para a integração dos serviços. A resposta usa a mesma validação de URL da ingestão e preserva fontes HTTP(S) com domínio ou endereço IP. O serviço lê o ponteiro de publicação uma vez e usa o ID imutável para consultar versões, evidências selecionadas e fontes. Versões com incompatibilidade comprovada ficam fora da contagem de cobertura mesmo quando outro obrigatório está desconhecido. Falha de leitura ou ausência de publicação chega ao contrato como `catalog_unavailable`.
+
+| Prioridade | Fato usado | Melhor valor |
+| --- | --- | --- |
+| luggage_space | Porta-malas em L | Maior |
+| cargo_capacity | Carga útil em kg | Maior |
+| urban_size | Comprimento em mm | Menor |
+| lower_price | Preço de tabela nacional em centavos | Menor |
+| city_efficiency | Consumo no ciclo urbano, no mesmo combustível, unidade e protocolo | Maior para km por unidade, menor para unidades por distância |
+
+Para consumo urbano, usa-se o grupo compatível com mais versões elegíveis. Em empate, vale a ordem lexical da tupla combustível, unidade e protocolo normalizado. Cada versão conta uma vez por grupo. A normalização, os pesos e o desempate entre versões seguem a [BR-06](./requisitos.md#br-06). Se a amplitude for zero, ninguém pontua pelo critério. O corte em três ocorre após a ordenação.
+
+Quando há grupos incompatíveis, `comparisonNotes` identifica o combustível, ciclo, unidade e protocolo de cada grupo observado. Se faltar um par comparável, a resposta explica a suspensão. Para cada versão retornada, medidas fora da comparação aparecem como fatos com valor, unidade, protocolo e fonte. Os motivos também identificam o preço e os obrigatórios atendidos. A velocidade máxima permanece na ficha.
+
+Na revisão `rd-04-amostra-br-2`, a busca por automático até 13.000.000 centavos com prioridade de porta-malas retorna, nesta ordem, `vw-tera-g1-2026-170-tsi-a6-comfort`, `byd-dolphin-mini-g1-2027-gl-30-08-kwh` e `byd-dolphin-mini-g1-2027-gs-38-88-kwh`. O motivo do Tera registra 350 L e referencia a ficha técnica do Comfort. [Amostra e fontes](./amostra-catalogo.md)

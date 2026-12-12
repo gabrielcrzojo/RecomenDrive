@@ -130,6 +130,7 @@ A CI usa um serviço PostgreSQL 17 descartável em cada execução. Cada suíte 
 - `node --test tests/recommendations.test.ts` valida o [contrato de busca](docs/contrato-busca.md) com exemplos offline, sem banco ou chave.
 - `pnpm test:health` testa o prazo global com relógio simulado e o contrato HTTP contra a aplicação compilada e o PostgreSQL, incluindo ausência de configuração, lentidão de conexão e consulta, falha e recuperação. [Cenários do health](tests/health.integration.test.ts)
 - `pnpm test:catalog` testa o importador em um banco vazio com nome aleatório que a suíte remove ao final. Pode rodar antes do build da aplicação. [Cenários do catálogo](docs/catalogo.md#verificação)
+- `node --test tests/ranking.test.ts tests/catalog-search.integration.test.ts` verifica ordenação, razões, cobertura e leitura durante uma publicação. A integração cria bancos separados para a amostra brasileira e a fixture sintética.
 
 Para testar no navegador, instale o Chromium e execute a suíte após o build. A suíte inicia a aplicação local na porta 3100 com a conexão do banco desabilitada.
 
