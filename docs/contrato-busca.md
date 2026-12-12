@@ -21,7 +21,7 @@ Um filtro omitido deixa o critério livre. O objeto vazio é válido. Prioridade
 
 ## Respostas e exemplos offline
 
-O status HTTP segue fora do corpo. Em 200, ok e empty exigem filters, revision, results e coverage. Cada um dos até três resultados traz versionId, name, modelYear, price (amountCents, referenceDate, region e source) e reasons (código, texto e fonte de cada motivo). Cada motivo identifica um requisito atendido (requirement_met), uma prioridade apoiada por evidência (priority_match) ou um fato da ficha (catalog_fact). Cada fonte inclui id e url. Uma pergunta antecede a consulta e contém apenas status, filters e question com code e text. Em erro, o corpo contém apenas status igual a error e code. O formulário preserva localmente a frase para correção ou retorno ao manual.
+O status HTTP segue fora do corpo. Em 200, ok e empty exigem filters, revision, results e coverage. Cada um dos até três resultados traz versionId, name, modelYear, price (amountCents, referenceDate, region e source) e reasons (código, texto e fonte de cada motivo). Cada motivo identifica um requisito atendido (requirement_met), uma prioridade apoiada por evidência (priority_match) ou um fato da ficha (catalog_fact). Cada fonte inclui id e url. Uma pergunta antecede a consulta e contém apenas status, filters e question com code e text. Em erro, o corpo contém apenas status igual a error e code. O formulário preserva localmente a frase original para correção ou retorno ao manual e envia o texto normalizado. Se a pessoa editar filtros enquanto a interpretação está em andamento, o retorno não sobrescreve essas edições. Recolher o painel não cancela a busca já iniciada.
 
 | Pedido ou condição controlada | Filtros, pergunta ou código | HTTP e estado |
 | --- | --- | --- |

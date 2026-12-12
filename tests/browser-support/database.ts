@@ -14,7 +14,12 @@ export default async function setup() {
     try { await admin.query(`DROP DATABASE "${name}" WITH (FORCE)`); }
     finally { await admin.end(); }
   };
-  await admin.query(`CREATE DATABASE "${name}"`);
+  try {
+    await admin.query(`CREATE DATABASE "${name}"`);
+  } catch (error) {
+    await admin.end();
+    throw error;
+  }
   url.pathname = "/" + name;
   const pool = new Pool({ connectionString: url.href });
   try {

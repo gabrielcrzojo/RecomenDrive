@@ -62,7 +62,8 @@ Use uma URL com pool do Neon e uma credencial de privilégios mínimos em `DATAB
 | Ambiente | `AI_ENABLED` | `GROQ_API_KEY` | `GROQ_MODEL` |
 | --- | --- | --- | --- |
 | Local | `false` por padrão | vazia | `openai/gpt-oss-20b` |
-| CI | `false` | vazia, transporte simulado nos testes | padrão |
+| CI (Playwright, busca de ponta a ponta) | `true` | fictícia, com transporte simulado | padrão |
+| CI (Playwright, cenário sem credenciais) | `false` | vazia | padrão |
 | Preview autorizada | `true` na branch em teste | segredo próprio, por exemplo `chave-ficticia-preview` | padrão |
 | Production | `false` até liberação | segredo próprio após autorização | padrão |
 

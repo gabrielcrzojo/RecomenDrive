@@ -124,3 +124,57 @@ test("sem chave nem banco a home abre, mantém o texto e distingue as duas falha
   await expect(page.getByRole("status")).toContainText("recuperação do banco");
   await expect(page.getByLabel("Que carro você procura?")).toHaveValue(phrase);
 });
+
+test("edições manuais feitas durante a interpretação não são sobrescritas", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Abrir busca manual" }).click();
+  let release!: () => void;
+  const delayed = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**" + endpoint, async route => {
+    await delayed;
+    await route.continue();
+  });
+  const query = page.getByLabel("Que carro você procura?");
+  const price = page.getByLabel("Teto de preço");
+  await query.fill(phrase);
+  await page.getByRole("button", { name: "Buscar por descrição" }).click();
+  await expect(page.getByRole("status")).toHaveText("Consultando…");
+  await price.fill("95000,00");
+  release();
+  await expect(page.getByRole("article")).toHaveCount(3);
+  await expect(price).toHaveValue("95000,00");
+});
+
+test("recolher os filtros mantém a busca manual em andamento", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Abrir busca manual" }).click();
+  let release!: () => void;
+  const delayed = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**" + endpoint, async route => {
+    await delayed;
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Buscar com estes filtros" }).click();
+  await expect(page.getByRole("status")).toHaveText("Consultando…");
+  await page.getByRole("button", { name: "Recolher filtros" }).click();
+  await expect(page.getByRole("status")).toHaveText("Consultando…");
+  release();
+  await expect(page.getByRole("article")).toHaveCount(3);
+  await expect(page.getByRole("button", { name: "Abrir busca manual" })).toHaveAttribute("aria-expanded", "false");
+});
+
+test("busca e fontes funcionam sem APIs Unicode e URL recentes, com texto normalizado", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(String.prototype, "isWellFormed", { value: undefined });
+    Object.defineProperty(URL, "parse", { value: undefined });
+  });
+  await page.goto("/");
+  const original = " ".repeat(4096) + phrase;
+  const query = page.getByLabel("Que carro você procura?");
+  await query.fill(original);
+  const request = page.waitForRequest(r => r.url().endsWith(endpoint));
+  await page.getByRole("button", { name: "Buscar por descrição" }).click();
+  expect((await request).postDataJSON()).toEqual({ mode: "text", query: phrase });
+  await expect(page.getByRole("link", { name: "Consultar fonte do preço" })).toHaveCount(3);
+  await expect(query).toHaveValue(original);
+});

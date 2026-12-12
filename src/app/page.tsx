@@ -21,6 +21,7 @@ export default function Home() {
   const [answer, setAnswer] = useState<RecommendationResponse["body"]>();
   const [message, setMessage] = useState("");
   const current = useRef<AbortController | null>(null);
+  const filterEdits = useRef(0);
   useEffect(() => () => current.current?.abort(), []);
 
   function cancel() {
@@ -31,6 +32,7 @@ export default function Home() {
   async function search(input: RecommendationRequest) {
     cancel();
     const controller = new AbortController();
+    const submittedFilterEdits = filterEdits.current;
     current.current = controller;
     setPending(true);
     setAnswer(undefined);
@@ -46,8 +48,10 @@ export default function Home() {
         setMessage(messages[body.code]);
       } else {
         if (input.mode === "text") {
-          setInitial(body.filters);
-          setFormVersion(n => n + 1);
+          if (filterEdits.current === submittedFilterEdits) {
+            setInitial(body.filters);
+            setFormVersion(n => n + 1);
+          }
           setManual(true);
         }
         if (body.status === "clarification") setMessage(body.question.text);
@@ -66,23 +70,24 @@ export default function Home() {
       <h2 id="search-title">Encontre seu carro</h2>
       <form onSubmit={event => {
         event.preventDefault();
-        if (!textQuery.safeParse(query).success) {
+        const parsed = textQuery.safeParse(query);
+        if (!parsed.success) {
           cancel();
           setAnswer(undefined);
           setMessage("Descreva o carro em 1 a 500 caracteres.");
           return;
         }
-        void search({ mode: "text", query });
+        void search({ mode: "text", query: parsed.data });
       }}>
         <label>Que carro você procura?<textarea value={query} rows={3}
           placeholder="Ex. Automático até R$ 130 mil e porta-malas grande"
           onChange={event => setQuery(event.target.value)} /></label>
         <div className="actions"><button>Buscar por descrição</button>
           <button type="button" className="secondary" aria-expanded={manual} aria-controls="manual"
-            onClick={() => { cancel(); setManual(!manual); }}>{manual ? "Recolher filtros" : "Abrir busca manual"}</button></div>
+            onClick={() => setManual(value => !value)}>{manual ? "Recolher filtros" : "Abrir busca manual"}</button></div>
       </form>
       <p role="status" className="feedback">{pending ? "Consultando…" : message}</p>
-      <form id="manual" hidden={!manual} onSubmit={event => {
+      <form id="manual" hidden={!manual} onChange={() => { filterEdits.current += 1; }} onSubmit={event => {
         event.preventDefault();
         try {
           void search({ mode: "manual", filters: readFilters(event.currentTarget) });
