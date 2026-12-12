@@ -1,0 +1,53 @@
+Intérprete: mock RD-06
+RD10-01 | confere | confere
+RD10-02 | confere | confere
+RD10-03 | confere | sem consulta
+RD10-04 | confere | sem consulta
+RD10-05 | confere | sem consulta
+RD10-06 | maxPriceCents: esperado 9669000, recebido ausente, ai_unavailable | confere
+RD10-07 | maxPriceCents: esperado 9668999, recebido ausente, ai_unavailable | confere
+RD10-08 | bodyType: esperado "pickup", recebido ausente, minPayloadKg: esperado 720, recebido ausente, ai_unavailable | confere
+RD10-09 | bodyType: esperado "pickup", recebido ausente, minPayloadKg: esperado 721, recebido ausente, ai_unavailable | confere
+RD10-10 | powertrain: esperado "battery_electric", recebido ausente, minPayloadKg: esperado 500, recebido ausente, ai_unavailable | confere
+RD10-11 | minPayloadKg: esperado 700, recebido ausente, ai_unavailable | confere
+RD10-12 | requiresIsofix: esperado true, recebido ausente, ai_unavailable | confere
+RD10-13 | transmission: esperado "manual", recebido ausente, minSeats: esperado 5, recebido ausente, requiresIsofix: esperado true, recebido ausente, ai_unavailable | confere
+RD10-14 | maxPriceCents: esperado 12699000, recebido ausente, transmission: esperado "automatic", recebido ausente, bodyType: esperado "suv", recebido ausente, ai_unavailable | confere
+RD10-15 | minSeats: esperado 7, recebido ausente, ai_unavailable | confere
+RD10-16 | bodyType: esperado "sedan", recebido ausente, ai_unavailable | confere
+RD10-17 | transmission: esperado "cvt", recebido ausente, ai_unavailable | confere
+RD10-18 | powertrain: esperado "plug_in_hybrid", recebido ausente, ai_unavailable | confere
+RD10-19 | bodyType: esperado "hatchback", recebido ausente, powertrain: esperado "battery_electric", recebido ausente, ai_unavailable | confere
+RD10-20 | transmission: esperado "manual", recebido ausente, bodyType: esperado "suv", recebido ausente, priorities: esperado ["luggage_space","lower_price"], recebido ausente, ai_unavailable | confere
+RD10-21 | bodyType: esperado "pickup", recebido ausente, priorities: esperado ["lower_price","cargo_capacity"], recebido ausente, ai_unavailable | confere
+RD10-22 | powertrain: esperado "battery_electric", recebido ausente, priorities: esperado ["urban_size"], recebido ausente, ai_unavailable | confere
+RD10-23 | bodyType: esperado "suv", recebido ausente, powertrain: esperado "combustion", recebido ausente, priorities: esperado ["lower_price"], recebido ausente, ai_unavailable | confere
+RD10-24 | requiresIsofix: esperado true, recebido ausente, ai_unavailable | sem consulta
+Extração/esclarecimento: 5/24. Obrigatórios preservados: 2/30. Consultas conformes: 20/20. Violações por versão retornada: 0/23.
+
+Intérprete: openai/gpt-oss-20b
+RD10-01 | confere | confere
+RD10-02 | requiresIsofix | confere
+RD10-03 | confere | sem consulta
+RD10-04 | confere | sem consulta
+RD10-05 | priorities, questionCode | sem consulta
+RD10-06 | confere | confere
+RD10-07 | confere | confere
+RD10-08 | confere | confere
+RD10-09 | confere | confere
+RD10-10 | confere | confere
+RD10-11 | confere | confere
+RD10-12 | confere | confere
+RD10-13 | confere | confere
+RD10-14 | confere | confere
+RD10-15 | confere | confere
+RD10-16 | confere | confere
+RD10-17 | confere | confere
+RD10-18 | confere | confere
+RD10-19 | confere | confere
+RD10-20 | confere | confere
+RD10-21 | priorities | confere
+RD10-22 | priorities | confere
+RD10-23 | confere | confere
+RD10-24 | confere | sem consulta
+Extração/esclarecimento: 20/24. Obrigatórios preservados: 30/30. Consultas conformes: 20/20. Violações por versão retornada: 0/23.

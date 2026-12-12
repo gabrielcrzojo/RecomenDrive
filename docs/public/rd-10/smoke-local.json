@@ -1,0 +1,127 @@
+[
+  {
+    "tag": "primeira busca textual",
+    "ms": 625,
+    "http": 200,
+    "status": "ok",
+    "revision": "rd-04-amostra-br-2",
+    "filters": {
+      "maxPriceCents": 13000000,
+      "transmission": "automatic",
+      "priorities": [
+        "luggage_space"
+      ]
+    },
+    "ids": [
+      "vw-tera-g1-2026-170-tsi-a6-comfort",
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+      "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+    ],
+    "coverage": {
+      "code": "complete",
+      "unverifiedVersions": 0
+    }
+  },
+  {
+    "tag": "manual equivalente",
+    "ms": 12,
+    "http": 200,
+    "status": "ok",
+    "revision": "rd-04-amostra-br-2",
+    "filters": {
+      "maxPriceCents": 13000000,
+      "transmission": "automatic",
+      "priorities": [
+        "luggage_space"
+      ]
+    },
+    "ids": [
+      "vw-tera-g1-2026-170-tsi-a6-comfort",
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+      "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+    ],
+    "coverage": {
+      "code": "complete",
+      "unverifiedVersions": 0
+    }
+  },
+  {
+    "tag": "correção",
+    "ms": 11,
+    "http": 200,
+    "status": "empty",
+    "revision": "rd-04-amostra-br-2",
+    "filters": {
+      "maxPriceCents": 29,
+      "transmission": "automatic",
+      "priorities": [
+        "luggage_space"
+      ]
+    },
+    "ids": [],
+    "coverage": {
+      "code": "no_eligible",
+      "unverifiedVersions": 0
+    }
+  },
+  {
+    "tag": "simultânea manual",
+    "ms": 14,
+    "http": 200,
+    "status": "ok",
+    "revision": "rd-04-amostra-br-2",
+    "filters": {
+      "maxPriceCents": 13000000,
+      "transmission": "automatic",
+      "priorities": [
+        "luggage_space"
+      ]
+    },
+    "ids": [
+      "vw-tera-g1-2026-170-tsi-a6-comfort",
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+      "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+    ],
+    "coverage": {
+      "code": "complete",
+      "unverifiedVersions": 0
+    }
+  },
+  {
+    "tag": "simultânea textual",
+    "ms": 544,
+    "http": 200,
+    "status": "clarification",
+    "filters": {}
+  },
+  {
+    "tag": "texto com IA desligada",
+    "ms": 88,
+    "http": 503,
+    "status": "error",
+    "code": "ai_unavailable"
+  },
+  {
+    "tag": "fallback manual",
+    "ms": 47,
+    "http": 200,
+    "status": "ok",
+    "revision": "rd-04-amostra-br-2",
+    "filters": {
+      "maxPriceCents": 13000000,
+      "transmission": "automatic",
+      "priorities": [
+        "luggage_space"
+      ]
+    },
+    "ids": [
+      "vw-tera-g1-2026-170-tsi-a6-comfort",
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+      "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+    ],
+    "coverage": {
+      "code": "complete",
+      "unverifiedVersions": 0
+    }
+  }
+]

@@ -21,6 +21,14 @@ const label = z.union([
 ]);
 const corpus = z.array(label).length(24).parse(JSON.parse(await readFile(new URL("../docs/public/rd-10/corpus.json", import.meta.url), "utf8")));
 assert.equal(new Set(corpus.map(row => row.id)).size, 24);
+for (const row of corpus) {
+  if ("question" in row) continue;
+  assert.equal(new Set(row.eligible).size, row.eligible.length, row.id);
+  assert.equal(new Set(row.ids).size, row.ids.length, row.id);
+  assert.equal(row.ids.length, Math.min(3, row.eligible.length), row.id);
+  assert.ok(row.ids.every(id => row.eligible.includes(id)), row.id);
+  assert.equal(row.ids.length === 0, ["no_eligible", "insufficient_coverage"].includes(row.coverage), row.id);
+}
 const mode = process.argv[2] ?? "mock";
 assert.ok(["groq", "mock"].includes(mode), "Escolha mock ou groq.");
 const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
@@ -40,10 +48,17 @@ try {
     const answer = await interpret(row.text);
     const actual = answer.status === "error" ? {} : answer.filters;
     const expectedQuestion = "question" in row ? row.question : undefined;
-    const differences = Object.keys({ ...actual, ...row.filters }).filter(key =>
-      !equal(Reflect.get(actual, key), Reflect.get(row.filters, key)));
+    const differences: string[] = [];
+    function compare(field: string, expected: unknown, observed: unknown) {
+      if (!equal(expected, observed)) {
+        differences.push(`${field}: esperado ${JSON.stringify(expected) ?? "ausente"}, recebido ${JSON.stringify(observed) ?? "ausente"}`);
+      }
+    }
+    for (const key of Object.keys({ ...actual, ...row.filters })) {
+      compare(key, Reflect.get(row.filters, key), Reflect.get(actual, key));
+    }
     if (answer.status === "error") differences.push(answer.code);
-    else if ((answer.status === "clarification" ? answer.question.code : undefined) !== expectedQuestion) differences.push("questionCode");
+    else compare("questionCode", expectedQuestion, answer.status === "clarification" ? answer.question.code : undefined);
     if (!differences.length) exact++;
     let catalog = "sem consulta";
     if ("revision" in row) {

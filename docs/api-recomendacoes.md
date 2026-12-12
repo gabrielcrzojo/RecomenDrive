@@ -24,6 +24,17 @@ buscar '{"mode":"manual","filters":{"minSeats":0}}'
 | Um centavo abaixo | 200, `empty`, mesmos filtros do pedido, revisão, lista vazia e `no_eligible` |
 | Zero lugares | 400, `{"status":"error","code":"invalid_request"}` |
 
+Para o terceiro pedido, o corpo completo esperado é:
+```json
+{
+  "status": "empty",
+  "filters": { "maxPriceCents": 9668999 },
+  "revision": "rd-04-amostra-br-2",
+  "results": [],
+  "coverage": { "code": "no_eligible", "unverifiedVersions": 0 }
+}
+```
+
 Para cobertura parcial, a API retorna os confirmados e conta versões indeterminadas em `coverage.unverifiedVersions`. No vazio por lacuna o código é `insufficient_coverage`. As outras perguntas tratam de conflito e exigência sem filtro. Em 429 (`rate_limited`) ou 503 (`ai_unavailable`), reenvie pelo modo manual. Em 503 com `catalog_unavailable`, verifique a publicação e a conexão. [Estados, códigos e formato das respostas](./contrato-busca.md#respostas-e-exemplos-offline)
 
 ## Reproduzir a avaliação

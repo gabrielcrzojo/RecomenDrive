@@ -153,6 +153,8 @@ pnpm test:e2e
 
 Em 320 px, o Chromium exercita o fluxo por teclado, a consulta da fonte, a equivalência dos modos e a edição de filtros. A suíte de integração do health verifica o contrato HTTP. [Cenário do navegador](tests/e2e/smoke.spec.ts)
 
+A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de teste. [API, corpus e modo Groq](docs/api-recomendacoes.md)
+
 ## Estrutura
 
 | Caminho | Responsabilidade |
@@ -172,5 +174,3 @@ Em 320 px, o Chromium exercita o fluxo por teclado, a consulta da fonte, a equiv
 ## Contribuir
 
 Toda alteração deve atualizar ou confirmar a documentação correspondente. Consulte o [guia de contribuição](docs/contribuicao.md) para decidir onde registrar a mudança e quais evidências incluir no PR.
-
-A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de teste. [API, corpus e modo Groq](docs/api-recomendacoes.md)
