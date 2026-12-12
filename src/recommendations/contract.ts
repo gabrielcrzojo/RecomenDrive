@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { categoricalFacts, idPattern, maxModelYear, maxPriceCents, minModelYear } from "../server/catalog/domain.ts";
-import { catalogUrl } from "../server/catalog/text.ts";
+import { catalogUrl, isWellFormedUnicode } from "../server/catalog/text.ts";
 
 export const endpoint = "/api/v1/recommendations";
 export const maxBodyBytes = 4096;
@@ -19,7 +19,7 @@ export const filters = z.strictObject({
 
 export const textQuery = z.string().trim().refine(text => {
   const length = Array.from(text).length;
-  return length >= 1 && length <= 500 && text.isWellFormed();
+  return length >= 1 && length <= 500 && isWellFormedUnicode(text);
 });
 
 export const request = z.discriminatedUnion("mode", [
