@@ -172,3 +172,5 @@ Em 320 px, o Chromium exercita o fluxo por teclado, a consulta da fonte, a equiv
 ## Contribuir
 
 Toda alteração deve atualizar ou confirmar a documentação correspondente. Consulte o [guia de contribuição](docs/contribuicao.md) para decidir onde registrar a mudança e quais evidências incluir no PR.
+
+A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de teste. [API, corpus e modo Groq](docs/api-recomendacoes.md)
