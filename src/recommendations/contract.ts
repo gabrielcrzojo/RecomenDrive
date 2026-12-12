@@ -56,7 +56,7 @@ const result = z.strictObject({
     text: z.string().min(1), source,
   })).min(1),
 });
-const catalog = { revision: z.string().min(1), filters };
+const catalog = { comparisonNotes: z.array(z.string().min(1)).optional(), revision: z.string().min(1), filters };
 const ok = z.strictObject({
   status: z.literal("ok"), ...catalog, results: z.array(result).min(1).max(3),
   coverage: z.union([

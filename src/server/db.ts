@@ -1,4 +1,6 @@
 import "server-only";
+import { catalogSearch } from "./catalog/search.ts";
+import type { SearchCatalog } from "../recommendations/evaluate.ts";
 
 import { attachDatabasePool } from "@vercel/functions";
 import { sql } from "drizzle-orm";
@@ -35,3 +37,5 @@ function getDb() {
 export async function checkDatabase() {
   await getDb().execute(sql`SELECT 1`);
 }
+
+export const searchCatalog: SearchCatalog = filters => catalogSearch(getDb())(filters);
