@@ -2,14 +2,18 @@ import { isDeepStrictEqual } from "node:util";
 import { Client } from "pg";
 import { createGroqInterpreter } from "../src/server/groq/interpreter.ts";
 
+let stage = "configuração de Preview";
+
 async function smoke() {
   if (process.env.VERCEL_ENV !== "preview" || process.env.AI_ENABLED !== "true"
     || !process.env.GROQ_API_KEY || !process.env.DATABASE_URL) {
     throw new Error("Configuração de Preview incompleta");
   }
+  stage = "conexão com o PostgreSQL";
   const client = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 4000, statement_timeout: 4000 });
   await client.connect();
   try {
+    stage = "leitura da revisão e dos privilégios do catálogo";
     const { rows: [access] } = await client.query(`
       SELECT (SELECT revision_id FROM public.catalog_publication WHERE singleton) AS revision,
         NOT EXISTS (
@@ -22,7 +26,9 @@ async function smoke() {
           'public.catalog_publication','public.catalog_versions','public.catalog_models','public.catalog_sources','public.catalog_evidence'
         ]) AS tables(name)) AS read_only
     `);
+    stage = "revisão curada e credencial sem escrita";
     if (!access.read_only || access.revision !== "rd-04-amostra-br-2") throw new Error("Pré-condições do catálogo");
+    stage = "interpretação do pedido sintético";
     const interpret = createGroqInterpreter(() => ({
       enabled: true, key: process.env.GROQ_API_KEY, model: process.env.GROQ_MODEL?.trim() || undefined,
     }));
@@ -36,6 +42,6 @@ async function smoke() {
 }
 
 smoke().catch(() => {
-  console.error("Smoke da Groq falhou. Confira configuração, leitura da revisão curada e interpretação do pedido sintético.");
+  console.error("Smoke da Groq falhou na etapa:", stage);
   process.exitCode = 1;
 });
