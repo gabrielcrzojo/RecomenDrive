@@ -17,11 +17,13 @@ export const filters = z.strictObject({
   priorities: z.array(priority).max(3).refine(values => new Set(values).size === values.length).optional(),
 });
 
+export const textQuery = z.string().trim().refine(text => {
+  const length = Array.from(text).length;
+  return length >= 1 && length <= 500 && text.isWellFormed();
+});
+
 export const request = z.discriminatedUnion("mode", [
-  z.strictObject({ mode: z.literal("text"), query: z.string().trim().refine(text => {
-    const length = Array.from(text).length;
-    return length >= 1 && length <= 500 && text.isWellFormed();
-  }) }),
+  z.strictObject({ mode: z.literal("text"), query: textQuery }),
   z.strictObject({ mode: z.literal("manual"), filters }),
 ]);
 
