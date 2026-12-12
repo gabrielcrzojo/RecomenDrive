@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { automaticTypes, type Filters } from "../../recommendations/contract.ts";
 import type { SearchCatalog } from "../../recommendations/evaluate.ts";
-import { type Candidate, type Fact, rankCandidates } from "./ranking.ts";
+import { type Candidate, type CityMeasurement, type Fact, rankCandidates } from "./ranking.ts";
 
 const required = ["make", "model", "generation", "model_year", "engine", "transmission", "trim",
   "availability", "body_style", "transmission_type", "propulsion", "energy_carrier", "seats", "price"];
@@ -27,7 +27,7 @@ function requirements(f: Filters) {
 type PriceFact = Fact & { value: number; date: string };
 type Row = Record<string, unknown> & {
   id: string; name: string; model_year: number; confirmed: boolean;
-  facts: Record<string, Fact> & { price: PriceFact }; city: Fact[];
+  facts: Record<string, Fact> & { price: PriceFact }; city: CityMeasurement[];
 };
 
 function candidate(row: Row, f: Filters): Candidate {

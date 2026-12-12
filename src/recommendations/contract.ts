@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { categoricalFacts, idPattern, maxModelYear, maxPriceCents, minModelYear } from "../server/catalog/domain.ts";
+import { catalogUrl } from "../server/catalog/text.ts";
 
 export const endpoint = "/api/v1/recommendations";
 export const maxBodyBytes = 4096;
@@ -43,7 +44,7 @@ export type Interpreter = (query: string) => Promise<z.infer<typeof interpretati
 export type Filters = z.infer<typeof filters>;
 export type RecommendationRequest = z.infer<typeof request>;
 
-const source = z.strictObject({ id: z.string().regex(new RegExp(idPattern)), url: z.httpUrl() });
+const source = z.strictObject({ id: z.string().regex(new RegExp(idPattern)), url: catalogUrl });
 const result = z.strictObject({
   versionId: z.string().regex(new RegExp(idPattern)), name: z.string().min(1),
   modelYear: z.int().min(minModelYear).max(maxModelYear),

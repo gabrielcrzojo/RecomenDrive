@@ -3,21 +3,12 @@ import {
   categoricalFacts, consumptionUnits, cycles, evidenceFields, fuels, idPattern, maxModelYear, maxPriceCents,
   mediaKinds, minModelYear, priceTypes, reviewStatuses, sourceKinds, valueStates,
 } from "./domain.ts";
-
-function isStorableText(value: string) {
-  return !value.includes("\0") && value.isWellFormed();
-}
+import { catalogUrl, isStorableText } from "./text.ts";
 
 const text = (max: number) => z.string().trim().min(1).max(max)
   .refine(isStorableText, "Use texto Unicode válido, sem caractere nulo.");
 const label = text(120);
 const detail = text(2_000);
-const url = z.url({ protocol: /^https?$/ }).max(2_048)
-  .refine(isStorableText, "Use uma URL Unicode válida, sem caractere nulo.")
-  .refine((value) => {
-    const parsed = URL.parse(value);
-    return parsed !== null && !parsed.username && !parsed.password;
-  }, "Use uma URL HTTP(S) sem credenciais.");
 const date = z.iso.date().refine((value) => !value.startsWith("0000"), "Informe um ano maior que zero.");
 const modelYear = z.int().min(minModelYear).max(maxModelYear);
 const positiveNumber = z.number().positive();
@@ -46,7 +37,7 @@ const version = z.strictObject({
 const source = z.strictObject({
   id: catalogId,
   kind: z.enum(sourceKinds),
-  url,
+  url: catalogUrl,
   title: detail,
   publisher: label,
 });
@@ -150,7 +141,7 @@ const media = z.strictObject({
   versionId: catalogId,
   sourceId: catalogId,
   kind: z.enum(mediaKinds),
-  url,
+  url: catalogUrl,
   active: z.boolean(),
   reviewStatus: z.enum(reviewStatuses),
   compatibilityNotes: detail.nullable().default(null),

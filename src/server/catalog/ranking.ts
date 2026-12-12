@@ -10,10 +10,11 @@ export type Fact = {
   protocol: string | null;
   fuel: string | null;
 };
+export type CityMeasurement = Fact & { value: number; fuel: string; unit: string; protocol: string };
 export type Candidate = {
   result: Result;
   facts: Record<string, Fact | undefined>;
-  city: Fact[];
+  city: CityMeasurement[];
 };
 
 const criteria = {
@@ -24,20 +25,38 @@ const criteria = {
   city_efficiency: ["consumption", "Consumo urbano", false],
 } as const;
 
-function energyKey(fact: Fact) {
-  return JSON.stringify([fact.fuel, fact.unit, fact.protocol?.normalize("NFC").toLowerCase()]);
-}
-
 function compareKeys(a: string, b: string) {
   if (a === b) return 0;
   return a < b ? -1 : 1;
 }
-function largestCityGroup(candidates: Candidate[]) {
-  const sizes = new Map<string, number>();
-  for (const { city } of candidates) {
-    for (const key of new Set(city.map(energyKey))) sizes.set(key, (sizes.get(key) ?? 0) + 1);
+
+function protocolKey(measure: CityMeasurement) {
+  return measure.protocol.normalize("NFC").toLowerCase().normalize("NFC");
+}
+
+function compareGroups(a: CityMeasurement, b: CityMeasurement) {
+  return compareKeys(a.fuel, b.fuel) || compareKeys(a.unit, b.unit) || compareKeys(protocolKey(a), protocolKey(b));
+}
+
+function cityGroups(candidates: Candidate[]) {
+  const groups = new Map<string, { measure: CityMeasurement; versions: Set<string> }>();
+  for (const { city, result } of candidates) {
+    for (const measure of city) {
+      const key = JSON.stringify([measure.fuel, measure.unit, protocolKey(measure)]);
+      const group = groups.get(key);
+      if (group) {
+        group.versions.add(result.versionId);
+        if (measure.protocol < group.measure.protocol) group.measure = measure;
+      } else {
+        groups.set(key, { measure, versions: new Set([result.versionId]) });
+      }
+    }
   }
-  return [...sizes.keys()].sort((a, b) => sizes.get(b)! - sizes.get(a)! || compareKeys(a, b))[0];
+  return [...groups.values()].sort((a, b) => b.versions.size - a.versions.size || compareGroups(a.measure, b.measure));
+}
+
+function describeGroup(measure: CityMeasurement) {
+  return `${measure.fuel}, cidade, ${measure.unit}, ${measure.protocol}`;
 }
 
 export function rankCandidates(candidates: Candidate[], priorities: Priority[] = []) {
@@ -47,9 +66,23 @@ export function rankCandidates(candidates: Candidate[], priorities: Priority[] =
   const comparisonNotes: string[] = [];
   for (const [position, priority] of priorities.entries()) {
     const [field, label, smaller] = criteria[priority];
-    const group = priority === "city_efficiency" ? largestCityGroup(candidates) : undefined;
+    const groups = priority === "city_efficiency" ? cityGroups(candidates) : [];
+    const group = groups[0]?.measure;
     const facts = ranked.map(c => priority === "city_efficiency"
-      ? c.city.find(fact => energyKey(fact) === group) : c.facts[field]);
+      ? group && c.city.find(measure => compareGroups(measure, group) === 0) : c.facts[field]);
+    if (groups.length > 1) {
+      comparisonNotes.push(`Grupos de consumo urbano observados: ${groups.map(g => describeGroup(g.measure)).join("; ")}.`);
+    }
+    if (group) {
+      const comparable = groups[0].versions.size >= 2;
+      for (const item of ranked) {
+        for (const measure of item.city.toSorted(compareGroups)) {
+          if (comparable && compareGroups(measure, group) === 0) continue;
+          item.result.reasons.push({ code: "catalog_fact", source: measure.source,
+            text: `Consumo urbano fora da comparação: ${measure.value} ${measure.unit} (${measure.fuel}, cidade, ${measure.protocol}).` });
+        }
+      }
+    }
     const values = facts.flatMap(f => typeof f?.value === "number" ? [f.value] : []);
     if (values.length < 2) {
       comparisonNotes.push(`${label}: comparação suspensa por falta de duas medições compatíveis.`);

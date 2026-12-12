@@ -92,7 +92,7 @@ test("catálogo sintético: revisão incompleta, teto inclusivo e publicação d
   const execute = db.execute.bind(db);
   t.mock.method(db, "execute", async (...args: Parameters<typeof execute>) => {
     const result = await execute(...args);
-    await publish("nova", { sources: [{ ...source, id: "fonte-nova", url: "https://example.invalid/nova" }],
+    await publish("nova", { sources: [{ ...source, id: "fonte-nova", url: "https://192.0.2.1/ficha" }],
       evidence: [{ ...list, selected: false }, { ...list, id: "preco-novo", sourceId: "fonte-nova", amountCents: 12_000_000 }, { ...facts.find(e => e.versionId === automatic.id && e.field === "seats"), rawValue: "4", normalizedValue: 4 }] });
     return result;
   }, { times: 1 });
@@ -103,10 +103,14 @@ test("catálogo sintético: revisão incompleta, teto inclusivo e publicação d
   assert.equal(before.results[0].price.amountCents, 13_000_000);
   assert.deepEqual(before.results[0].price.source, { id: source.id, url: source.url });
   assert.ok(before.results[0].reasons.some(r => r.text === "Lugares: 5."));
-  const after = await search(filters);
+  const response = await evaluate(Buffer.from(JSON.stringify({ mode: "manual", filters })), mockInterpreter, search);
+  assert.equal(response.http, 200);
+  const after = response.body;
+  assert.ok(after.status === "ok");
+  assert.ok(after.results[0].reasons.some(reason => reason.source.url === "https://192.0.2.1/ficha"));
   assert.equal(after.revision, "nova");
   assert.equal(after.results[0].price.amountCents, 12_000_000);
-  assert.equal(after.results[0].price.source.url, "https://example.invalid/nova");
+  assert.equal(after.results[0].price.source.url, "https://192.0.2.1/ficha");
   assert.equal((await search({ ...filters, minSeats: 5 })).results.length, 0);
 });
 
