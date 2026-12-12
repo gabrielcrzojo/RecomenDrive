@@ -34,8 +34,10 @@ async function smoke() {
     }));
     const answer = await interpret("Automático até R$ 130 mil e porta-malas grande");
     const expected = { maxPriceCents: 13_000_000, transmission: "automatic", priorities: ["luggage_space"] };
+    if (answer.status === "interpreted") {
+      console.info({ event: "groq.preview_smoke", revision: access.revision, status: answer.status, filters: answer.filters });
+    }
     if (answer.status !== "interpreted" || !isDeepStrictEqual(answer.filters, expected)) throw new Error("Filtros divergentes");
-    console.info({ event: "groq.preview_smoke", revision: access.revision, status: answer.status, filters: answer.filters });
   } finally {
     await client.end();
   }

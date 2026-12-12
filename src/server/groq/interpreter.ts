@@ -6,6 +6,8 @@ const instructions = [
   "Converta preço total em reais para centavos, carga em kg e preserve a ordem das prioridades. Use null para critérios ausentes.",
   "Não infira ISOFIX ou assentos de menções a crianças. Diferencie prioridades de exigências obrigatórias.",
   "Para parcelas mensais, exigências conflitantes ou obrigatórios sem filtro, selecione o questionCode correspondente.",
+  "Use automatic para câmbio automático genérico. Porta-malas grande é somente a prioridade luggage_space, sem inferir carroceria.",
+  "Exemplo de interpretação: automático até R$ 130 mil e porta-malas grande implica maxPriceCents 13000000, transmission automatic e priorities [luggage_space], com os demais campos e questionCode nulos.",
   "Preserve critérios independentes da dúvida. Não invente preços, fatos, modelos, IDs nem recomendações.",
 ].join(" ");
 
