@@ -57,7 +57,16 @@ O [`neon.ts`](neon.ts) declara a configuração do Neon. Após vincular a branch
 
 Use uma URL com pool do Neon e uma credencial de privilégios mínimos em `DATABASE_URL`. Reserve `DATABASE_URL_UNPOOLED`, com conexão direta e credencial própria, para o processo de migração ou importação. Cadastre apenas `DATABASE_URL` nos ambientes da aplicação na Vercel.
 
-`GROQ_API_KEY` fica reservada à futura integração de IA nos ambientes autorizados.
+### Interpretação textual no servidor
+
+| Ambiente | `AI_ENABLED` | `GROQ_API_KEY` | `GROQ_MODEL` |
+| --- | --- | --- | --- |
+| Local | `false` por padrão | vazia | `openai/gpt-oss-20b` |
+| CI | `false` | vazia, transporte simulado nos testes | padrão |
+| Preview autorizada | `true` na branch em teste | segredo próprio, por exemplo `chave-ficticia-preview` | padrão |
+| Production | `false` até liberação | segredo próprio após autorização | padrão |
+
+Somente o valor literal `true` habilita o adaptador. Chave ausente ou flag desligada devolve `ai_unavailable` para o modo textual. O modo manual ignora o intérprete. Para trocar o modelo, configure um modelo Groq compatível com saída estruturada estrita e esforço de raciocínio baixo. Na Vercel, salve a chave como **Sensitive** em Preview, restrinja a branch e gere um novo deploy. [Política de requisições e smoke](docs/contrato-busca.md#saída-estruturada-da-groq-na-rd-08)
 
 Na Vercel, use **Settings → Environment Variables** para configurar `DATABASE_URL` como variável sensível do ambiente correspondente. Depois de criar ou atualizar a variável de Preview, gere um novo deploy de Preview e consulte `/api/health` na URL do deploy.
 
@@ -128,6 +137,7 @@ pnpm test
 A CI usa um serviço PostgreSQL 17 descartável em cada execução. Cada suíte também tem um comando próprio.
 
 - `node --test tests/recommendations.test.ts` valida o [contrato de busca](docs/contrato-busca.md) com exemplos offline, sem banco ou chave.
+- `node --test tests/groq.test.ts tests/groq-transport.test.ts` verifica a conversão da resposta da Groq em filtros e perguntas e a rejeição de respostas inválidas, usando exemplos locais. A suíte também cobre limites, cancelamento e logs do transporte. [Contrato de saída](docs/contrato-busca.md#saída-estruturada-da-groq-na-rd-08)
 - `pnpm test:health` testa o prazo global com relógio simulado e o contrato HTTP contra a aplicação compilada e o PostgreSQL, incluindo ausência de configuração, lentidão de conexão e consulta, falha e recuperação. [Cenários do health](tests/health.integration.test.ts)
 - `pnpm test:catalog` testa o importador em um banco vazio com nome aleatório que a suíte remove ao final. Pode rodar antes do build da aplicação. [Cenários do catálogo](docs/catalogo.md#verificação)
 - `node --test tests/ranking.test.ts tests/catalog-search.integration.test.ts` verifica ordenação, razões, cobertura e leitura durante uma publicação. A integração cria bancos separados para a amostra brasileira e a fixture sintética.
