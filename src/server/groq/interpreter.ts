@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { textQuery, type Interpreter } from "../../recommendations/contract.ts";
 import { parseGroqCompletion, responseFormat } from "./output.ts";
 
@@ -8,6 +9,9 @@ const instructions = [
   "Para parcelas mensais, exigências conflitantes ou obrigatórios sem filtro, selecione o questionCode correspondente.",
   "Use automatic para câmbio automático genérico. Porta-malas grande é somente a prioridade luggage_space, sem inferir carroceria.",
   "Exemplo de interpretação: automático até R$ 130 mil e porta-malas grande implica maxPriceCents 13000000, transmission automatic e priorities [luggage_space], com os demais campos e questionCode nulos.",
+  "Use excludedTransmissions, excludedBodyTypes, excludedPowertrains e excludeIsofix para exclusões explícitas. Dispensar ISOFIX deixa ambos os campos de ISOFIX nulos. Excluir uma opção não exige outra.",
+  "Use bodyBudgets para alternativas explícitas com um teto de preço por carroceria. Cada item tem bodyType, maxPriceCents e transmission (null se livre). Atribua o câmbio ao item quando vale só para aquela carroceria. Preserve filtros comuns no objeto principal.",
+  "Alternativas obrigatórias entre tipos distintos no mesmo campo sem tetos por carroceria e limites condicionais sem filtro equivalente pedem unsupported_requirement. Requisitos simultâneos incompatíveis pedem conflicting_requirements. Uma parcela sem teto total sempre pede monthly_budget.",
   "Preserve critérios independentes da dúvida. Não invente preços, fatos, modelos, IDs nem recomendações.",
 ].join(" ");
 
@@ -16,14 +20,27 @@ type Settings = { enabled: boolean; key?: string; model?: string };
 const unavailable = { status: "error", code: "ai_unavailable" } as const;
 const limited = { status: "error", code: "rate_limited" } as const;
 
-export function createGroqInterpreter(settings: () => Settings, transport: typeof fetch = fetch): Interpreter {
+export const defaultGroqModel = "openai/gpt-oss-20b";
+
+const usage = z.object({
+  prompt_tokens: z.int().nonnegative(),
+  completion_tokens: z.int().nonnegative(),
+  total_tokens: z.int().nonnegative(),
+});
+type Usage = z.infer<typeof usage>;
+
+export function createGroqInterpreter(
+  settings: () => Settings,
+  transport: typeof fetch = fetch,
+  onUsage?: (tokens: Usage) => void,
+): Interpreter {
   let windowStart = 0;
   let attempts = 0;
 
   return async query => {
     const started = performance.now();
     const now = Date.now();
-    const { enabled, key, model = "openai/gpt-oss-20b" } = settings();
+    const { enabled, key, model = defaultGroqModel } = settings();
     let providerStatus: number | undefined;
     let revision: string | undefined;
     function finish(answer: Answer) {
@@ -66,6 +83,10 @@ export function createGroqInterpreter(settings: () => Settings, transport: typeo
       const completion = await response.json();
       if (typeof completion?.system_fingerprint === "string" && /^fp_[a-zA-Z0-9]{1,64}$/.test(completion.system_fingerprint)) {
         revision = completion.system_fingerprint;
+      }
+      if (onUsage) {
+        const tokens = usage.safeParse(completion?.usage);
+        if (tokens.success) onUsage(tokens.data);
       }
       return finish(parseGroqCompletion(completion));
     } catch {

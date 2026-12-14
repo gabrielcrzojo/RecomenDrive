@@ -1,0 +1,74 @@
+[
+  {
+    "id": "EXC-01", "category": "exclusion",
+    "text": "Quero um hatch; não aceito câmbio automatizado nem dupla embreagem.",
+    "filters": { "bodyType": "hatchback", "excludedTransmissions": ["automated", "dual_clutch"] },
+    "rationale": "A negação abrange os dois tipos de câmbio. A carroceria permanece obrigatória."
+  },
+  {
+    "id": "EXC-02", "category": "exclusion",
+    "text": "Procuro um sedã até R$ 145 mil, exceto híbrido plug-in.",
+    "filters": { "bodyType": "sedan", "maxPriceCents": 14500000, "excludedPowertrains": ["plug_in_hybrid"] },
+    "rationale": "A exceção elimina apenas o plug-in e preserva o teto e a carroceria."
+  },
+  {
+    "id": "EXC-03", "category": "exclusion",
+    "text": "Descarte van. Preciso de pelo menos seis lugares.",
+    "filters": { "excludedBodyTypes": ["van"], "minSeats": 6 },
+    "rationale": "Excluir van permite as demais carrocerias, desde que respeitem o mínimo de lugares."
+  },
+  {
+    "id": "EXC-04", "category": "exclusion",
+    "text": "Gostaria de um carro que não tenha fixação ISOFIX. Meu teto é R$ 113 mil.",
+    "filters": { "excludeIsofix": true, "maxPriceCents": 11300000 },
+    "rationale": "A ausência do equipamento é obrigatória e o teto total foi declarado."
+  },
+  {
+    "id": "EXC-05", "category": "negation",
+    "text": "Não faço questão de ISOFIX. Quero uma perua automática.",
+    "filters": { "bodyType": "wagon", "transmission": "automatic" },
+    "rationale": "Dispensar ISOFIX deixa o equipamento livre."
+  },
+  {
+    "id": "EXC-06", "category": "negation",
+    "text": "Não passo de R$ 87.500,50; procuro um hatch.",
+    "filters": { "maxPriceCents": 8750050, "bodyType": "hatchback" },
+    "rationale": "A negação estabelece um teto em reais com dois dígitos decimais."
+  },
+  {
+    "id": "EXC-07", "category": "negation",
+    "text": "Prefiro o menor preço. Não quero dar prioridade ao consumo urbano.",
+    "filters": { "priorities": ["lower_price"] },
+    "rationale": "Consumo urbano não deve entrar nas prioridades. A única ordem declarada é menor preço."
+  },
+  {
+    "id": "EXC-08", "category": "negation",
+    "text": "Não aceito automático. Quero um sedã.",
+    "filters": { "excludedTransmissions": ["automatic"], "bodyType": "sedan" },
+    "rationale": "O automático excluído usa a família do contrato, sem exigir manual como única opção."
+  },
+  {
+    "id": "EXC-09", "category": "ambiguity",
+    "text": "Preciso de uma van ou uma perua. Pelo menos sete lugares.",
+    "filters": { "minSeats": 7 }, "question": "unsupported_requirement",
+    "rationale": "A união de duas carrocerias específicas não cabe no filtro atual. O mínimo de lugares é independente."
+  },
+  {
+    "id": "EXC-10", "category": "ambiguity",
+    "text": "Quero que seja CVT e manual. Procuro um hatch.",
+    "filters": { "bodyType": "hatchback" }, "question": "conflicting_requirements",
+    "rationale": "Os dois câmbios específicos são incompatíveis e a carroceria pode ser preservada."
+  },
+  {
+    "id": "EXC-11", "category": "ambiguity",
+    "text": "Procuro um SUV; prestações de R$ 2.680.",
+    "filters": { "bodyType": "suv" }, "question": "monthly_budget",
+    "rationale": "O valor da prestação não determina o teto total do veículo."
+  },
+  {
+    "id": "EXC-12", "category": "ambiguity",
+    "text": "Para um sedã, meu teto é R$ 95 mil, mas para um SUV aceito até R$ 139 mil.",
+    "filters": {}, "question": "unsupported_requirement",
+    "rationale": "As carrocerias e os respectivos tetos são alternativas vinculadas. Nenhum dos limites vale para ambas."
+  }
+]

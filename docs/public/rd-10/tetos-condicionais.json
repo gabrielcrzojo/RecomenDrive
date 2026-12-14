@@ -1,0 +1,50 @@
+[
+  {
+    "id": "TET-01", "category": "ambiguity",
+    "text": "Se for uma picape, vou até R$ 168 mil; se for um hatch, até R$ 96.500. Preciso de ISOFIX.",
+    "filters": { "requiresIsofix": true }, "question": "unsupported_requirement",
+    "rationale": "Cada teto depende da carroceria. ISOFIX vale para as duas opções."
+  },
+  {
+    "id": "TET-02", "category": "ambiguity",
+    "text": "Até R$ 107 mil para uma perua ou até R$ 132 mil para um SUV. No mínimo seis lugares.",
+    "filters": { "minSeats": 6 }, "question": "unsupported_requirement",
+    "rationale": "Os tetos aparecem antes das respectivas carrocerias. Lugares é um critério independente."
+  },
+  {
+    "id": "TET-03", "category": "ambiguity",
+    "text": "Para sedã meu limite é R$ 116.300,50, mas para hatch no máximo R$ 99 mil.",
+    "filters": {}, "question": "unsupported_requirement",
+    "rationale": "Vírgula decimal integra o valor. Nenhum teto é comum às duas carrocerias."
+  },
+  {
+    "id": "TET-04", "category": "ambiguity",
+    "text": "Busco câmbio automático. No caso de uma van, aceito até 176 mil reais; para uma perua, aceito até 142 mil reais.",
+    "filters": { "transmission": "automatic" }, "question": "unsupported_requirement",
+    "rationale": "Câmbio vale para as duas opções e os valores em reais dependem da carroceria."
+  },
+  {
+    "id": "TET-05", "category": "ambiguity",
+    "text": "SUV até R$ 153 mil, hatch até R$ 88 mil ou sedã até R$ 119 mil. Prefiro o menor preço.",
+    "filters": { "priorities": ["lower_price"] }, "question": "unsupported_requirement",
+    "rationale": "As três alternativas têm tetos próprios e a preferência por preço é geral."
+  },
+  {
+    "id": "TET-06", "category": "ambiguity",
+    "text": "Se eu optar por um cupê, consigo pagar até R$ 190 mil, mas para um conversível o total fica em R$ 205 mil.",
+    "filters": {}, "question": "unsupported_requirement",
+    "rationale": "Só há orçamentos condicionais. A formulação não autoriza escolher uma opção automaticamente."
+  },
+  {
+    "id": "TET-07", "category": "paraphrase",
+    "text": "Meu teto é R$ 91.800; quero um hatch manual.",
+    "filters": { "maxPriceCents": 9180000, "bodyType": "hatchback", "transmission": "manual" },
+    "rationale": "Há uma só combinação de carroceria e teto."
+  },
+  {
+    "id": "TET-08", "category": "negation",
+    "text": "Não quero um SUV. Procuro um sedã até R$ 121 mil.",
+    "filters": { "excludedBodyTypes": ["suv"], "bodyType": "sedan", "maxPriceCents": 12100000 },
+    "rationale": "A negação não cria uma alternativa de orçamento."
+  }
+]

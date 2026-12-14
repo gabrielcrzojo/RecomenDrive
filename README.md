@@ -67,7 +67,7 @@ Use uma URL com pool do Neon e uma credencial de privilégios mínimos em `DATAB
 | Preview autorizada | `true` na branch em teste | segredo próprio, por exemplo `chave-ficticia-preview` | padrão |
 | Production | `false` até liberação | segredo próprio após autorização | padrão |
 
-Somente o valor literal `true` habilita o adaptador. Chave ausente ou flag desligada devolve `ai_unavailable` para o modo textual. O modo manual ignora o intérprete. Para trocar o modelo, configure um modelo Groq compatível com saída estruturada estrita e esforço de raciocínio baixo. Na Vercel, salve a chave como **Sensitive** em Preview, restrinja a branch e gere um novo deploy. [Política de requisições e smoke](docs/contrato-busca.md#saída-estruturada-da-groq-na-rd-08)
+Somente o valor literal `true` habilita o adaptador. Chave ausente ou flag desligada devolve `ai_unavailable` para o modo textual. Com a integração habilitada, `AI_INTERPRETER=hybrid` é o padrão e tenta as regras locais antes da Groq. Use `AI_INTERPRETER=groq` para encaminhar todo pedido textual válido ao modelo. O modo manual ignora o intérprete. Para trocar o modelo, configure um modelo Groq compatível com saída estruturada estrita e esforço de raciocínio baixo. Na Vercel, salve a chave como **Sensitive** em Preview, restrinja a branch e gere um novo deploy. [Política de requisições e smoke](docs/contrato-busca.md#saída-estruturada-da-groq-na-rd-08)
 
 Na Vercel, use **Settings → Environment Variables** para configurar `DATABASE_URL` como variável sensível do ambiente correspondente. Depois de criar ou atualizar a variável de Preview, gere um novo deploy de Preview e consulte `/api/health` na URL do deploy.
 
@@ -153,7 +153,7 @@ pnpm test:e2e
 
 Em 320 px, o Chromium exercita o fluxo por teclado, a consulta da fonte, a equivalência dos modos e a edição de filtros. A suíte de integração do health verifica o contrato HTTP. [Cenário do navegador](tests/e2e/smoke.spec.ts)
 
-A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de teste. [API, corpus e modo Groq](docs/api-recomendacoes.md)
+A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de teste. A CI também roda `pnpm pilot:evaluate rules tetos-combinados` e `pnpm pilot:evaluate rules cambios-por-carroceria` para verificar as consultas por alternativa sem Groq. [API, corpus e modo Groq](docs/api-recomendacoes.md)
 
 ## Estrutura
 
@@ -174,3 +174,5 @@ A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de
 ## Contribuir
 
 Toda alteração deve atualizar ou confirmar a documentação correspondente. Consulte o [guia de contribuição](docs/contribuicao.md) para decidir onde registrar a mudança e quais evidências incluir no PR.
+
+A prova de conceito opcional de monitoramento usa MLflow e SQLite para os traces da API e as métricas do piloto. [Configuração e validação local](docs/api-recomendacoes.md#monitoramento-local-com-mlflow)

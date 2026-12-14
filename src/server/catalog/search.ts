@@ -7,20 +7,40 @@ import { type Candidate, type CityMeasurement, type Fact, rankCandidates } from 
 const required = ["make", "model", "generation", "model_year", "engine", "transmission", "trim",
   "availability", "body_style", "transmission_type", "propulsion", "energy_carrier", "seats", "price"];
 
+function transmissionCondition(value: NonNullable<Filters["transmission"]>) {
+  if (value === "automatic") {
+    return sql`facts->'transmission_type'->>'value' IN (${sql.join(automaticTypes.map(type => sql`${type}`), sql`, `)})
+      AND (facts->'transmission_type'->>'value' <> 'single_speed' OR facts->'propulsion'->>'value' IN ('battery_electric','fuel_cell'))`;
+  }
+  return sql`facts->'transmission_type'->>'value' = ${value}`;
+}
+
 function requirements(f: Filters) {
   // SQL NULL preserves an undecided requirement unless another one is demonstrably false.
   const conditions = [sql`facts->'availability'->>'value' = 'available'`];
   if (f.maxPriceCents !== undefined) conditions.push(sql`(facts->'price'->>'value')::integer <= ${f.maxPriceCents}`);
+  if (f.bodyBudgets?.length) {
+    const alternatives = f.bodyBudgets.map(({ bodyType, maxPriceCents, transmission }) => {
+      const gearbox = transmission ? sql` AND (${transmissionCondition(transmission)})` : sql``;
+      return sql`(facts->'body_style'->>'value' = ${bodyType} AND (facts->'price'->>'value')::integer <= ${maxPriceCents}${gearbox})`;
+    });
+    conditions.push(sql`(${sql.join(alternatives, sql` OR `)})`);
+  }
   if (f.minSeats !== undefined) conditions.push(sql`(facts->'seats'->>'value')::numeric >= ${f.minSeats}`);
   if (f.minPayloadKg !== undefined) conditions.push(sql`(facts->'payload'->>'value')::numeric >= ${f.minPayloadKg}
     AND facts->'payload'->>'state' = 'known'`);
   if (f.requiresIsofix) conditions.push(sql`facts->'isofix'->>'state' = 'known' AND facts->'isofix'->>'value' = 'true'`);
   if (f.bodyType) conditions.push(sql`facts->'body_style'->>'value' = ${f.bodyType}`);
   if (f.powertrain) conditions.push(sql`facts->'propulsion'->>'value' = ${f.powertrain}`);
-  if (f.transmission === "automatic") {
-    conditions.push(sql`facts->'transmission_type'->>'value' IN (${sql.join(automaticTypes.map(t => sql`${t}`), sql`, `)})
-      AND (facts->'transmission_type'->>'value' <> 'single_speed' OR facts->'propulsion'->>'value' IN ('battery_electric','fuel_cell'))`);
-  } else if (f.transmission) conditions.push(sql`facts->'transmission_type'->>'value' = ${f.transmission}`);
+  if (f.transmission) conditions.push(transmissionCondition(f.transmission));
+  for (const value of f.excludedTransmissions ?? []) conditions.push(sql`NOT (${transmissionCondition(value)})`);
+  if (f.excludedBodyTypes?.length) conditions.push(sql`facts->'body_style'->>'value' NOT IN (${sql.join(
+    f.excludedBodyTypes.map(value => sql`${value}`), sql`, `,
+  )})`);
+  if (f.excludedPowertrains?.length) conditions.push(sql`facts->'propulsion'->>'value' NOT IN (${sql.join(
+    f.excludedPowertrains.map(value => sql`${value}`), sql`, `,
+  )})`);
+  if (f.excludeIsofix) conditions.push(sql`CASE facts->'isofix'->>'state' WHEN 'absent' THEN TRUE WHEN 'known' THEN FALSE END`);
   return sql.join(conditions, sql` AND `);
 }
 
@@ -32,13 +52,17 @@ type Row = Record<string, unknown> & {
 
 function candidate(row: Row, f: Filters): Candidate {
   const price = row.facts.price;
+  const bodyBudget = f.bodyBudgets?.find(option => option.bodyType === row.facts.body_style.value);
   const reasons: Candidate["result"]["reasons"] = [{
-    code: f.maxPriceCents === undefined ? "catalog_fact" : "requirement_met",
-    text: `Preço de tabela nacional de ${price.value} centavos em ${price.date}.`, source: price.source,
+    code: f.maxPriceCents !== undefined || bodyBudget ? "requirement_met" : "catalog_fact",
+    text: `Preço de tabela nacional de ${price.value} centavos em ${price.date}.` +
+      (bodyBudget ? ` Teto para esta carroceria: ${bodyBudget.maxPriceCents} centavos.` : ""),
+    source: price.source,
   }];
   const requested = [
-    [f.transmission, "transmission_type", "Tipo de câmbio"], [f.bodyType, "body_style", "Carroceria"],
-    [f.powertrain, "propulsion", "Propulsão"], [f.minSeats, "seats", "Lugares"],
+    [Boolean(f.transmission || bodyBudget?.transmission || f.excludedTransmissions?.length), "transmission_type", "Tipo de câmbio"],
+    [Boolean(f.bodyType || bodyBudget || f.excludedBodyTypes?.length), "body_style", "Carroceria"],
+    [Boolean(f.powertrain || f.excludedPowertrains?.length), "propulsion", "Propulsão"], [f.minSeats, "seats", "Lugares"],
     [f.minPayloadKg, "payload", "Carga útil (kg)"], [f.requiresIsofix, "isofix", "ISOFIX de série"],
   ] as const;
   for (const [filter, field, label] of requested) {
@@ -46,6 +70,9 @@ function candidate(row: Row, f: Filters): Candidate {
     const fact = row.facts[field];
     reasons.push({ code: "requirement_met", text: `${label}: ${field === "isofix" ? "sim" : fact.value}.`, source: fact.source });
   }
+  if (f.excludeIsofix) reasons.push({
+    code: "requirement_met", text: "ISOFIX: ausente.", source: row.facts.isofix.source,
+  });
   return { facts: row.facts, city: row.city, result: { versionId: row.id, name: row.name, modelYear: row.model_year,
     price: { amountCents: price.value, referenceDate: price.date, region: "BR", source: price.source }, reasons } };
 }

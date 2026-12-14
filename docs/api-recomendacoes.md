@@ -1,6 +1,6 @@
 # API de recomendações
 
-Envie JSON UTF-8 a `POST /api/v1/recommendations`. O modo `text` recebe `query` em português e depende do intérprete. O modo `manual` recebe `filters` e consulta diretamente a mesma revisão publicada. A resposta de sucesso inclui o ID dessa revisão, os filtros aplicados e até três versões em ordem, com preço de tabela nacional em centavos, data e fonte. Cada motivo também identifica sua fonte. [ADR-02](./requisitos.md#adr-02) · [ADR-03](./requisitos.md#adr-03) · [Fontes da revisão rd-04-amostra-br-2](./amostra-catalogo.md)
+Envie JSON UTF-8 a `POST /api/v1/recommendations`. O modo `text` recebe `query` em português e usa o intérprete híbrido quando a integração está habilitada. As regras locais devolvem filtros ou uma pergunta para pedidos que conseguem interpretar por inteiro. Os demais pedidos seguem completos para a Groq. O modo `manual` recebe `filters` e consulta diretamente a mesma revisão publicada. A resposta de sucesso inclui o ID dessa revisão, os filtros aplicados e até três versões em ordem, com preço de tabela nacional em centavos, data e fonte. Cada motivo também identifica sua fonte. [ADR-02](./requisitos.md#adr-02) · [ADR-03](./requisitos.md#adr-03) · [Fontes da revisão rd-04-amostra-br-2](./amostra-catalogo.md)
 
 O corpo admite até 4.096 bytes e o texto de 1 a 500 pontos de código após remover espaços das extremidades. Campos extras invalidam o pedido. O teto em centavos é inclusivo, carga útil é medida em kg e lugares em unidades. Até três prioridades distintas mantêm a ordem informada. Consulte a tabela completa de campos, limites e enumerações e as regras de comparação. [Entrada](./contrato-busca.md#entrada) · [Ordenação](./contrato-busca.md#consulta-e-ordenacao-da-rd-07)
 
@@ -49,6 +49,95 @@ pnpm --silent pilot:evaluate groq
 
 O avaliador cria um banco vazio, aplica as migrações, importa apenas a amostra brasileira e remove o banco no fim. O modo Groq usa o adaptador do servidor, o modelo configurado em `GROQ_MODEL` (padrão `openai/gpt-oss-20b`) e pausa entre blocos de dez chamadas. O mock usa o repertório fixo da RD-06.
 
-Cada linha do [corpus rotulado](/rd-10/corpus.json) identifica o pedido e justifica os critérios. Em `filters`, cada chave exceto `priorities` é um obrigatório explícito. A lista de prioridades segue a ordem do pedido. O avaliador compara presença e valor de cada campo, ordem da lista e código de pergunta. Um erro conta como divergência. Nos casos claros, conta também quantos obrigatórios chegaram com o valor correto. Na consulta independente, envia os filtros do rótulo pelo modo manual e compara revisão, IDs ordenados e código de cobertura. Cada versão fora da lista completa de elegíveis conta como violação.
+Cada linha do [corpus rotulado](/rd-10/corpus.json) identifica o pedido e justifica os critérios. Em `filters`, cada chave exceto `priorities` é um obrigatório explícito. A lista de prioridades segue a ordem do pedido. O avaliador compara presença e valor de cada campo, ordem da lista e código de pergunta. Falhas operacionais têm contagem própria e permanecem no denominador do corpus. A taxa só conta como acerto uma interpretação válida. Nos casos claros, conta também quantos obrigatórios chegaram com o valor correto. Na consulta independente, envia os filtros do rótulo pelo modo manual e compara revisão, IDs ordenados e código de cobertura. Cada versão fora da lista completa de elegíveis conta como violação.
 
-As metas são 22/24 interpretações, 100% dos obrigatórios dos casos claros e zero violações nas versões retornadas. Os cenários operacionais usam comandos separados do corpus: `node --test tests/recommendations.test.ts tests/groq-transport.test.ts` e `pnpm test:e2e`. [Resultados e evidências da Preview](./diario.md#avaliacao-rd-10)
+As metas são 22/24 interpretações, 100% dos obrigatórios dos casos claros e zero violações nas versões retornadas. [Resultado do híbrido final por pedido](/rd-10/resultados-hibrido.txt) Os cenários operacionais usam comandos separados do corpus: `node --test tests/recommendations.test.ts tests/groq-transport.test.ts` e `pnpm test:e2e`. [Resultados e evidências da Preview](./diario.md#avaliacao-rd-10)
+
+## Monitoramento local com MLflow
+
+Na raiz do projeto, inicie o serviço e abra o [painel local](http://127.0.0.1:5000).
+
+```sh
+docker compose -f compose.mlflow.yaml up -d
+```
+
+O serviço usa SQLite e mantém os dados no volume `mlflow-data`. A porta fica acessível pela interface de loopback. O PostgreSQL continua sendo usado pelo catálogo e pela avaliação.
+
+Para rastrear a API, inicie a aplicação com `MLFLOW_TRACKING_URI=http://127.0.0.1:5000 pnpm dev` e repita os pedidos da seção [Reproduzir pelo terminal](#reproduzir-pelo-terminal). Na aba **Traces** do experimento **Default**, abra um pedido e compare a duração da interpretação e da consulta ao catálogo. `rules.interpret` registra quando as regras resolvem o pedido ou encaminham à Groq. `groq.interpret` aparece quando o pedido segue ao adaptador. Uma busca manual tem apenas a etapa de catálogo. Um esclarecimento ou uma falha de interpretação encerra o fluxo antes da consulta. Os traces registram status, códigos de erro, modelo e revisão quando aplicável, sem texto livre, filtros ou resposta bruta. A API envia o trace após responder, com prazo de dois segundos para a exportação.
+
+Com `TEST_DATABASE_URL` configurada conforme a seção anterior, registre a execução da RD-10:
+
+```sh
+MLFLOW_TRACKING_URI=http://127.0.0.1:5000 pnpm pilot:evaluate mock
+```
+
+Abra o link da execução impresso pelo comando para ver os numeradores e denominadores de interpretação, obrigatórios preservados, consultas conformes e violações, além do modo, intérprete, hash do corpus e revisão do catálogo. A mesma configuração funciona com o modo `groq`. Uma falha no envio das métricas faz o comando devolver código de saída diferente de zero, preservando o relatório no terminal.
+
+Defina `MLFLOW_EXPERIMENT_ID` para apontar a aplicação e o avaliador para outro experimento existente. O padrão é `0` (Default). Sem `MLFLOW_TRACKING_URI`, a integração fica desativada. Para parar o serviço e preservar os dados, use `docker compose -f compose.mlflow.yaml down`.
+
+
+## Comparar Groq e regras locais
+
+Execute a comparação com Node 24, PostgreSQL 17 de teste, a chave Groq autorizada e o MLflow ativo. O exemplo lê a chave de `.env` e usa `TEST_DATABASE_URL` do ambiente.
+
+```sh
+MLFLOW_TRACKING_URI=http://127.0.0.1:5000 node --env-file=.env scripts/evaluate-pilot.ts compare
+```
+
+O comando executa os 24 casos com o mesmo modelo e a mesma revisão do catálogo. O modo `groq` interpreta todos os pedidos pelo provedor. O modo `hybrid` tenta extrair critérios explícitos e esclarecimentos por regras em TypeScript. As regras reconhecem exclusões explícitas e pedem esclarecimento em conflitos de filtros, alternativas entre valores no mesmo campo e parcelas sem teto total. Se o escopo ficar incerto, a Groq recebe o pedido completo. O avaliador imprime a rota usada por caso e respeita a pausa a cada dez chamadas reais, inclusive entre as duas execuções. Também é possível executar cada modo isoladamente com `pnpm pilot:evaluate groq` ou `pnpm pilot:evaluate hybrid`.
+
+Abra os dois links do terminal ou filtre as execuções pelo mesmo parâmetro `comparison_id`. Compare `interpretation_exact` e `mandatory_preserved` para qualidade, `groq_calls` e `groq_calls_avoided` para volume, e `groq_prompt_tokens`, `groq_completion_tokens` e `groq_total_tokens` para consumo. Cada caso resolvido em código evita uma chamada e consome zero tokens do provedor. Se alguma chamada deixar de reportar uso, `groq_calls_with_usage` mostra a cobertura e o avaliador registra apenas o subtotal observado em `groq_observed_total_tokens` e omite o total da execução. Os resultados medem o corpus do piloto.
+
+### Pedidos fora da RD-10
+
+Os conjuntos `fora-rd10`, `exclusoes` e `tetos-condicionais` preservam os rótulos dos contratos anteriores para consultar as rodadas históricas. Uma nova execução que use esses rótulos pode marcar como divergência uma busca que o contrato atual passou a representar.
+
+O [conjunto externo rotulado](/rd-10/fora-rd10.json) tem 18 pedidos novos, com seis paráfrases, seis negações e seis casos ambíguos ou que exigem esclarecimento. Os rótulos foram fechados antes das chamadas e as regras usadas na RD-10 permaneceram iguais. O teste compara apenas a interpretação e roda sem PostgreSQL.
+
+```sh
+MLFLOW_TRACKING_URI=http://127.0.0.1:5000 node --env-file=.env scripts/evaluate-pilot.ts compare fora-rd10
+```
+
+O acerto exige os filtros esperados, a ordem das prioridades e o código de esclarecimento, quando previsto. O teste externo trata `requiresIsofix: false` e `priorities: []` como ausência desses campos, já que produzem a mesma busca. A execução no MLflow tem o parâmetro `corpus=fora-rd10` e registra acertos, chamadas e tokens globais e por categoria. O status indica se a medição foi concluída com todos os tokens reportados. Use os valores de acerto para comparar qualidade. [Resultado da rodada externa](./diario.md#comparacao-fora-rd-10)
+
+
+### Exclusões e ambiguidades
+
+“Quero um SUV sem câmbio manual” preserva `bodyType: "suv"` e envia `excludedTransmissions: ["manual"]`. A busca manual mostra as exclusões em **Excluir opções** e permite editar as escolhas ao reenviar. Para os tipos e o comportamento com dados desconhecidos, consulte o [contrato dos filtros](./contrato-busca.md#entrada).
+
+O [corpus de exclusões](/rd-10/exclusoes.json) contém 12 pedidos inéditos rotulados antes das chamadas, com quatro exclusões, quatro negações e quatro ambiguidades. As listas de exclusão são comparadas como conjuntos e a ordem das prioridades continua fazendo parte do acerto. O comando abaixo compara a Groq direta e o híbrido atual, com pausa de 60 segundos após cada cinco chamadas ao provedor para respeitar também a cota de tokens.
+
+```sh
+MLFLOW_TRACKING_URI=http://127.0.0.1:5000 node --env-file=.env scripts/evaluate-pilot.ts compare exclusoes
+```
+
+### Tetos por carroceria
+
+“Para um hatch até R$ 90 mil; para um SUV até R$ 125 mil. Preciso de ISOFIX.” consulta as duas carrocerias na mesma busca. Cada versão deve respeitar o teto da própria carroceria e comprovar ISOFIX. A busca manual permite revisar cada alternativa em **Tetos e câmbios por carroceria**. Teto e câmbio globais, quando informados, se aplicam a todas as alternativas. A ordenação usa o conjunto elegível e devolve até três resultados.
+
+O [corpus de busca com tetos combinados](/rd-10/tetos-combinados.json) tem seis pedidos inéditos com filtros e IDs esperados rotulados antes da execução. Defina `TEST_DATABASE_URL` para um PostgreSQL 17 de teste. O avaliador usa a revisão `rd-04-amostra-br-2` e registra o acerto da interpretação, o acerto das consultas e o consumo da Groq no MLflow.
+
+```sh
+MLFLOW_TRACKING_URI=http://127.0.0.1:5000 node --env-file=.env scripts/evaluate-pilot.ts hybrid tetos-combinados
+```
+
+O [corpus histórico de tetos por carroceria](/rd-10/tetos-condicionais.json) guarda os rótulos da versão que pedia para escolher uma carroceria antes de buscar. [Resultados históricos](./diario.md#avaliacao-tetos-condicionais)
+
+
+### Câmbio por carroceria
+
+“Quero hatch manual até R$ 120 mil ou SUV automático até R$ 140 mil. Preciso de ISOFIX.” busca as duas alternativas em uma lista. Cada versão precisa atender à carroceria, ao teto e ao câmbio da própria alternativa, além do requisito de ISOFIX. A opção sem câmbio próprio segue os filtros comuns. Na busca manual, cada carroceria tem um seletor de câmbio junto do respectivo teto. O automático genérico usa a mesma definição do [contrato de busca](./contrato-busca.md#decisoes-aprovadas-para-a-rd-07).
+
+O [corpus de tetos e câmbios por carroceria](/rd-10/cambios-por-carroceria.json) reúne seis pedidos inéditos rotulados com os filtros e os IDs esperados. Defina `TEST_DATABASE_URL` para o PostgreSQL 17 de teste e use o MLflow local.
+
+```sh
+MLFLOW_TRACKING_URI=http://127.0.0.1:5000 node --env-file=.env scripts/evaluate-pilot.ts hybrid cambios-por-carroceria
+```
+
+
+O modo `rules` executa apenas as regras locais e sinaliza qualquer pedido que precise de fallback. A CI usa esse modo para conferir os dois conjuntos do bônus sem chave da Groq.
+
+```sh
+pnpm pilot:evaluate rules tetos-combinados
+pnpm pilot:evaluate rules cambios-por-carroceria
+```

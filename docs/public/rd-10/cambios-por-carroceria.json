@@ -1,0 +1,44 @@
+[
+  {
+    "id": "CAM-01",
+    "text": "Quero um hatch manual até R$ 120.500 ou um SUV automático até R$ 128 mil. Exijo ISOFIX.",
+    "filters": { "bodyBudgets": [{ "bodyType": "hatchback", "maxPriceCents": 12050000, "transmission": "manual" }, { "bodyType": "suv", "maxPriceCents": 12800000, "transmission": "automatic" }], "requiresIsofix": true },
+    "expectedIds": ["vw-polo-g6-2026-mpi-m5-track", "vw-tera-g1-2026-170-tsi-a6-comfort"],
+    "rationale": "O automático do SUV não admite os hatches automáticos. O manual do hatch não admite o SUV manual."
+  },
+  {
+    "id": "CAM-02",
+    "text": "Se for um hatch, aceito até R$ 119.400 com câmbio automático; para um SUV manual posso ir até R$ 110 mil. Nos dois casos, no mínimo cinco lugares.",
+    "filters": { "bodyBudgets": [{ "bodyType": "hatchback", "maxPriceCents": 11940000, "transmission": "automatic" }, { "bodyType": "suv", "maxPriceCents": 11000000, "transmission": "manual" }], "minSeats": 5 },
+    "expectedIds": ["vw-tera-g1-2026-mpi-m5", "byd-dolphin-mini-g1-2027-gl-30-08-kwh"],
+    "rationale": "O elétrico de marcha única atende ao automático genérico. Cada versão atende ao seu próprio teto e tem cinco lugares."
+  },
+  {
+    "id": "CAM-03",
+    "text": "Para uma picape de câmbio manual, até R$ 116.990; para um hatch automático, até R$ 118.989,99. Prefiro o menor preço.",
+    "filters": { "bodyBudgets": [{ "bodyType": "pickup", "maxPriceCents": 11699000, "transmission": "manual" }, { "bodyType": "hatchback", "maxPriceCents": 11898999, "transmission": "automatic" }], "priorities": ["lower_price"] },
+    "expectedIds": ["fiat-strada-g2-2027-13-m5-endurance-cabine-plus"],
+    "rationale": "A picape passa no teto exato e o hatch automático mais barato ultrapassa seu teto em um centavo."
+  },
+  {
+    "id": "CAM-04",
+    "text": "Até R$ 120 mil para um hatch com câmbio automático ou até R$ 127 mil para um SUV com câmbio CVT. Preciso de ISOFIX.",
+    "filters": { "bodyBudgets": [{ "bodyType": "hatchback", "maxPriceCents": 12000000, "transmission": "automatic" }, { "bodyType": "suv", "maxPriceCents": 12700000, "transmission": "cvt" }], "requiresIsofix": true },
+    "expectedIds": ["byd-dolphin-mini-g1-2027-gl-30-08-kwh", "byd-dolphin-mini-g1-2027-gs-38-88-kwh"],
+    "rationale": "CVT exige o tipo exato. O SUV com automático convencional não entra mesmo dentro do preço."
+  },
+  {
+    "id": "CAM-05",
+    "text": "Busco hatch automático até R$ 119.250 ou SUV até R$ 128.800. Exijo câmbio automático. Pelo menos cinco lugares.",
+    "filters": { "bodyBudgets": [{ "bodyType": "hatchback", "maxPriceCents": 11925000, "transmission": "automatic" }, { "bodyType": "suv", "maxPriceCents": 12880000 }], "transmission": "automatic", "minSeats": 5 },
+    "expectedIds": ["byd-dolphin-mini-g1-2027-gl-30-08-kwh", "vw-tera-g1-2026-170-tsi-a6-comfort"],
+    "rationale": "O requisito comum de câmbio automático vale também para a opção SUV, que não tem câmbio próprio."
+  },
+  {
+    "id": "CAM-06",
+    "text": "No caso de um hatch manual, no máximo R$ 95 mil; se for um SUV de dupla embreagem, vou até R$ 145 mil. Preciso de pelo menos quatro lugares.",
+    "filters": { "bodyBudgets": [{ "bodyType": "hatchback", "maxPriceCents": 9500000, "transmission": "manual" }, { "bodyType": "suv", "maxPriceCents": 14500000, "transmission": "dual_clutch" }], "minSeats": 4 },
+    "expectedIds": [],
+    "rationale": "O hatch manual ultrapassa seu teto. O catálogo publicado não oferece SUV com o câmbio exato solicitado."
+  }
+]

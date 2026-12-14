@@ -1,12 +1,18 @@
 import { z } from "zod";
-import { filters, interpretation, questionCode } from "../../recommendations/contract.ts";
+import { resolveInterpretation } from "../../recommendations/clarification.ts";
+import { filters, interpretation, questionCode, type Filters } from "../../recommendations/contract.ts";
 
 // O provedor exige chaves presentes. O contrato público representa ausência por omissão.
 const nullableFields = Object.fromEntries(
   Object.entries(filters.shape).map(([name, field]) => [name, field.unwrap().nullable()] as const),
 );
+const budgetFields = filters.shape.bodyBudgets.unwrap().element;
 const providerOutput = z.strictObject({
-  filters: z.strictObject(nullableFields),
+  filters: z.strictObject({
+    ...nullableFields,
+    bodyBudgets: z.array(budgetFields.extend({ transmission: budgetFields.shape.transmission.unwrap().nullable() }))
+      .min(1).max(budgetFields.shape.bodyType.options.length).nullable(),
+  }),
   questionCode: questionCode.nullable(),
 });
 
@@ -19,12 +25,6 @@ export const responseFormat = {
   },
 } as const;
 
-const questions = {
-  monthly_budget: "Qual é o preço total máximo do veículo?",
-  conflicting_requirements: "Qual dos requisitos conflitantes você deseja manter?",
-  unsupported_requirement: "Podemos seguir sem o requisito que o catálogo não consegue verificar?",
-} satisfies Record<z.infer<typeof questionCode>, string>;
-
 const completion = z.object({
   choices: z.tuple([z.object({
     finish_reason: z.literal("stop"),
@@ -36,11 +36,12 @@ export function parseGroqCompletion(value: unknown): z.infer<typeof interpretati
   try {
     const { message } = completion.parse(value).choices[0];
     const result = providerOutput.parse(JSON.parse(message.content));
-    const interpretedFilters = Object.fromEntries(Object.entries(result.filters).filter(([, field]) => field !== null));
-    const code = result.questionCode;
-    return interpretation.parse(code === null
-      ? { status: "interpreted", filters: interpretedFilters }
-      : { status: "clarification", filters: interpretedFilters, question: { code, text: questions[code] } });
+    const { bodyBudgets, ...common } = result.filters;
+    const interpretedFilters = Object.fromEntries(Object.entries(common).filter(([, field]) => field !== null)) as Filters;
+    if (bodyBudgets) interpretedFilters.bodyBudgets = bodyBudgets.map(({ transmission, ...budget }) => ({
+      ...budget, ...(transmission && { transmission }),
+    }));
+    return interpretation.parse(resolveInterpretation(interpretedFilters, result.questionCode ?? undefined));
   } catch {
     return { status: "error", code: "ai_unavailable" };
   }

@@ -103,3 +103,17 @@ test("decisões de cobertura, preço nacional, câmbio e disponibilidade", async
     assert.equal(classifyCandidate({ ...candidate, ...changes }, criteria), expected);
   }
 });
+
+
+test("considera a propulsão comum ao validar o câmbio específico da alternativa", async () => {
+  const search = async () => { throw new Error("Busca inesperada para filtros incompatíveis"); };
+  const body = Buffer.from(JSON.stringify({
+    mode: "manual", filters: {
+      powertrain: "combustion", transmission: "automatic",
+      bodyBudgets: [{ bodyType: "suv", maxPriceCents: 12_000_000, transmission: "single_speed" }],
+    },
+  }));
+  assert.deepEqual(await evaluate(body, async () => { throw new Error("Interpretação inesperada"); }, search), {
+    http: 400, body: { status: "error", code: "invalid_request" },
+  });
+});

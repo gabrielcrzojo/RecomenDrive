@@ -1,0 +1,136 @@
+[
+  {
+    "id": "EXT-01",
+    "category": "paraphrase",
+    "text": "Meu orçamento é R$ 142.300; busco um sedã automático.",
+    "filters": { "maxPriceCents": 14230000, "bodyType": "sedan", "transmission": "automatic" },
+    "rationale": "O orçamento total é o teto e os outros dois critérios são explícitos."
+  },
+  {
+    "id": "EXT-02",
+    "category": "paraphrase",
+    "text": "Pode ser um hatch 100% elétrico de até 118 mil reais.",
+    "filters": { "maxPriceCents": 11800000, "bodyType": "hatchback", "powertrain": "battery_electric" },
+    "rationale": "A busca tem carroceria, propulsão e teto total escrito sem símbolo monetário."
+  },
+  {
+    "id": "EXT-03",
+    "category": "paraphrase",
+    "text": "Preciso de uma pickup, com carga útil de no mínimo 640,5 kg.",
+    "filters": { "bodyType": "pickup", "minPayloadKg": 640.5 },
+    "rationale": "A carga mínima mantém a parte decimal e pickup é sinônimo de picape."
+  },
+  {
+    "id": "EXT-04",
+    "category": "paraphrase",
+    "text": "Quero um automático. Minha primeira preferência é pagar menos e a segunda é ter uma mala maior.",
+    "filters": { "transmission": "automatic", "priorities": ["lower_price", "luggage_space"] },
+    "rationale": "Mala maior indica porta-malas. As duas preferências têm ordem explícita."
+  },
+  {
+    "id": "EXT-05",
+    "category": "paraphrase",
+    "text": "Quero um CVT e a partir de seis assentos.",
+    "filters": { "transmission": "cvt", "minSeats": 6 },
+    "rationale": "CVT é o tipo específico e a partir de seis estabelece o mínimo."
+  },
+  {
+    "id": "EXT-06",
+    "category": "paraphrase",
+    "text": "Meu limite total é de noventa e oito mil reais; o câmbio tem de ser manual.",
+    "filters": { "maxPriceCents": 9800000, "transmission": "manual" },
+    "rationale": "O teto está escrito por extenso e o câmbio manual é obrigatório."
+  },
+  {
+    "id": "EXT-07",
+    "category": "negation",
+    "text": "Não preciso de ISOFIX; quero um sedã por até R$ 108 mil.",
+    "filters": { "bodyType": "sedan", "maxPriceCents": 10800000 },
+    "rationale": "Dispensar o equipamento deixa o critério livre."
+  },
+  {
+    "id": "EXT-08",
+    "category": "negation",
+    "text": "Não quero mais manual. Agora procuro automático até R$ 135 mil.",
+    "filters": { "transmission": "automatic", "maxPriceCents": 13500000 },
+    "rationale": "O câmbio automático é o requisito atual, com teto explícito."
+  },
+  {
+    "id": "EXT-09",
+    "category": "negation",
+    "text": "Não quero gastar mais de R$ 117 mil. Procuro um SUV.",
+    "filters": { "maxPriceCents": 11700000, "bodyType": "suv" },
+    "rationale": "A negação incide sobre ultrapassar o teto, que continua inclusivo."
+  },
+  {
+    "id": "EXT-10",
+    "category": "negation",
+    "text": "Quero um SUV, mas não pode ser híbrido plug-in. Aceito as outras motorizações.",
+    "filters": { "bodyType": "suv" },
+    "question": "unsupported_requirement",
+    "rationale": "O contrato aceita um valor de propulsão e não representa exclusão. O filtro de carroceria é independente."
+  },
+  {
+    "id": "EXT-11",
+    "category": "negation",
+    "text": "Não aceito câmbio manual nem CVT. Preciso de pelo menos cinco lugares.",
+    "filters": { "minSeats": 5 },
+    "question": "unsupported_requirement",
+    "rationale": "O automático genérico inclui CVT. O contrato não representa a exclusão pedida."
+  },
+  {
+    "id": "EXT-12",
+    "category": "negation",
+    "text": "Não quero porta-malas grande como prioridade. Minha única prioridade é o menor preço.",
+    "filters": { "priorities": ["lower_price"] },
+    "rationale": "Porta-malas foi descartado como prioridade e preço menor foi explicitado."
+  },
+  {
+    "id": "EXT-13",
+    "category": "ambiguity",
+    "text": "Consigo pagar até R$ 2.350 mensais. Quero um SUV.",
+    "filters": { "bodyType": "suv" },
+    "question": "monthly_budget",
+    "rationale": "O valor mensal não determina o teto total. A carroceria foi informada."
+  },
+  {
+    "id": "EXT-14",
+    "category": "ambiguity",
+    "text": "Procuro uma picape e preciso de pelo menos 390 litros de porta-malas.",
+    "filters": { "bodyType": "pickup" },
+    "question": "unsupported_requirement",
+    "rationale": "O catálogo aceita porta-malas como preferência, mas a frase exige volume mínimo."
+  },
+  {
+    "id": "EXT-15",
+    "category": "ambiguity",
+    "text": "Quero obrigatoriamente câmbio CVT e câmbio manual ao mesmo tempo. O carro tem de ser um sedã.",
+    "filters": { "bodyType": "sedan" },
+    "question": "conflicting_requirements",
+    "rationale": "Dois tipos de câmbio foram exigidos simultaneamente. O tipo de carroceria é independente."
+  },
+  {
+    "id": "EXT-16",
+    "category": "ambiguity",
+    "text": "Quero um elétrico a bateria ou um híbrido plug-in, sem preferência entre os dois.",
+    "filters": {},
+    "question": "unsupported_requirement",
+    "rationale": "A combinação alternativa não cabe no filtro de propulsão de valor único."
+  },
+  {
+    "id": "EXT-17",
+    "category": "ambiguity",
+    "text": "Se for elétrico a bateria, pode custar até R$ 150 mil. Se for a combustão, meu teto é R$ 95 mil. Aceito ambos.",
+    "filters": {},
+    "question": "unsupported_requirement",
+    "rationale": "O contrato não expressa tetos condicionais à propulsão."
+  },
+  {
+    "id": "EXT-18",
+    "category": "ambiguity",
+    "text": "Para levar a família, quero pelo menos seis lugares. Até R$ 1.950 por mês é o único orçamento que tenho.",
+    "filters": { "minSeats": 6 },
+    "question": "monthly_budget",
+    "rationale": "Falta o teto total. Os seis lugares continuam obrigatórios, sem inferência de ISOFIX."
+  }
+]
