@@ -1,0 +1,38 @@
+[
+  {
+    "id": "UNI-01", "text": "No caso de um hatch, vou até R$ 101 mil; para um SUV, aceito até R$ 110 mil. Quero câmbio manual e no mínimo cinco lugares.",
+    "filters": { "bodyBudgets": [{ "bodyType": "hatchback", "maxPriceCents": 10100000 }, { "bodyType": "suv", "maxPriceCents": 11000000 }], "transmission": "manual", "minSeats": 5 },
+    "expectedIds": ["vw-polo-g6-2026-mpi-m5-track", "vw-tera-g1-2026-mpi-m5"],
+    "rationale": "Cada carroceria tem um manual confirmado dentro de seu teto. Câmbio e lugares valem para as duas."
+  },
+  {
+    "id": "UNI-02", "text": "Se for um SUV, posso ir até R$ 127.400,50, mas para um hatch meu limite é R$ 119.300. Quero câmbio automático. Exijo ISOFIX.",
+    "filters": { "bodyBudgets": [{ "bodyType": "suv", "maxPriceCents": 12740050 }, { "bodyType": "hatchback", "maxPriceCents": 11930000 }], "transmission": "automatic", "requiresIsofix": true },
+    "expectedIds": ["byd-dolphin-mini-g1-2027-gl-30-08-kwh", "vw-tera-g1-2026-170-tsi-a6-comfort"],
+    "rationale": "O Dolphin GL cabe no teto de hatch e o Tera Comfort cabe no teto de SUV. O Dolphin GS ultrapassa seu próprio teto."
+  },
+  {
+    "id": "UNI-03", "text": "Até R$ 116.990 para uma picape ou até R$ 96.689,99 para um hatch. Quero manual.",
+    "filters": { "bodyBudgets": [{ "bodyType": "pickup", "maxPriceCents": 11699000 }, { "bodyType": "hatchback", "maxPriceCents": 9668999 }], "transmission": "manual" },
+    "expectedIds": ["fiat-strada-g2-2027-13-m5-endurance-cabine-plus"],
+    "rationale": "A Strada passa no teto exato e o Polo fica um centavo acima do teto de hatch."
+  },
+  {
+    "id": "UNI-04", "text": "Até R$ 96.690 para um hatch ou até R$ 107.189,99 para um SUV. Câmbio manual.",
+    "filters": { "bodyBudgets": [{ "bodyType": "hatchback", "maxPriceCents": 9669000 }, { "bodyType": "suv", "maxPriceCents": 10718999 }], "transmission": "manual" },
+    "expectedIds": ["vw-polo-g6-2026-mpi-m5-track"],
+    "rationale": "O Polo entra com teto inclusivo. O SUV manual fica um centavo acima."
+  },
+  {
+    "id": "UNI-05", "text": "Procuro uma picape até R$ 117 mil ou um SUV até R$ 117 mil. Pelo menos cinco lugares.",
+    "filters": { "bodyBudgets": [{ "bodyType": "pickup", "maxPriceCents": 11700000 }, { "bodyType": "suv", "maxPriceCents": 11700000 }], "minSeats": 5 },
+    "expectedIds": ["vw-tera-g1-2026-mpi-m5"],
+    "rationale": "O teto pode coincidir. O requisito comum de lugares elimina a picape de dois lugares."
+  },
+  {
+    "id": "UNI-06", "text": "Para um hatch, no máximo R$ 92 mil; se for um SUV, até R$ 104 mil. Prefiro o menor preço.",
+    "filters": { "bodyBudgets": [{ "bodyType": "hatchback", "maxPriceCents": 9200000 }, { "bodyType": "suv", "maxPriceCents": 10400000 }], "priorities": ["lower_price"] },
+    "expectedIds": [],
+    "rationale": "Nenhuma das versões tem preço dentro do teto de sua própria carroceria."
+  }
+]

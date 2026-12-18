@@ -59,6 +59,27 @@ test("amostra RD-04: modos, ranking global, fonte do porta-malas e cobertura", a
   assert.deepEqual((await search({ minPayloadKg: 800 })).coverage, { code: "insufficient_coverage", unverifiedVersions: 2 });
   assert.deepEqual((await search({ minPayloadKg: 800, transmission: "manual" })).coverage, { code: "no_eligible", unverifiedVersions: 0 });
   assert.deepEqual((await search({ minPayloadKg: 0 })).coverage, { code: "partial_coverage", unverifiedVersions: 2 });
+  const withoutAutomatic = await search({ bodyType: "suv", excludedTransmissions: ["automatic"] });
+  assert.ok(withoutAutomatic.results.length > 0);
+  for (const result of withoutAutomatic.results) {
+    assert.ok(result.reasons.some(reason => reason.code === "requirement_met" && /^Tipo de câmbio: (manual|automated)\.$/.test(reason.text)));
+  }
+  const bodyBudgets = [
+    { bodyType: "hatchback", maxPriceCents: 12_000_000, transmission: "manual" },
+    { bodyType: "suv", maxPriceCents: 13_000_000, transmission: "automatic" },
+  ] as const;
+  const [hatch, suv] = ["vw-polo-g6-2026-mpi-m5-track", "vw-tera-g1-2026-170-tsi-a6-comfort"];
+  const distinctGearboxes = await search({ bodyBudgets: [...bodyBudgets], requiresIsofix: true });
+  assert.deepEqual(distinctGearboxes.results.map(result => result.versionId), [hatch, suv]);
+  assert.ok(distinctGearboxes.results.every(result => result.reasons.some(reason =>
+    reason.code === "requirement_met" && reason.text.startsWith("Tipo de câmbio:"))));
+  const withGlobal = await search({ bodyBudgets: [...bodyBudgets], transmission: "automatic" });
+  assert.deepEqual(withGlobal.results.map(result => result.versionId), [suv]);
+  assert.deepEqual(await call({
+    mode: "manual", filters: { bodyBudgets, transmission: "cvt", excludedTransmissions: ["automatic"] },
+  }), { http: 400, body: { status: "error", code: "invalid_request" } });
+  const conflicting = await call({ mode: "manual", filters: { transmission: "cvt", excludedTransmissions: ["automatic"] } });
+  assert.deepEqual(conflicting, { http: 400, body: { status: "error", code: "invalid_request" } });
 });
 
 test("catálogo sintético: revisão incompleta, teto inclusivo e publicação durante a busca", async t => {
@@ -80,14 +101,33 @@ test("catálogo sintético: revisão incompleta, teto inclusivo e publicação d
     make: models[0].make, model: models[0].name, model_year: v.modelYear, generation: v.generation, engine: v.engine,
     trim: v.trim, transmission: v.transmission, transmission_type: v === manual ? "manual" : "cvt",
     propulsion: "combustion", availability: "available", energy_carrier: "flex", body_style: "hatchback", seats: 5,
-  }).map(([field, value]) => ({ ...template, field, id: evidence.find(e => e.field === field && e.versionId === v.id)?.id ?? `${v.id}-${field.replaceAll("_","-")}`,
+  }).filter(([field]) => v !== unknown || field !== "transmission_type").map(([field, value]) => ({ ...template, field, id: evidence.find(e => e.field === field && e.versionId === v.id)?.id ?? `${v.id}-${field.replaceAll("_","-")}`,
     versionId: v.id, rawValue: String(value), normalizedValue: value })));
   const publish = (revision: string, content: object) => importCatalog(db, path, revision, parseBatch(path, { schemaVersion: 1, ...content }), false);
-  await publish("completa", { versions: completed, evidence: [...facts,
+  const selectedIsofix = evidence.find(fact => fact.versionId === automatic.id && fact.field === "isofix" && fact.selected)!;
+  const isofix = [
+    { ...selectedIsofix, rawValue: "não disponível", valueState: "absent", normalizedValue: null },
+    { ...template, id: "isofix-presente", field: "isofix", versionId: over.id, rawValue: "de série", valueState: "known", normalizedValue: true },
+  ];
+  await publish("completa", { versions: completed, evidence: [...facts, ...isofix,
     { ...list, amountCents: 13_000_000 }, { ...list, id: "preco-acima", versionId: over.id, amountCents: 13_000_001 }] });
   const filters = { transmission: "automatic", maxPriceCents: 13_000_000 } as const;
   assert.deepEqual((await search({ ...filters, bodyType: "pickup" })).coverage, { code: "no_eligible", unverifiedVersions: 0 });
-  assert.deepEqual((await search({ requiresIsofix: true, transmission: "manual" })).coverage, { code: "no_eligible", unverifiedVersions: 0 });
+  assert.deepEqual((await search({ requiresIsofix: true, transmission: "manual" })).coverage, { code: "insufficient_coverage", unverifiedVersions: 1 });
+  const withoutIsofix = await search({ transmission: "automatic", excludeIsofix: true });
+  assert.deepEqual(withoutIsofix.results.map(result => result.versionId), [automatic.id]);
+  assert.deepEqual(withoutIsofix.coverage, { code: "partial_coverage", unverifiedVersions: 1 });
+  assert.ok(withoutIsofix.results[0].reasons.some(reason => reason.text === "ISOFIX: ausente." && reason.source.id === selectedIsofix.sourceId));
+  const scoped = await search({
+    bodyBudgets: [{ bodyType: "hatchback", maxPriceCents: 13_000_000 }, { bodyType: "suv", maxPriceCents: 20_000_000 }],
+    transmission: "automatic",
+  });
+  assert.deepEqual(scoped.results.map(result => result.versionId), [automatic.id]);
+  assert.deepEqual(scoped.coverage, { code: "partial_coverage", unverifiedVersions: 1 });
+  assert.ok(scoped.results[0].reasons.some(reason => reason.code === "requirement_met" &&
+    reason.text.includes("Teto para esta carroceria: 13000000") && reason.source.id === list.sourceId));
+  const withoutCvt = await search({ transmission: "automatic", excludedTransmissions: ["cvt"] });
+  assert.deepEqual(withoutCvt.coverage, { code: "insufficient_coverage", unverifiedVersions: 1 });
   const source = sources.find(s => s.id === list.sourceId)!;
   const execute = db.execute.bind(db);
   t.mock.method(db, "execute", async (...args: Parameters<typeof execute>) => {

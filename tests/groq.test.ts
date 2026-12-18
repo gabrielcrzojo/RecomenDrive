@@ -48,3 +48,35 @@ test("recusa, truncamento e conteúdo inválido retornam 503 antes da consulta",
   }
   assert.equal(search.mock.callCount(), 0);
 });
+
+
+test("a Groq preserva exclusões e transforma incompatibilidades comprovadas em esclarecimento", () => {
+  const fields = { ...nullable, bodyType: "suv", excludedTransmissions: ["cvt"], excludedPowertrains: ["plug_in_hybrid"] };
+  const result = parseGroqCompletion(wrap(JSON.stringify({ filters: fields, questionCode: null })));
+  assert.deepEqual(result, { status: "interpreted", filters: {
+    bodyType: "suv", excludedTransmissions: ["cvt"], excludedPowertrains: ["plug_in_hybrid"],
+  } });
+  const conflict = parseGroqCompletion(wrap(JSON.stringify({
+    filters: { ...fields, transmission: "cvt" }, questionCode: null,
+  })));
+  assert.ok(conflict.status === "clarification");
+  assert.equal(conflict.question.code, "conflicting_requirements");
+  assert.deepEqual(conflict.filters, { bodyType: "suv", excludedPowertrains: ["plug_in_hybrid"] });
+});
+
+test("saída da Groq preserva o câmbio da alternativa e omite o valor nulo", () => {
+  const alternatives = [
+    { bodyType: "hatchback", maxPriceCents: 9_900_000, transmission: "manual" },
+    { bodyType: "suv", maxPriceCents: 14_000_000, transmission: null },
+  ];
+  const result = parseGroqCompletion(wrap(JSON.stringify({
+    filters: { ...nullable, bodyBudgets: alternatives, minSeats: 5 }, questionCode: null,
+  })));
+  assert.deepEqual(result, {
+    status: "interpreted",
+    filters: {
+      bodyBudgets: [alternatives[0], { bodyType: "suv", maxPriceCents: 14_000_000 }],
+      minSeats: 5,
+    },
+  });
+});

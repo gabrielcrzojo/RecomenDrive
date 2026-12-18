@@ -24,6 +24,9 @@ button.secondary { background: #e6efeb; color: #184e47; }
 #manual { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .fields, .cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .fields { margin-bottom: 1.2rem; }
+.exclusions { grid-column: 1/-1; }
+.exclusions summary { cursor: pointer; min-height: 44px; align-content: center; }
+.exclusions fieldset { min-width: 0; border: 1px solid #738780; border-radius: .4rem; }
 .check { grid-column: 1/-1; display: flex; align-items: center; gap: .6rem; min-height: 44px; }
 .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
 .cards { margin-top: 1rem; align-items: start; }

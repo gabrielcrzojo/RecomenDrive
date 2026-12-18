@@ -51,3 +51,5 @@
 - [ADR-04 · Publicação 3D / Aceito.](./requisitos.md#adr-04)
 - [ADR-05 · Dados e releases / Aceito.](./requisitos.md#adr-05)
 - [ADR-06 · Documentação / Aceito para o plano.](./requisitos.md#adr-06)
+
+[API de recomendações e avaliação do piloto](./api-recomendacoes.md)

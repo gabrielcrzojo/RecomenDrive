@@ -29,3 +29,76 @@ A RD-05 reprovou o Polo 170 TSI para o Track da amostra. O GLB do Dolphin Mini f
 Na [RD-09](https://github.com/gabrielcrzojo/RecomenDrive/issues/16), o Chromium percorreu a busca com teclado em uma janela de 320 × 740 px e PostgreSQL 17 descartável. Com o transporte Groq simulado, o pedido “Automático até R$ 130 mil e porta-malas grande” expôs o teto de R$ 130.000,00, o câmbio automático e a prioridade de porta-malas. O reenvio manual devolveu a mesma resposta na revisão `rd-04-amostra-br-2`, incluindo os IDs, a ordem, os preços e as fontes das três versões.
 
 Ao trocar o teto para R$ 0,29, a API recebeu 29 centavos e o formulário exibiu o vazio com a frase preservada. Limpar o teto e reenviar trouxe resultados novamente. A tecla Enter abriu a URL do preço com foco visível e o conteúdo coube na largura da janela. O teste interceptou a navegação externa para validar o destino sem depender do site da fonte. [Cenários executáveis](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/tests/e2e/smoke.spec.ts)
+
+### Avaliação da RD-10 {#avaliacao-rd-10}
+
+Em 12/12/2026, na base integrada `55da5bb`, o avaliador usou Node 24, PostgreSQL 17 local descartável e a revisão `rd-04-amostra-br-2`. Com `pnpm --silent pilot:evaluate mock`, o mock da RD-06 reconheceu RD10-01 a RD10-05. RD10-06 a RD10-24 retornaram `ai_unavailable` porque essas frases não constam do repertório. Foram 5/24 interpretações exatas e 2/30 obrigatórios explícitos preservados nos casos claros. A consulta direta conferiu em 20/20 pedidos, incluindo ordem e cobertura, com zero violações em 23 versões retornadas. [Método e corpus](./api-recomendacoes.md#reproduzir-a-avaliacao)
+
+No commit `4d27b49`, a execução local de `node --env-file=.env scripts/evaluate-pilot.ts groq` usou o modelo real `openai/gpt-oss-20b`, PostgreSQL isolado e os mesmos rótulos. Foram **20/24** interpretações exatas (meta 22), **30/30** obrigatórios preservados e **0/23** violações. As divergências ocorreram no intérprete: ISOFIX adicional em RD10-02, prioridade e código de esclarecimento em RD10-05, prioridades em RD10-21 e RD10-22. As consultas manuais conferiram em todos os 20 casos. A execução terminou com código 1 pela meta de interpretação. Na RD-16, IA deve rever esses campos e repetir o mesmo corpus antes da liberação textual. [Saída por ID e método](/rd-10/resultados.txt)
+
+No smoke local, o cliente mediu do envio do POST à leitura do JSON, com Next compilado em processo novo, home já aberta, PostgreSQL 17 local e Groq real. Primeira busca textual RD10-01: 625 ms. O manual equivalente levou 12 ms e trouxe os mesmos três IDs na mesma ordem. A correção para 29 centavos levou 11 ms e retornou vazio. Duas buscas simultâneas levaram 14 ms (manual) e 544 ms (texto com esclarecimento). Em outro processo com IA desligada, o texto retornou 503 e o fallback manual recuperou os três resultados. [Sete respostas sanitizadas](/rd-10/smoke-local.json)
+
+A Vercel publicou a [Preview deste commit](https://vercel.com/gabrieldacruzteixeiraojo-6507/recomendrive/45RwRuNXgp9r37EyishzVY3nzfun). A primeira tentativa manual via POST sem sessão recebeu HTTP 401 da proteção em 422 ms. Na [Preview da branch](https://recomendrive-git-docs-rd-1-49ea9c-gabrieldacruzteixeiraojo-6507.vercel.app), o navegador abriu a aplicação e enviou RD10-01. A tela informou indisponibilidade da interpretação e preservou a frase. O fallback manual com os três critérios exibiu Tera Comfort, Dolphin Mini GL e GS nessa ordem na revisão `rd-04-amostra-br-2`. Corrigir o teto para R$ 0,29 exibiu zero elegíveis. A causa da indisponibilidade textual na Preview ainda exige confirmação. Infraestrutura e IA devem verificar a configuração da branch e repetir a equivalência com a Groq real disponível antes da liberação. A amostra local contém cinco buscas com IA habilitada e duas com IA desligada. Na release, QA deve medir pelo menos 30 buscas representativas no ambiente de destino para aferir p95 de até 3 s e reportar primeira chamada e duas simultâneas separadamente. [RNF-01](./requisitos.md#rnf-01) · [RNF-02](./requisitos.md#rnf-02)
+
+## 14/12/2026
+
+Em 14/12/2026, a comparação local a partir de `e7ae13e` usou Node 24, PostgreSQL 17 descartável, `rd-04-amostra-br-2` e o modelo real `openai/gpt-oss-20b` nos dois modos. A Groq direta acertou 22/24, preservou 29/30 obrigatórios e reportou 18.903 tokens em 24 chamadas (16.181 de entrada e 2.722 de saída). O híbrido acertou 24/24, preservou 30/30 e reportou 1.580 tokens em duas chamadas (1.337 de entrada e 243 de saída). As regras resolveram 22 casos, o que reduziu as chamadas em 91,7% e os tokens reportados em 91,6%. A Groq direta divergiu em RD10-05 (volume mínimo de porta-malas) e RD10-21 (carroceria e prioridades). Os dois modos tiveram 20/20 consultas manuais conformes e zero violações em 23 versões retornadas. A medição cobre os 24 pedidos do piloto. [Comando e métricas registradas no MLflow](./api-recomendacoes.md#comparar-groq-e-regras-locais)
+
+### Comparação fora da RD-10 {#comparacao-fora-rd-10}
+
+Os 18 pedidos sintéticos foram rotulados antes da execução, com seis paráfrases, seis negações e seis casos ambíguos ou que exigem esclarecimento. A rodada usou o modelo real `openai/gpt-oss-20b` nos dois modos e as regras da comparação anterior. O teste avaliou filtros, ordem das prioridades e código de esclarecimento. [Corpus, critérios e comando](./api-recomendacoes.md#pedidos-fora-da-rd-10)
+
+Na primeira comparação, a Groq direta acertou 12/18 e reportou 14.614 tokens em 18 chamadas. O híbrido acertou 13/18 e evitou quatro chamadas. Na tentativa híbrida, a Groq respondeu HTTP 400 sem informar o uso de tokens em EXT-16, sobre duas motorizações alternativas. O MLflow manteve essa execução com uso informado em 13 das 14 chamadas e sem total de tokens.
+
+A repetição do híbrido completou as 14 medições de uso e acertou 13/18 novamente. Foram 9.570 tokens de entrada e 2.173 de saída, uma redução de 19,6% no total em relação à Groq direta. Quatro pedidos foram resolvidos corretamente pelas regras, com três paráfrases e um esclarecimento. Os erros nos casos encaminhados ao modelo variaram entre as rodadas.
+
+| Categoria | Groq direta | Híbrido na repetição | Chamadas evitadas | Tokens direta | Tokens híbrido |
+| --- | --- | --- | --- | --- | --- |
+| Paráfrases | 6/6 | 5/6 | 3 | 4.807 | 2.405 |
+| Negações | 4/6 | 4/6 | 0 | 4.813 | 4.946 |
+| Ambiguidades e esclarecimentos | 2/6 | 4/6 | 1 | 4.994 | 4.392 |
+
+As duas negações que pediam excluir opções fora do contrato (EXT-10 e EXT-11) divergiram nos dois modos. O orçamento de parcela com exigência de assentos (EXT-18) foi esclarecido nas duas rodadas híbridas, em ambas após encaminhamento à Groq. A redução de 91,6% em tokens da RD-10 caiu para 19,6% neste conjunto, cuja composição inclui mais pedidos que exigem o modelo.
+
+### Exclusões e ambiguidades em pedidos inéditos {#avaliacao-exclusoes}
+
+O corpus de 12 pedidos foi rotulado antes das chamadas. A comparação usou o mesmo modelo real, `openai/gpt-oss-20b`, com uma cópia do híbrido anterior e a implementação atual. As respostas foram julgadas pelo mesmo contrato ampliado, que passa a representar as exclusões. [Corpus e comando](./api-recomendacoes.md#exclusoes-e-ambiguidades)
+
+| Métrica | Híbrido anterior | Híbrido atualizado |
+| --- | --- | --- |
+| Acerto | 5/12 | 9/12 |
+| Exclusões | 0/4 | 4/4 |
+| Negações | 3/4 | 3/4 |
+| Ambiguidades | 2/4 | 2/4 |
+| Chamadas à Groq | 12 | 4 |
+| Tokens de entrada | 8.153 | 3.905 |
+| Tokens de saída | 2.009 | 612 |
+| Tokens totais | 10.162 | 4.517 |
+
+Os oito casos resolvidos pelas regras eliminaram 66,7% das chamadas e o consumo de tokens caiu 55,55%. O ganho de acerto veio das exclusões. Nas ambiguidades, a consulta à Groq caiu de quatro para duas chamadas. O modelo ainda divergiu no código de esclarecimento do pedido com tetos condicionais (EXC-12).
+
+Na rodada de Groq direta, o provedor informou tokens em oito das doze chamadas. As respostas HTTP 400 e 429 impediram um total comparável. A repetição também apresentou esses retornos e foi encerrada após a medição voltar a ficar incompleta. A comparação entre os dois híbridos tem uso informado em todas as chamadas.
+
+### Tetos diferentes por carroceria {#avaliacao-tetos-condicionais}
+
+Em oito pedidos inéditos rotulados antes da execução, o híbrido atualizado acertou 8/8, incluindo 6/6 com tetos condicionais. O híbrido anterior acertou 6/8 e 4/6, respectivamente. O novo intérprete montou localmente a pergunta com o teto de cada carroceria e preservou os filtros comuns. O anterior usou seis chamadas, com 5.923 tokens de entrada e 1.272 de saída. O atualizado usou zero chamadas e zero tokens neste conjunto. [Corpus e comando](./api-recomendacoes.md#tetos-por-carroceria)
+
+A comparação completa configurou o GPT-OSS 120B nos dois híbridos depois que o 20B retornou HTTP 429 nas seis chamadas do anterior. Com o 120B, as seis chamadas do anterior tiveram uso reportado. O atualizado também acertou 8/8 sem chamadas na execução configurada com o 20B, que segue como modelo padrão. A rodada antiga do 20B ficou registrada como incompleta e não entrou na comparação de acerto ou de consumo.
+
+### Busca com tetos combinados {#avaliacao-tetos-combinados}
+
+A consulta reúne as versões que atendem ao teto da própria carroceria e aos filtros comuns. A ordenação e o limite de três resultados se aplicam à lista unificada. Na revisão `rd-04-amostra-br-2`, os seis pedidos inéditos tiveram 6/6 interpretações exatas e 6/6 consultas com os IDs e a cobertura esperados. A avaliação registrou zero chamadas à Groq e zero tokens. Os casos incluíram teto exato, diferença de um centavo, carrocerias com o mesmo teto, filtros compartilhados e busca vazia. [Corpus e comando](./api-recomendacoes.md#tetos-por-carroceria)
+
+### Câmbio e teto por carroceria {#avaliacao-cambios-por-carroceria}
+
+A busca aplica o câmbio e o teto próprios de cada alternativa antes de ordenar a lista comum. Na revisão `rd-04-amostra-br-2`, o corpus inédito teve 6/6 interpretações exatas e 6/6 consultas com os IDs e a cobertura esperados. O MLflow registrou zero chamadas à Groq e zero tokens. Entre os casos, automático genérico aceitou o elétrico de marcha única, a exigência de CVT excluiu o automático convencional e ISOFIX e lugares permaneceram como condições compartilhadas. [Corpus e comando](./api-recomendacoes.md#cambio-por-carroceria)
+
+### Revisão para o PR da RD-10 {#revisao-pr-rd-10}
+
+Na branch `docs/rd-10-avaliacao-api`, sobre a base `55da5bb` e com os refinamentos locais do PR, Node 24 e PostgreSQL 17 descartável, o híbrido final acertou 24/24, preservou 30/30 obrigatórios e teve 20/20 consultas manuais conformes e 0/23 violações na revisão `rd-04-amostra-br-2`. As regras resolveram 23 pedidos. RD10-02 foi a única chamada a `openai/gpt-oss-20b` e reportou 1.340 tokens. O registro da rodada de 14/12 descreve a implementação anterior. [Saída desta rodada por pedido](/rd-10/resultados-hibrido.txt)
+
+A revisão corrigiu escopo de câmbio em alternativas, preservação de tetos ao pedir esclarecimento e compatibilidade entre propulsão e câmbio. As duas suítes com alternativas entram na CI como avaliações por regras sem Groq. O navegador testa a edição dos limites e a validação do formulário antes de reenviar.
+
+A verificação local em Node 24 passou na instalação congelada com pnpm 10.28.2, lint, tipos, build da aplicação, build da documentação, 58 testes Node e 11 testes Playwright. A consulta manual do mock conferiu em 20/20 casos. Os dois corpora de alternativas passaram em 6/6 cada no modo `rules`. O build padrão terminou com código 0 e os testes passaram sobre o artefato, embora o Turbopack tenha emitido um aviso interno de limpeza de uma tarefa.
+
+**Validação na Preview pendente.** Na [Preview de `64e970d`](https://vercel.com/gabrieldacruzteixeiraojo-6507/recomendrive/9hvWbw97bXhkymEc3NmdFcdgqLrJ), a busca textual de RD10-01 retornou `ai_unavailable`. O fallback manual consultou `rd-04-amostra-br-2` e a correção para R$ 0,29 deixou zero versões elegíveis. Quando Infraestrutura habilitar a integração textual para a branch da PR #22 com credencial autorizada, IA deve repetir RD10-01 nos dois modos no mesmo deploy e na mesma revisão, conferir os IDs e a ordem e registrar a primeira chamada, a correção e o fallback. QA fará a aferição integral do p95 na RD-16, conforme o RNF-01.

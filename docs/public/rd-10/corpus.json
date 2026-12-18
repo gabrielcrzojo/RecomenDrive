@@ -1,0 +1,375 @@
+[
+  {
+    "id": "RD10-01",
+    "text": "Automático até R$ 130 mil e porta-malas grande",
+    "filters": {
+      "maxPriceCents": 13000000,
+      "transmission": "automatic",
+      "priorities": [
+        "luggage_space"
+      ]
+    },
+    "rationale": "Teto e câmbio são obrigatórios. Volume ordena os três automáticos.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "vw-tera-g1-2026-170-tsi-a6-comfort",
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+      "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+    ],
+    "eligible": [
+      "vw-tera-g1-2026-170-tsi-a6-comfort",
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+      "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+    ],
+    "coverage": "complete"
+  },
+  {
+    "id": "RD10-02",
+    "text": "Viajo com crianças",
+    "filters": {},
+    "rationale": "A frase não exige ISOFIX nem quantidade de assentos.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "vw-polo-g6-2026-mpi-m5-track",
+      "vw-tera-g1-2026-mpi-m5",
+      "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+    ],
+    "eligible": [
+      "vw-polo-g6-2026-mpi-m5-track",
+      "vw-tera-g1-2026-mpi-m5",
+      "fiat-strada-g2-2027-13-m5-endurance-cabine-plus",
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+      "byd-dolphin-mini-g1-2027-gs-38-88-kwh",
+      "vw-tera-g1-2026-170-tsi-a6-comfort"
+    ],
+    "coverage": "complete"
+  },
+  {
+    "id": "RD10-03",
+    "text": "Até R$ 1.500 por mês",
+    "filters": {},
+    "rationale": "Parcela não define preço total.",
+    "question": "monthly_budget"
+  },
+  {
+    "id": "RD10-04",
+    "text": "Preciso que seja manual e automático",
+    "filters": {},
+    "rationale": "Os dois câmbios exigidos conflitam.",
+    "question": "conflicting_requirements"
+  },
+  {
+    "id": "RD10-05",
+    "text": "Preciso de pelo menos 400 L de porta-malas",
+    "filters": {},
+    "rationale": "Volume mínimo obrigatório não tem filtro.",
+    "question": "unsupported_requirement"
+  },
+  {
+    "id": "RD10-06",
+    "text": "Posso gastar no máximo R$ 96.690.",
+    "filters": {
+      "maxPriceCents": 9669000
+    },
+    "rationale": "O Polo custa exatamente o teto inclusivo.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "vw-polo-g6-2026-mpi-m5-track"
+    ],
+    "eligible": [
+      "vw-polo-g6-2026-mpi-m5-track"
+    ],
+    "coverage": "complete"
+  },
+  {
+    "id": "RD10-07",
+    "text": "Meu teto é R$ 96.689,99.",
+    "filters": {
+      "maxPriceCents": 9668999
+    },
+    "rationale": "Um centavo abaixo do menor preço.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [],
+    "eligible": [],
+    "coverage": "no_eligible"
+  },
+  {
+    "id": "RD10-08",
+    "text": "Preciso de picape com carga útil de pelo menos 720 kg.",
+    "filters": {
+      "bodyType": "pickup",
+      "minPayloadKg": 720
+    },
+    "rationale": "A carga da Strada atende no limite.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+    ],
+    "eligible": [
+      "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+    ],
+    "coverage": "complete"
+  },
+  {
+    "id": "RD10-09",
+    "text": "Quero uma picape que carregue pelo menos 721 kg.",
+    "filters": {
+      "bodyType": "pickup",
+      "minPayloadKg": 721
+    },
+    "rationale": "A única picape suporta 720 kg.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [],
+    "eligible": [],
+    "coverage": "no_eligible"
+  },
+  {
+    "id": "RD10-10",
+    "text": "Exijo um elétrico a bateria com carga útil de pelo menos 500 kg.",
+    "filters": {
+      "powertrain": "battery_electric",
+      "minPayloadKg": 500
+    },
+    "rationale": "Os Dolphin não têm carga comprovada.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [],
+    "eligible": [],
+    "coverage": "insufficient_coverage"
+  },
+  {
+    "id": "RD10-11",
+    "text": "Preciso transportar pelo menos 700 kg de carga.",
+    "filters": {
+      "minPayloadKg": 700
+    },
+    "rationale": "A Strada atende e a carga dos elétricos é desconhecida.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+    ],
+    "eligible": [
+      "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+    ],
+    "coverage": "partial_coverage"
+  },
+  {
+    "id": "RD10-12",
+    "text": "Preciso de ISOFIX de série.",
+    "filters": {
+      "requiresIsofix": true
+    },
+    "rationale": "Cinco versões confirmam o equipamento. A Strada tem ausência documentada.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "vw-polo-g6-2026-mpi-m5-track",
+      "vw-tera-g1-2026-mpi-m5",
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh"
+    ],
+    "eligible": [
+      "vw-polo-g6-2026-mpi-m5-track",
+      "vw-tera-g1-2026-mpi-m5",
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+      "byd-dolphin-mini-g1-2027-gs-38-88-kwh",
+      "vw-tera-g1-2026-170-tsi-a6-comfort"
+    ],
+    "coverage": "complete"
+  },
+  {
+    "id": "RD10-13",
+    "text": "Exijo câmbio manual, ISOFIX e no mínimo cinco lugares.",
+    "filters": {
+      "transmission": "manual",
+      "requiresIsofix": true,
+      "minSeats": 5
+    },
+    "rationale": "A picape de dois lugares sai por lotação e ausência de ISOFIX.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "vw-polo-g6-2026-mpi-m5-track",
+      "vw-tera-g1-2026-mpi-m5"
+    ],
+    "eligible": [
+      "vw-polo-g6-2026-mpi-m5-track",
+      "vw-tera-g1-2026-mpi-m5"
+    ],
+    "coverage": "complete"
+  },
+  {
+    "id": "RD10-14",
+    "text": "Quero um SUV automático por até R$ 126.990.",
+    "filters": {
+      "bodyType": "suv",
+      "transmission": "automatic",
+      "maxPriceCents": 12699000
+    },
+    "rationale": "Apenas o Comfort combina carroceria, câmbio e preço.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "vw-tera-g1-2026-170-tsi-a6-comfort"
+    ],
+    "eligible": [
+      "vw-tera-g1-2026-170-tsi-a6-comfort"
+    ],
+    "coverage": "complete"
+  },
+  {
+    "id": "RD10-15",
+    "text": "Preciso de pelo menos sete assentos.",
+    "filters": {
+      "minSeats": 7
+    },
+    "rationale": "Nenhuma versão chega a sete lugares.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [],
+    "eligible": [],
+    "coverage": "no_eligible"
+  },
+  {
+    "id": "RD10-16",
+    "text": "Quero um sedã.",
+    "filters": {
+      "bodyType": "sedan"
+    },
+    "rationale": "Não há sedã na amostra.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [],
+    "eligible": [],
+    "coverage": "no_eligible"
+  },
+  {
+    "id": "RD10-17",
+    "text": "Quero câmbio CVT.",
+    "filters": {
+      "transmission": "cvt"
+    },
+    "rationale": "CVT exige correspondência exata.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [],
+    "eligible": [],
+    "coverage": "no_eligible"
+  },
+  {
+    "id": "RD10-18",
+    "text": "Quero um híbrido plug-in.",
+    "filters": {
+      "powertrain": "plug_in_hybrid"
+    },
+    "rationale": "As propulsões documentadas são combustão e elétrica a bateria.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [],
+    "eligible": [],
+    "coverage": "no_eligible"
+  },
+  {
+    "id": "RD10-19",
+    "text": "Quero um hatch elétrico a bateria.",
+    "filters": {
+      "bodyType": "hatchback",
+      "powertrain": "battery_electric"
+    },
+    "rationale": "Os dois Dolphin são hatchbacks elétricos.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+      "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+    ],
+    "eligible": [
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+      "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+    ],
+    "coverage": "complete"
+  },
+  {
+    "id": "RD10-20",
+    "text": "Procuro SUV manual. Prefiro porta-malas grande e depois preço menor.",
+    "filters": {
+      "bodyType": "suv",
+      "transmission": "manual",
+      "priorities": [
+        "luggage_space",
+        "lower_price"
+      ]
+    },
+    "rationale": "Apenas o Tera MPI atende. As duas prioridades mantêm a ordem.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "vw-tera-g1-2026-mpi-m5"
+    ],
+    "eligible": [
+      "vw-tera-g1-2026-mpi-m5"
+    ],
+    "coverage": "complete"
+  },
+  {
+    "id": "RD10-21",
+    "text": "Prefiro o menor preço e depois maior capacidade de carga entre as picapes.",
+    "filters": {
+      "bodyType": "pickup",
+      "priorities": [
+        "lower_price",
+        "cargo_capacity"
+      ]
+    },
+    "rationale": "Carga é preferência, sem limite mínimo.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+    ],
+    "eligible": [
+      "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+    ],
+    "coverage": "complete"
+  },
+  {
+    "id": "RD10-22",
+    "text": "Para um elétrico a bateria prefiro comprimento menor.",
+    "filters": {
+      "powertrain": "battery_electric",
+      "priorities": [
+        "urban_size"
+      ]
+    },
+    "rationale": "Os elétricos empatam em comprimento. O menor preço desempata.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+      "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+    ],
+    "eligible": [
+      "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+      "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+    ],
+    "coverage": "complete"
+  },
+  {
+    "id": "RD10-23",
+    "text": "Quero SUV a combustão. Prefiro o mais barato.",
+    "filters": {
+      "bodyType": "suv",
+      "powertrain": "combustion",
+      "priorities": [
+        "lower_price"
+      ]
+    },
+    "rationale": "Os dois Tera são elegíveis e o MPI custa menos.",
+    "revision": "rd-04-amostra-br-2",
+    "ids": [
+      "vw-tera-g1-2026-mpi-m5",
+      "vw-tera-g1-2026-170-tsi-a6-comfort"
+    ],
+    "eligible": [
+      "vw-tera-g1-2026-mpi-m5",
+      "vw-tera-g1-2026-170-tsi-a6-comfort"
+    ],
+    "coverage": "complete"
+  },
+  {
+    "id": "RD10-24",
+    "text": "Quero pagar por mês, mas preciso de ISOFIX.",
+    "filters": {
+      "requiresIsofix": true
+    },
+    "rationale": "O orçamento pede esclarecimento e ISOFIX continua obrigatório.",
+    "question": "monthly_budget"
+  }
+]

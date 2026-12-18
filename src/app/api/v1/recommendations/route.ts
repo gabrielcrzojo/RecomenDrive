@@ -1,7 +1,25 @@
+import { after } from "next/server";
 import { maxBodyBytes } from "../../../../recommendations/contract";
 import { evaluate } from "../../../../recommendations/evaluate";
 import { searchCatalog } from "../../../../server/db";
-import { interpretText } from "../../../../server/groq";
+import { interpretationRulesEnabled, interpretWithGroq } from "../../../../server/groq";
+import { createHybridInterpreter, interpretByRules } from "../../../../server/interpretation-rules";
+import { defaultGroqModel } from "../../../../server/groq/interpreter";
+import { recommendationTrace } from "../../../../server/recommendation-trace";
+import type { Interpreter, RecommendationResponse } from "../../../../recommendations/contract";
+import type { SearchCatalog } from "../../../../recommendations/evaluate";
+
+function outcome(body: RecommendationResponse["body"] | Awaited<ReturnType<Interpreter>>) {
+  return {
+    "recommendation.status": body.status,
+    ...(body.status === "error" && { "recommendation.error_code": body.code }),
+    ...("results" in body && {
+      "recommendation.result_count": body.results.length,
+      "recommendation.catalog_revision": body.revision,
+      "recommendation.coverage": body.coverage.code,
+    }),
+  };
+}
 
 async function readBody(request: Request) {
   const reader = request.body?.getReader();
@@ -25,8 +43,30 @@ async function readBody(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const trace = recommendationTrace();
   const bytes = await readBody(request).catch(() => undefined);
-  if (!bytes) return Response.json({ status: "error", code: "invalid_request" }, { status: 400 });
-  const { http, body } = await evaluate(bytes, interpretText, searchCatalog);
+  if (!bytes) {
+    const body = { status: "error", code: "invalid_request" } as const;
+    if (trace) after(trace.finish(400, outcome(body)));
+    return Response.json(body, { status: 400 });
+  }
+
+  const groq: Interpreter = trace
+    ? query => trace.stage("groq.interpret", () => interpretWithGroq(query), outcome, {
+        "gen_ai.provider.name": "groq",
+        "gen_ai.request.model": process.env.GROQ_MODEL?.trim() || defaultGroqModel,
+      })
+    : interpretWithGroq;
+  const interpret = interpretationRulesEnabled()
+    ? createHybridInterpreter(groq, trace
+        ? query => trace.stage("rules.interpret", () => interpretByRules(query), result =>
+            result ? outcome(result) : { "recommendation.status": "fallback" })
+        : undefined)
+    : groq;
+  const search: SearchCatalog = trace
+    ? filters => trace.stage("catalog.search", () => searchCatalog(filters), outcome)
+    : searchCatalog;
+  const { http, body } = await evaluate(bytes, interpret, search);
+  if (trace) after(trace.finish(http, outcome(body)));
   return Response.json(body, { status: http, headers: { "Cache-Control": "no-store" } });
 }

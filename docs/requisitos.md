@@ -44,11 +44,11 @@ Recomendar versão comercial e ano-modelo para o mercado brasileiro. Conciliar g
 
 ## BR-02 · Orçamento. {#br-02}
 
-Teto inclusivo em centavos. Usar preço de tabela selecionado na revisão publicada, com data, fonte e região quando aplicável. Mostrar o valor efetivamente filtrado. FIPE e ofertas ficam em campos distintos. A busca do MVP exige preço de tabela nacional verificado, inclusive quando o pedido omite o teto. [Decisões de elegibilidade](./contrato-busca.md#decisoes-aprovadas-para-a-rd-07)
+Teto inclusivo em centavos. Quando a pessoa informa tetos por carroceria, cada versão é comparada ao teto da própria carroceria. Um teto global informado também se aplica. Usar preço de tabela selecionado na revisão publicada, com data, fonte e região quando aplicável. Mostrar o valor efetivamente filtrado. FIPE e ofertas ficam em campos distintos. A busca do MVP exige preço de tabela nacional verificado, inclusive quando o pedido omite o teto. [Decisões de elegibilidade](./contrato-busca.md#decisoes-aprovadas-para-a-rd-07)
 
 ## BR-03 · Obrigatórios. {#br-03}
 
-Aplicar todos por AND. Valor nulo não comprova atendimento. Pedido obrigatório fora do contrato pede esclarecimento. Flexibilização depende de ação explícita. O [contrato de busca](./contrato-busca.md#decisoes-aprovadas-para-a-rd-07) fixa os tipos que atendem ao pedido de automático e a disponibilidade exigida.
+Aplicar todos os filtros comuns por AND. Nas buscas com tetos por carroceria, a versão precisa atender a uma alternativa inteira, que inclui a carroceria, o teto e o tipo de câmbio quando informado, além dos filtros comuns. Valor nulo não comprova atendimento, inclusive em exclusões. A dispensa de um requisito deixa a opção livre. Pedido obrigatório fora do contrato pede esclarecimento. Flexibilização depende de ação explícita. O [contrato de busca](./contrato-busca.md#decisoes-aprovadas-para-a-rd-07) fixa os tipos que atendem ao pedido de automático e a disponibilidade exigida.
 
 ## BR-04 · Preferências. {#br-04}
 
@@ -116,7 +116,9 @@ IA apenas para interpretação. Zod valida, SQL filtra, regras em TypeScript ord
 
 ## ADR-03 · Inferência / Aceito e em avaliação. {#adr-03}
 
-Groq + GPT-OSS 20B é a decisão aceita para o MVP e substitui OpenAI Responses API / GPT-5.4 mini como implementação do plano anterior. Oracle A1 + Ollama + Qwen é hipótese em avaliação, sem dependência no caminho crítico.
+Groq + GPT-OSS 20B é a decisão aceita para o MVP e substitui OpenAI Responses API / GPT-5.4 mini como implementação do plano anterior. A interpretação textual tenta regras em TypeScript para pedidos que reconhece por inteiro. A Groq interpreta os demais pedidos. [Avaliação dos dois modos](./api-recomendacoes.md#comparar-groq-e-regras-locais)
+
+Oracle A1 + Ollama + Qwen é hipótese em avaliação, sem dependência no caminho crítico.
 
 ## ADR-04 · Publicação 3D / Aceito. {#adr-04}
 

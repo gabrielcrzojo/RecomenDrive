@@ -6,16 +6,91 @@ export const endpoint = "/api/v1/recommendations";
 export const maxBodyBytes = 4096;
 export const automaticTypes = ["automatic", "cvt", "dual_clutch", "single_speed"] as const;
 export const priority = z.enum(["luggage_space", "cargo_capacity", "city_efficiency", "urban_size", "lower_price"]);
-export const filters = z.strictObject({
-  maxPriceCents: z.int().min(0).max(maxPriceCents).optional(),
-  transmission: z.enum(categoricalFacts.transmission_type).optional(),
-  bodyType: z.enum(categoricalFacts.body_style).optional(),
+export const exclusionFields = ["excludedTransmissions", "excludedBodyTypes", "excludedPowertrains"] as const;
+const exclusionList = <T extends readonly [string, ...string[]]>(values: T) =>
+  z.array(z.enum(values)).min(1).max(values.length)
+    .refine(items => new Set(items).size === items.length).optional();
+
+const priceCeiling = z.int().min(0).max(maxPriceCents);
+const bodyType = z.enum(categoricalFacts.body_style);
+const transmission = z.enum(categoricalFacts.transmission_type);
+const bodyBudgets = z.array(z.strictObject({ bodyType, maxPriceCents: priceCeiling, transmission: transmission.optional() }))
+  .min(1).max(categoricalFacts.body_style.length)
+  .refine(values => new Set(values.map(value => value.bodyType)).size === values.length,
+    "Use apenas um teto para cada carroceria.");
+
+const filterFields = z.strictObject({
+  maxPriceCents: priceCeiling.optional(),
+  bodyBudgets: bodyBudgets.optional(),
+  transmission: transmission.optional(),
+  bodyType: bodyType.optional(),
   powertrain: z.enum(categoricalFacts.propulsion).optional(),
   minSeats: z.int().positive().optional(),
   minPayloadKg: z.number().nonnegative().optional(),
   requiresIsofix: z.boolean().optional(),
+  excludedTransmissions: exclusionList(categoricalFacts.transmission_type),
+  excludedBodyTypes: exclusionList(categoricalFacts.body_style),
+  excludedPowertrains: exclusionList(categoricalFacts.propulsion),
+  excludeIsofix: z.boolean().optional(),
   priorities: z.array(priority).max(3).refine(values => new Set(values).size === values.length).optional(),
 });
+
+export type Filters = z.infer<typeof filterFields>;
+
+export function matchesTransmission(
+  wanted: NonNullable<Filters["transmission"]>,
+  actual: NonNullable<Filters["transmission"]>,
+  powertrain: NonNullable<Filters["powertrain"]>,
+) {
+  if (wanted !== "automatic") return wanted === actual;
+  return automaticTypes.some(type => type === actual) &&
+    (actual !== "single_speed" || powertrain === "battery_electric" || powertrain === "fuel_cell");
+}
+
+function canMatchTransmission(
+  f: Filters,
+  local: Filters["transmission"],
+  powertrains: readonly NonNullable<Filters["powertrain"]>[],
+) {
+  if (!local && !f.excludedTransmissions) return true;
+  return categoricalFacts.transmission_type.some(actual =>
+    // Marcha única também depende da propulsão.
+    powertrains.some(powertrain =>
+      (!f.transmission || matchesTransmission(f.transmission, actual, powertrain)) &&
+      (!local || matchesTransmission(local, actual, powertrain)) &&
+      !f.excludedTransmissions?.some(excluded => matchesTransmission(excluded, actual, powertrain)),
+    ));
+}
+
+export function conflictingFilterKeys(f: Filters): (keyof Filters)[] {
+  const conflicts: (keyof Filters)[] = [];
+  if (f.requiresIsofix && f.excludeIsofix) conflicts.push("requiresIsofix", "excludeIsofix");
+  const powertrains = categoricalFacts.propulsion.filter(powertrain =>
+    (!f.powertrain || f.powertrain === powertrain) && !f.excludedPowertrains?.includes(powertrain));
+  const allowsBody = (bodyType: NonNullable<Filters["bodyType"]>) =>
+    (!f.bodyType || f.bodyType === bodyType) && !f.excludedBodyTypes?.includes(bodyType);
+  const alternatives = f.bodyBudgets?.filter(option => allowsBody(option.bodyType));
+  if (alternatives ? !alternatives.length : !categoricalFacts.body_style.some(allowsBody)) {
+    if (alternatives) conflicts.push("bodyBudgets");
+    conflicts.push("bodyType", "excludedBodyTypes");
+  }
+
+  const localTransmissions = alternatives?.length ? alternatives.map(option => option.transmission) : [undefined];
+  const applicablePowertrains = powertrains.length ? powertrains : categoricalFacts.propulsion;
+  if (!localTransmissions.some(local => canMatchTransmission(f, local, applicablePowertrains))) {
+    conflicts.push("transmission", "excludedTransmissions");
+    if (alternatives) conflicts.push("bodyBudgets");
+    if (localTransmissions.some(local => canMatchTransmission(f, local, categoricalFacts.propulsion))) {
+      if (f.powertrain) conflicts.push("powertrain");
+      if (f.excludedPowertrains?.length) conflicts.push("excludedPowertrains");
+    }
+  }
+  if (f.excludedPowertrains && !(f.powertrain ? [f.powertrain] : categoricalFacts.propulsion)
+    .some(value => !f.excludedPowertrains?.includes(value))) conflicts.push("powertrain", "excludedPowertrains");
+  return conflicts;
+}
+
+export const filters = filterFields.refine(f => !conflictingFilterKeys(f).length, "Os filtros são incompatíveis entre si.");
 
 export const textQuery = z.string().trim().refine(text => {
   const length = Array.from(text).length;
@@ -43,7 +118,6 @@ export const interpretation = z.union([
   clarified, limited, failure(z.literal("ai_unavailable")),
 ]);
 export type Interpreter = (query: string) => Promise<z.infer<typeof interpretation>>;
-export type Filters = z.infer<typeof filters>;
 export type RecommendationRequest = z.infer<typeof request>;
 
 const source = z.strictObject({ id: z.string().regex(new RegExp(idPattern)), url: catalogUrl });

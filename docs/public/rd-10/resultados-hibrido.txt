@@ -1,0 +1,33 @@
+RD-10 · revisão para o PR · 14/12/2026
+Base integrada: 55da5bb. Branch docs/rd-10-avaliacao-api com o diff local revisado.
+Node 24, PostgreSQL 17 descartável, revisão rd-04-amostra-br-2.
+Com TEST_DATABASE_URL configurada: node --env-file=.env scripts/evaluate-pilot.ts hybrid
+
+Modo: hybrid | Intérprete: openai/gpt-oss-20b
+RD10-01 | rules | confere | confere
+RD10-02 | groq | confere | confere
+RD10-03 | rules | confere | sem consulta
+RD10-04 | rules | confere | sem consulta
+RD10-05 | rules | confere | sem consulta
+RD10-06 | rules | confere | confere
+RD10-07 | rules | confere | confere
+RD10-08 | rules | confere | confere
+RD10-09 | rules | confere | confere
+RD10-10 | rules | confere | confere
+RD10-11 | rules | confere | confere
+RD10-12 | rules | confere | confere
+RD10-13 | rules | confere | confere
+RD10-14 | rules | confere | confere
+RD10-15 | rules | confere | confere
+RD10-16 | rules | confere | confere
+RD10-17 | rules | confere | confere
+RD10-18 | rules | confere | confere
+RD10-19 | rules | confere | confere
+RD10-20 | rules | confere | confere
+RD10-21 | rules | confere | confere
+RD10-22 | rules | confere | confere
+RD10-23 | rules | confere | confere
+RD10-24 | rules | confere | sem consulta
+Extração/esclarecimento: 24/24. Obrigatórios preservados: 30/30. Consultas conformes: 20/20. Violações por versão retornada: 0/23.
+Groq: 1 chamadas, 23 evitadas pelas regras, 1 com uso reportado.
+Tokens: 1178 de entrada + 162 de saída = 1340 reportados.

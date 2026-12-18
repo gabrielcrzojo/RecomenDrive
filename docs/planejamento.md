@@ -16,7 +16,7 @@ O plano v1.2 prevê busca textual e manual sobre a amostra da RD-04, com 24 hora
 - **RD-07 — Consulta, ranking e razões.** Depende de RD-06. Usa SQL para elegibilidade e TypeScript para ordenação e explicação determinística.
 - **RD-08 — Adaptador Groq.** Depende de RD-06. Integra GPT-OSS 20B com flag, chave apenas no servidor, saída validada, timeout e falhas tipadas. Preserva a busca manual quando a integração está indisponível.
 - **RD-09 — Formulário e resultados.** Depende de RD-07 e RD-08. Integra busca textual, filtros editáveis, fontes e busca manual.
-- **RD-10 — Avaliação inicial e documentação da API.** Depende de RD-09. Registra o corpus de 24 pedidos rotulados, o contrato e as evidências.
+- **RD-10 — Avaliação inicial e documentação da API.** Depende de RD-09. O [guia da API e da avaliação](./api-recomendacoes.md) reúne o corpus de 24 pedidos rotulados, o contrato e as evidências da [issue #17](https://github.com/gabrielcrzojo/RecomenDrive/issues/17).
 
 A revisão da Sprint 2 prevê um smoke autorizado da busca real na Preview com Groq e busca manual sobre o mesmo catálogo. Se faltar a chave, registre a pendência para o lançamento da busca textual. Vincule estes IDs às issues da Sprint 2 quando forem abertas.
 
