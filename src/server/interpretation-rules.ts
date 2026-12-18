@@ -87,7 +87,7 @@ const priorityRules: Rule[] = [
   [/^(?:comprimento menor|menor comprimento)\b/, () => ({ filters: { priorities: ["urban_size"] } })],
 ];
 const allRules = [...requirementRules, ...priorityRules];
-const introduction = /^(?:(?:quero|procuro|busco|exijo|preciso(?: de| que seja)?|posso gastar|para|entre) )?(?:(?:um|uma|os|as) )?/;
+const introduction = /^(?:(?:(?<requirement>quero|procuro|busco|exijo|preciso(?: de| que seja)?|posso gastar|entre)|para) )?(?:(?:um|uma|os|as) )?/i;
 
 const budgetBody = `(?<body>${item(carBody)})`;
 const budgetArticle = "(?:(?:um|uma|o|a) )?";
@@ -125,10 +125,15 @@ function scopedPricesIn(sentence: string) {
 function interpretBodyBudgets(query: string): Exclude<Answer, { status: "error" }> | undefined {
   const alternatives: NonNullable<ReturnType<typeof scopedPricesIn>> = [];
   const independent: { text: string; explicitlyShared: boolean }[] = [];
+  let preference = false;
   for (const sentence of query.replace(/[.!?]$/, "").split(/[.;]\s+|\n+/)) {
+    if (sentence.trimStart().match(introduction)?.groups?.requirement) preference = false;
     const options = scopedPricesIn(sentence);
-    if (options) alternatives.push(...options);
-    else {
+    if (options) {
+      if (preference) return;
+      alternatives.push(...options);
+    } else {
+      preference ||= /\bprefiro\s/i.test(sentence);
       const commonPrefix = /^(?:em ambos|nos dois casos|em qualquer das opções),?\s+/i.exec(sentence);
       independent.push({ text: sentence.slice(commonPrefix?.[0].length ?? 0), explicitlyShared: Boolean(commonPrefix) });
     }
@@ -177,9 +182,9 @@ function interpretOrdinaryRules(query: string): Exclude<Answer, { status: "error
       preference = true;
       rest = rest.slice("prefiro ".length);
     } else {
-      const prefix = rest.match(introduction)?.[0] ?? "";
-      if (prefix) preference = false;
-      rest = rest.slice(prefix.length);
+      const prefix = rest.match(introduction);
+      if (prefix?.groups?.requirement) preference = false;
+      rest = rest.slice(prefix?.[0].length ?? 0);
     }
     if (!rest) return;
 

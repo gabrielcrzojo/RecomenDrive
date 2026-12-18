@@ -15,14 +15,16 @@ São válidos, por exemplo, `{"mode":"text","query":"Viajo com crianças"}` e `{
 | minSeats | Inteiro positivo representável com precisão em JavaScript. |
 | minPayloadKg | Número finito maior ou igual a zero, em kg. |
 | requiresIsofix | true exige evidência de série known/true. false e campo ausente deixam o equipamento livre. |
-| bodyBudgets | Uma lista de opções `{ bodyType, maxPriceCents, transmission? }`, com um teto inclusivo em centavos e um câmbio opcional por carroceria. A versão precisa atender integralmente a uma opção e aos filtros comuns. |
-| excludedTransmissions | Lista distinta de tipos de câmbio a excluir. `automatic` exclui a família de automáticos descrita abaixo. |
-| excludedBodyTypes | Lista distinta de carrocerias a excluir. |
-| excludedPowertrains | Lista distinta de propulsões a excluir. |
+| bodyBudgets | Lista de 1 a 9 opções `{ bodyType, maxPriceCents, transmission? }`, com cada `bodyType` presente no máximo uma vez. O teto inclusivo usa os mesmos limites de `maxPriceCents`, e o câmbio é opcional. A versão precisa atender integralmente a uma opção e aos filtros comuns. |
+| excludedTransmissions | De 1 a 6 tipos de câmbio distintos a excluir. `automatic` exclui a família de automáticos descrita abaixo. |
+| excludedBodyTypes | De 1 a 9 carrocerias distintas a excluir. |
+| excludedPowertrains | De 1 a 5 propulsões distintas a excluir. |
 | excludeIsofix | `true` exige evidência selecionada de que o equipamento está ausente. `false` deixa o equipamento livre. |
 | priorities | Lista ordenada de até três valores distintos entre luggage_space, cargo_capacity, city_efficiency, urban_size, lower_price. |
 
 Um filtro omitido deixa o critério livre. “Não preciso de ISOFIX” deixa o equipamento livre, enquanto “sem ISOFIX” exige ausência comprovada. Excluir câmbio, carroceria ou propulsão só confirma versões com valor verificado fora da lista. Um dado desconhecido mantém a elegibilidade indeterminada, salvo quando outro obrigatório já exclui a versão. Um filtro manual que exige e exclui todas as mesmas opções recebe HTTP 400. No modo textual, o sistema pede esclarecimento e preserva os filtros independentes. O objeto vazio é válido. Prioridades omitidas ou vazias mantêm a ordenação de desempate da BR-06. Nenhum campo do pedido, da interpretação ou da resposta aceita null. No catálogo, uma observação desconhecida pode ser nula e nunca comprova um obrigatório. [BR-03](./requisitos.md#br-03) · [BR-06](./requisitos.md#br-06) · [BR-08](./requisitos.md#br-08)
+
+No modo manual, enviar `bodyBudgets` com uma carroceria repetida ou enviar `[]` em `bodyBudgets` ou em uma lista de exclusão retorna HTTP 400 com `invalid_request`.
 
 ## Respostas e exemplos offline
 

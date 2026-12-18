@@ -17,6 +17,14 @@ test("regras convertem unidades e preservam a ordem das preferências", () => {
     status: "interpreted",
     filters: { bodyType: "sedan", minPayloadKg: 525, minSeats: 4 },
   });
+  assert.deepEqual(interpretByRules("Prefiro o menor preço e depois maior capacidade de carga entre as picapes."), {
+    status: "interpreted",
+    filters: { bodyType: "pickup", priorities: ["lower_price", "cargo_capacity"] },
+  });
+  assert.deepEqual(interpretByRules("Prefiro porta-malas grande e exijo uma picape."), {
+    status: "interpreted",
+    filters: { bodyType: "pickup", priorities: ["luggage_space"] },
+  });
 });
 
 test("esclarecimentos mantêm os critérios independentes", () => {
@@ -47,6 +55,9 @@ test("escopos incertos, alternativas entre campos e trechos desconhecidos passam
     "Quero SUV e manual se for econômico",
     "SUV até R$ 90 mil, mas não automático",
     "Prefiro um SUV",
+    "Prefiro porta-malas grande e uma picape.",
+    "Prefiro menor preço e uma picape até R$ 100 mil.",
+    "Prefiro menor preço; uma picape até R$ 100 mil ou um SUV até R$ 120 mil.",
     "Viajo com crianças",
     "Quero um SUV de pelo menos 500 kg",
     "Picape e pelo menos 500 kg",
