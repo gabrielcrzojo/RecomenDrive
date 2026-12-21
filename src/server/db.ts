@@ -22,7 +22,7 @@ function getDb() {
 
     const pool = new Pool({
       connectionString: databaseUrl.href,
-      connectionTimeoutMillis: 2_500,
+      connectionTimeoutMillis: 4_000,
       query_timeout: 2_500,
       idleTimeoutMillis: 5_000,
     });
@@ -43,7 +43,8 @@ export const searchCatalog: SearchCatalog = async (filters, signal) => {
   try {
     return await catalogSearch(getDb())(filters, signal);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "";
+    const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+    const message = cause instanceof Error ? cause.message : "";
     const reason = signal?.aborted ? "interrupted"
       : message === "timeout exceeded when trying to connect" || message === "Connection terminated due to connection timeout" ? "connection_timeout"
       : message === "Query read timeout" ? "query_timeout"

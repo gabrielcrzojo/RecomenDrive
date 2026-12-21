@@ -88,7 +88,7 @@ test("health consulta PostgreSQL e se recupera de falhas de rede", async (contex
   const connectionString = process.env.TEST_DATABASE_URL;
   assert.ok(connectionString, "Defina TEST_DATABASE_URL para a URL TCP do PostgreSQL 17 local de teste.");
   const upstreamUrl = new URL(connectionString);
-  let mode: "normal" | "silent-query" | "silent-connection" | "closed" = "normal";
+  let mode: "normal" | "slow-connection" | "silent-query" | "silent-connection" | "closed" = "normal";
   let blockedResponses = 0;
   let connectionCount = 0;
   const sockets = new Set<Socket>();
@@ -105,21 +105,29 @@ test("health consulta PostgreSQL e se recupera de falhas de rede", async (contex
     }
     if (mode === "silent-connection") return;
 
-    const upstream = createConnection({
-      host: upstreamUrl.hostname.replace(/^\[|\]$/g, ""),
-      port: Number(upstreamUrl.port || 5432),
-    });
-    incoming.once("close", () => upstream.destroy());
-    upstream.on("error", () => incoming.destroy());
-    upstream.once("close", () => incoming.destroy());
-    incoming.pipe(upstream);
-    upstream.on("data", (chunk) => {
-      if (mode === "silent-query") {
-        blockedResponses += 1;
-      } else {
-        incoming.write(chunk);
-      }
-    });
+    const connect = () => {
+      const upstream = createConnection({
+        host: upstreamUrl.hostname.replace(/^\[|\]$/g, ""),
+        port: Number(upstreamUrl.port || 5432),
+      });
+      incoming.once("close", () => upstream.destroy());
+      upstream.on("error", () => incoming.destroy());
+      upstream.once("close", () => incoming.destroy());
+      incoming.pipe(upstream);
+      upstream.on("data", (chunk) => {
+        if (mode === "silent-query") {
+          blockedResponses += 1;
+        } else {
+          incoming.write(chunk);
+        }
+      });
+    };
+    if (mode === "slow-connection") {
+      const startup = setTimeout(connect, 2_800);
+      incoming.once("close", () => clearTimeout(startup));
+    } else {
+      connect();
+    }
   });
   proxy.listen(0, "127.0.0.1");
   await once(proxy, "listening");
@@ -136,8 +144,10 @@ test("health consulta PostgreSQL e se recupera de falhas de rede", async (contex
   proxiedUrl.searchParams.set("query_timeout", "90000");
   const origin = await startApp(context, proxiedUrl.href);
 
-  await context.test("retorna 200 do PostgreSQL real", async () => {
-    await checkHealth(origin, 200);
+  await context.test("retorna 200 com uma conexão que leva mais de 2,5 s", async () => {
+    mode = "slow-connection";
+    const elapsed = await checkHealth(origin, 200);
+    assert.ok(elapsed >= 2_800);
   });
 
   await context.test("retorna 503 quando a resposta à consulta é bloqueada", async (scenario) => {
