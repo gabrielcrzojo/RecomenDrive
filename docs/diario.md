@@ -128,3 +128,9 @@ O cenário de fechamento da Sprint 2 passou no navegador autenticado com o pedid
 Os três resultados apareceram nesta ordem: `vw-tera-g1-2026-170-tsi-a6-comfort` por R$ 126.990,00, `byd-dolphin-mini-g1-2027-gl-30-08-kwh` por R$ 118.990,00 e `byd-dolphin-mini-g1-2027-gs-38-88-kwh` por R$ 119.990,00. Os IDs correspondem aos cards na amostra publicada. [IDs e fontes da revisão](./amostra-catalogo.md) · [Deploy de fallback, commit `a5a4a9d`](https://vercel.com/gabrieldacruzteixeiraojo-6507/recomendrive/8EDWqmemnn4adjR25YuEpnbqSaG1)
 
 Foram cinco buscas em dois deploys. Os tempos de interface incluem a automação, do início do acionamento do botão à leitura do resultado renderizado. A aferição do p95 permanece na RD-16, com pelo menos 30 buscas representativas na Preview e medições separadas da primeira chamada e de duas simultâneas. [RNF-01](./requisitos.md#rnf-01)
+
+### Primeira conexão na Preview do PR #23 {#primeira-conexao-preview-pr-23}
+
+Na primeira busca do PR #23 às 19:54 BRT, a Groq respondeu HTTP 200 em 376 ms e o catálogo retornou `catalog_unavailable`. O Neon registrou a retomada do compute da Preview entre 19:54:29 e 19:54:30 BRT. A função rodava em `iad1` e abriu a conexão com o banco em `aws-sa-east-1` durante essa retomada. O modo manual e a repetição textual funcionaram depois. A exceção original da leitura foi descartada pela aplicação, então a sequência confirma a retomada, mas deixa sem confirmação qual limite do driver disparou. [Deploy anterior](https://vercel.com/gabrieldacruzteixeiraojo-6507/recomendrive/qRymhrCBj8RAQzv7s2Pc7GrEig42)
+
+A configuração passa a executar as funções em São Paulo (`gru1`), perto do banco. A busca também passa a registrar duração e motivo sanitizado quando a leitura falha. Os prazos da Groq, do PostgreSQL e da rota continuam aplicáveis. [Prazo da rota](./contrato-busca.md#saida-estruturada-da-groq-na-rd-08)

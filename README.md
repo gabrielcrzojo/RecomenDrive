@@ -57,6 +57,8 @@ O [`neon.ts`](neon.ts) declara a configuração do Neon. Após vincular a branch
 
 Use uma URL com pool do Neon e uma credencial de privilégios mínimos em `DATABASE_URL`. Reserve `DATABASE_URL_UNPOOLED`, com conexão direta e credencial própria, para o processo de migração ou importação. Cadastre apenas `DATABASE_URL` nos ambientes da aplicação na Vercel.
 
+As funções da Vercel executam em São Paulo (`gru1`), na mesma região dos bancos Neon do projeto (`aws-sa-east-1`). A região está definida em [`vercel.json`](vercel.json).
+
 ### Interpretação textual no servidor
 
 | Ambiente | `AI_ENABLED` | `GROQ_API_KEY` | `GROQ_MODEL` |

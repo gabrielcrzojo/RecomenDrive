@@ -38,4 +38,17 @@ export async function checkDatabase() {
   await getDb().execute(sql`SELECT 1`);
 }
 
-export const searchCatalog: SearchCatalog = (filters, signal) => catalogSearch(getDb())(filters, signal);
+export const searchCatalog: SearchCatalog = async (filters, signal) => {
+  const started = performance.now();
+  try {
+    return await catalogSearch(getDb())(filters, signal);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    const reason = signal?.aborted ? "interrupted"
+      : message === "timeout exceeded when trying to connect" || message === "Connection terminated due to connection timeout" ? "connection_timeout"
+      : message === "Query read timeout" ? "query_timeout"
+      : "read_failed";
+    console.warn({ event: "catalog.search_failed", reason, durationMs: Math.round(performance.now() - started) });
+    throw error;
+  }
+};
