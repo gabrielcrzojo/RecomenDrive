@@ -57,6 +57,8 @@ O [`neon.ts`](neon.ts) declara a configuração do Neon. Após vincular a branch
 
 Use uma URL com pool do Neon e uma credencial de privilégios mínimos em `DATABASE_URL`. Reserve `DATABASE_URL_UNPOOLED`, com conexão direta e credencial própria, para o processo de migração ou importação. Cadastre apenas `DATABASE_URL` nos ambientes da aplicação na Vercel.
 
+As funções da Vercel executam em São Paulo (`gru1`), na mesma região dos bancos Neon do projeto (`aws-sa-east-1`). A região está definida em [`vercel.json`](vercel.json).
+
 ### Interpretação textual no servidor
 
 | Ambiente | `AI_ENABLED` | `GROQ_API_KEY` | `GROQ_MODEL` |
@@ -75,7 +77,7 @@ Na Vercel, use **Settings → Environment Variables** para configurar `DATABASE_
 
 Com a aplicação em execução, rode `curl -i http://localhost:3000/api/health`. A rota executa `SELECT 1` a cada requisição e retorna `200` com `{"status":"ok"}` quando o banco responde. Se a URL estiver ausente, o banco estiver indisponível ou a verificação expirar, retorna `503` com `{"status":"unavailable"}`.
 
-O driver limita a aquisição da conexão e a consulta a 2,5 s por etapa. A rota também aplica um prazo global de 5 s para a verificação, contado a partir do início do handler. O tempo observado pelo cliente inclui a rede, o início da aplicação e o agendamento do Node.js. Em caso de `503`, confira a variável do ambiente, o status do serviço no Compose ou da branch no Neon e a disponibilidade de um deploy com a configuração atualizada.
+O driver tem até 4 s para adquirir uma conexão e até 2,5 s para executar uma consulta. O prazo de conexão acomoda a retomada do compute Neon após ociosidade. O health mantém o prazo total de 5 s desde o início do handler e a busca mantém o prazo de 4,5 s após a leitura do corpo. O tempo observado pelo cliente também inclui a rede e o início da aplicação.
 
 ## Manutenção do catálogo
 

@@ -62,6 +62,15 @@ test("a Groq preserva exclusões e transforma incompatibilidades comprovadas em 
   assert.ok(conflict.status === "clarification");
   assert.equal(conflict.question.code, "conflicting_requirements");
   assert.deepEqual(conflict.filters, { bodyType: "suv", excludedPowertrains: ["plug_in_hybrid"] });
+  const bodyBudgets = [
+    { bodyType: "hatchback", maxPriceCents: 12_000_000, transmission: "manual" },
+    { bodyType: "suv", maxPriceCents: 14_000_000, transmission: "automatic" },
+  ];
+  const globalConflict = parseGroqCompletion(wrap(JSON.stringify({
+    filters: { ...nullable, bodyBudgets, transmission: "cvt", excludedTransmissions: ["cvt"] }, questionCode: null,
+  })));
+  assert.ok(globalConflict.status === "clarification");
+  assert.deepEqual(globalConflict.filters, { bodyBudgets });
 });
 
 test("saída da Groq preserva o câmbio da alternativa e omite o valor nulo", () => {

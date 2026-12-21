@@ -9,6 +9,8 @@ import { recommendationTrace } from "../../../../server/recommendation-trace";
 import type { Interpreter, RecommendationResponse } from "../../../../recommendations/contract";
 import type { SearchCatalog } from "../../../../recommendations/evaluate";
 
+const recommendationTimeoutMs = 4_500;
+
 function outcome(body: RecommendationResponse["body"] | Awaited<ReturnType<Interpreter>>) {
   return {
     "recommendation.status": body.status,
@@ -48,11 +50,11 @@ export async function POST(request: Request) {
   if (!bytes) {
     const body = { status: "error", code: "invalid_request" } as const;
     if (trace) after(trace.finish(400, outcome(body)));
-    return Response.json(body, { status: 400 });
+    return Response.json(body, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 
   const groq: Interpreter = trace
-    ? query => trace.stage("groq.interpret", () => interpretWithGroq(query), outcome, {
+    ? (query, signal) => trace.stage("groq.interpret", () => interpretWithGroq(query, signal), outcome, {
         "gen_ai.provider.name": "groq",
         "gen_ai.request.model": process.env.GROQ_MODEL?.trim() || defaultGroqModel,
       })
@@ -64,9 +66,10 @@ export async function POST(request: Request) {
         : undefined)
     : groq;
   const search: SearchCatalog = trace
-    ? filters => trace.stage("catalog.search", () => searchCatalog(filters), outcome)
+    ? (filters, signal) => trace.stage("catalog.search", () => searchCatalog(filters, signal), outcome)
     : searchCatalog;
-  const { http, body } = await evaluate(bytes, interpret, search);
+  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(recommendationTimeoutMs)]);
+  const { http, body } = await evaluate(bytes, interpret, search, signal);
   if (trace) after(trace.finish(http, outcome(body)));
   return Response.json(body, { status: http, headers: { "Cache-Control": "no-store" } });
 }

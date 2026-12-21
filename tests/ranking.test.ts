@@ -24,6 +24,14 @@ test("empate, amplitude zero e ausência preservam ordem por ID e motivos", () =
   assert.equal(answer.results[0].reasons.length, 1);
 });
 
+test("desempata pelo preço quando a soma das prioridades só difere por arredondamento", () => {
+  const cars = [car("a", 400), car("b", 500), car("c", 300), car("d", 300)];
+  for (const [index, payload] of [850, 400, 300, 900].entries()) cars[index].facts.payload = fact(payload, "kg");
+  cars[1].result.price.amountCents = 2000;
+  const { results } = rankCandidates(cars, ["luggage_space", "cargo_capacity"]);
+  assert.deepEqual(results.map(result => result.versionId), ["a", "b", "d"]);
+});
+
 test("consumo agrupa por combustível, protocolo e unidade e inverte L/100km", () => {
   const energy = (n: number, protocol: string, fuel = "gasoline", unit = "L/100km") =>
     ({ ...fact(n, unit), value: n, unit, protocol, fuel });

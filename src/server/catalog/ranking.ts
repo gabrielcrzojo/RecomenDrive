@@ -24,6 +24,7 @@ const criteria = {
   lower_price: ["price", "Preço de tabela", true],
   city_efficiency: ["consumption", "Consumo urbano", false],
 } as const;
+const scorePrecision = 1e12;
 
 function compareKeys(a: string, b: string) {
   if (a === b) return 0;
@@ -106,7 +107,8 @@ export function rankCandidates(candidates: Candidate[], priorities: Priority[] =
         text: `${label}: ${fact.value} ${fact.unit ?? "centavos"}${context}.` });
     }
   }
-  ranked.sort((a, b) => b.score - a.score || a.result.price.amountCents - b.result.price.amountCents
+  ranked.sort((a, b) => Math.round(b.score * scorePrecision) - Math.round(a.score * scorePrecision)
+    || a.result.price.amountCents - b.result.price.amountCents
     || compareKeys(a.result.versionId, b.result.versionId));
   return { results: ranked.slice(0, 3).map(item => item.result), comparisonNotes };
 }

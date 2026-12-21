@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { endpoint, response, textQuery, type Filters, type RecommendationRequest, type RecommendationResponse } from "../recommendations/contract";
-import { FilterFields, readFilters } from "./filter-fields";
+import { describe, FilterFields, readFilters } from "./filter-fields";
 import { Results } from "./results";
 
 const messages = {
@@ -19,6 +19,7 @@ export default function Home() {
   const [formVersion, setFormVersion] = useState(0);
   const [pending, setPending] = useState(false);
   const [answer, setAnswer] = useState<RecommendationResponse["body"]>();
+  const [interpretedDraft, setInterpretedDraft] = useState<Filters>();
   const [message, setMessage] = useState("");
   const current = useRef<AbortController | null>(null);
   const filterEdits = useRef(0);
@@ -29,6 +30,12 @@ export default function Home() {
     setPending(false);
   }
 
+  function loadFilters(filters: Filters) {
+    setInitial(filters);
+    setFormVersion(n => n + 1);
+    setInterpretedDraft(undefined);
+  }
+
   async function search(input: RecommendationRequest) {
     cancel();
     const controller = new AbortController();
@@ -36,6 +43,7 @@ export default function Home() {
     current.current = controller;
     setPending(true);
     setAnswer(undefined);
+    setInterpretedDraft(undefined);
     setMessage("");
     try {
       const result = await fetch(endpoint, {
@@ -49,9 +57,8 @@ export default function Home() {
       } else {
         if (input.mode === "text") {
           if (filterEdits.current === submittedFilterEdits) {
-            setInitial(body.filters);
-            setFormVersion(n => n + 1);
-          }
+            loadFilters(body.filters);
+          } else setInterpretedDraft(body.filters);
           setManual(true);
         }
         if (body.status === "clarification") setMessage(body.question.text);
@@ -87,6 +94,13 @@ export default function Home() {
             onClick={() => setManual(value => !value)}>{manual ? "Recolher filtros" : "Abrir busca manual"}</button></div>
       </form>
       <p role="status" className="feedback">{pending ? "Consultando…" : message}</p>
+      {interpretedDraft && <div>
+        <p><strong>Filtros interpretados</strong> · {describe(interpretedDraft)}</p>
+        <button type="button" className="secondary" onClick={() => {
+          loadFilters(interpretedDraft);
+          setManual(true);
+        }}>Carregar filtros da interpretação</button>
+      </div>}
       <form id="manual" hidden={!manual} onChange={() => { filterEdits.current += 1; }} onSubmit={event => {
         event.preventDefault();
         try {

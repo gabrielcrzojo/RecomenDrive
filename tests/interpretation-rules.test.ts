@@ -89,6 +89,7 @@ test("alternativas, conflito e parcela pedem esclarecimento sem perder critério
   for (const [phrase, expected] of [
     ["Quero manual ou CVT. Até R$ 90 mil.", { filters: { maxPriceCents: 9_000_000 }, code: "unsupported_requirement" }],
     ["Preciso de automático e manual. Quero um SUV.", { filters: { bodyType: "suv" }, code: "conflicting_requirements" }],
+    ["Quero SUV. Preciso de sedã. Exclua picape. Exclua SUV.", { filters: { excludedBodyTypes: ["pickup"] }, code: "conflicting_requirements" }],
     ["Quero CVT. Sem automático. Até R$ 98 mil.", { filters: { maxPriceCents: 9_800_000 }, code: "conflicting_requirements" }],
     ["Parcelas de R$ 1.700. Preciso de ISOFIX.", { filters: { requiresIsofix: true }, code: "monthly_budget" }],
   ] as const) {

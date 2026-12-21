@@ -1,6 +1,6 @@
 // Referência de aceite para a consulta SQL da RD-07, sobre evidências selecionadas e verificadas.
 import { categoricalFacts } from "../server/catalog/domain.ts";
-import { automaticTypes, type Filters } from "./contract.ts";
+import { automaticSingleSpeedPowertrains, automaticTypes, type Filters } from "./contract.ts";
 
 type Facts = {
   active: boolean;
@@ -20,7 +20,7 @@ export function classifyCandidate(facts: Facts, filters: Pick<Filters, "maxPrice
     if (filters.transmission === "automatic") {
       if (!automaticTypes.some(type => type === facts.transmission)) return "excluded";
       if (facts.transmission === "single_speed" && facts.powertrain !== null
-        && facts.powertrain !== "battery_electric" && facts.powertrain !== "fuel_cell") return "excluded";
+        && !automaticSingleSpeedPowertrains.some(type => type === facts.powertrain)) return "excluded";
     } else if (facts.transmission !== filters.transmission) return "excluded";
   }
   if (!facts.completeRequiredFields || facts.nationalListPriceCents === null || facts.availability === null

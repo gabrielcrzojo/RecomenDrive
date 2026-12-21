@@ -4,6 +4,8 @@ Envie JSON UTF-8 a `POST /api/v1/recommendations`. O modo `text` recebe `query` 
 
 O corpo admite até 4.096 bytes e o texto de 1 a 500 pontos de código após remover espaços das extremidades. Campos extras invalidam o pedido. O teto em centavos é inclusivo, carga útil é medida em kg e lugares em unidades. Até três prioridades distintas mantêm a ordem informada. Consulte a tabela completa de campos, limites e enumerações e as regras de comparação. [Entrada](./contrato-busca.md#entrada) · [Ordenação](./contrato-busca.md#consulta-e-ordenacao-da-rd-07)
 
+No formulário, edições feitas enquanto a descrição é interpretada ficam no rascunho manual. Quando a resposta chega, a pessoa pode conferir os critérios e carregar a interpretação no formulário para ajustá-la antes de reenviar.
+
 ## Reproduzir pelo terminal
 
 Use a aplicação iniciada conforme o README, com a revisão curada publicada. O exemplo textual exige Groq habilitada ou o servidor de testes com transporte simulado. O comando imprime o corpo completo e o status HTTP.
@@ -37,6 +39,16 @@ Para o terceiro pedido, o corpo completo esperado é:
 
 Para cobertura parcial, a API retorna os confirmados e conta versões indeterminadas em `coverage.unverifiedVersions`. No vazio por lacuna o código é `insufficient_coverage`. As outras perguntas tratam de conflito e exigência sem filtro. Em 429 (`rate_limited`) ou 503 (`ai_unavailable`), reenvie pelo modo manual. Em 503 com `catalog_unavailable`, verifique a publicação e a conexão. [Estados, códigos e formato das respostas](./contrato-busca.md#respostas-e-exemplos-offline)
 
+## Smoke integrado na Preview {#smoke-integrado-na-preview}
+
+Infraestrutura prepara um deploy de Preview isolado com credencial de leitura para a revisão `rd-04-amostra-br-2`, `AI_ENABLED=true`, chave Groq autorizada no servidor e `AI_INTERPRETER=groq` para a execução. No híbrido padrão, as regras resolvem RD10-01 localmente. O modo direto permite verificar a chamada real com o mesmo pedido usado para a equivalência.
+
+1. IA envia “Automático até R$ 130 mil e porta-malas grande” pela aplicação. Registre a primeira duração medida pelo cliente e confirme no log `groq.interpretation` o modelo e o HTTP 200 do provedor. A resposta deve mostrar teto de 13.000.000 centavos, câmbio `automatic` e prioridade `luggage_space`.
+2. Reenvie os mesmos filtros pelo formulário manual no mesmo deploy. Compare a revisão, os IDs ordenados e os preços. Corrija o teto para R$ 0,29 e confirme o vazio com os filtros aplicados.
+3. Em uma Preview com a IA desligada, envie o mesmo texto e confirme a resposta `ai_unavailable`, a preservação da frase e a recuperação pelo formulário manual. Identifique os deploys, a revisão e o número de buscas na evidência.
+
+QA mede o p95 na RD-16 com pelo menos 30 buscas representativas na Preview, incluindo a primeira chamada e duas buscas simultâneas reportadas separadamente. [RNF-01](./requisitos.md#rnf-01) · [Execução de 21/12/2026](./diario.md#smoke-integrado-preview-rd-10)
+
 ## Reproduzir a avaliação
 
 Com Node 24, dependências instaladas e `TEST_DATABASE_URL` apontando para um PostgreSQL 17 de teste com permissão de criar bancos, rode na raiz:
@@ -51,7 +63,7 @@ O avaliador cria um banco vazio, aplica as migrações, importa apenas a amostra
 
 Cada linha do [corpus rotulado](/rd-10/corpus.json) identifica o pedido e justifica os critérios. Em `filters`, cada chave exceto `priorities` é um obrigatório explícito. A lista de prioridades segue a ordem do pedido. O avaliador compara presença e valor de cada campo, ordem da lista e código de pergunta. Falhas operacionais têm contagem própria e permanecem no denominador do corpus. A taxa só conta como acerto uma interpretação válida. Nos casos claros, conta também quantos obrigatórios chegaram com o valor correto. Na consulta independente, envia os filtros do rótulo pelo modo manual e compara revisão, IDs ordenados e código de cobertura. Cada versão fora da lista completa de elegíveis conta como violação.
 
-As metas são 22/24 interpretações, 100% dos obrigatórios dos casos claros e zero violações nas versões retornadas. [Resultado do híbrido final por pedido](/rd-10/resultados-hibrido.txt) Os cenários operacionais usam comandos separados do corpus: `node --test tests/recommendations.test.ts tests/groq-transport.test.ts` e `pnpm test:e2e`. [Evidências e pendências da Preview](./diario.md#revisao-pr-rd-10)
+As metas são 22/24 interpretações, 100% dos obrigatórios dos casos claros e zero violações nas versões retornadas. [Resultado do híbrido final por pedido](/rd-10/resultados-hibrido.txt) Os cenários operacionais usam `node --test tests/recommendations.test.ts tests/groq-transport.test.ts` e `pnpm test:e2e`. [Evidência da Preview](./diario.md#smoke-integrado-preview-rd-10)
 
 ## Monitoramento local com MLflow
 

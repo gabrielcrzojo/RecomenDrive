@@ -143,6 +143,18 @@ test("edições manuais feitas durante a interpretação não são sobrescritas"
   release();
   await expect(page.getByRole("article")).toHaveCount(3);
   await expect(price).toHaveValue("95000,00");
+  await expect(page.getByText("Filtros interpretados", { exact: true })).toBeVisible();
+  await fits(page);
+  await page.getByRole("button", { name: "Carregar filtros da interpretação" }).click();
+  await expect(price).toHaveValue("130000,00");
+  await expect(page.getByRole("combobox", { name: "Câmbio", exact: true })).toHaveValue("automatic");
+  await expect(page.getByRole("combobox", { name: "1ª prioridade", exact: true })).toHaveValue("luggage_space");
+  await price.fill("95000,00");
+  const manual = page.waitForResponse(response => response.url().endsWith(endpoint));
+  await page.getByRole("button", { name: "Buscar com estes filtros" }).click();
+  expect((await (await manual).json()).filters).toEqual({
+    maxPriceCents: 9_500_000, transmission: "automatic", priorities: ["luggage_space"],
+  });
 });
 
 test("recolher os filtros mantém a busca manual em andamento", async ({ page }) => {

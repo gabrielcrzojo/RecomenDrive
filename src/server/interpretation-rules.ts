@@ -1,5 +1,5 @@
 import { resolveInterpretation } from "../recommendations/clarification.ts";
-import { exclusionFields, filters, interpretation, textQuery, type Filters, type Interpreter } from "../recommendations/contract.ts";
+import { conflictingFilterKeys, exclusionFields, filters, interpretation, textQuery, type Filters, type Interpreter } from "../recommendations/contract.ts";
 
 type Answer = Awaited<ReturnType<Interpreter>>;
 type Question = Extract<Answer, { status: "clarification" }>["question"]["code"];
@@ -170,7 +170,7 @@ function interpretOrdinaryRules(query: string): Exclude<Answer, { status: "error
   let question: Question | undefined;
   let preference = false;
   let negated = false;
-  const conflicted = new Set<keyof Filters>();
+  const conflicted = new Map<keyof Filters, Set<unknown>>();
 
   for (let index = 0; index < parts.length; index += 2) {
     let rest = parts[index].normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim();
@@ -207,14 +207,18 @@ function interpretOrdinaryRules(query: string): Exclude<Answer, { status: "error
           }
         }
         for (const key of Object.keys(mandatory) as (keyof typeof mandatory)[]) {
-          if (conflicted.has(key)) continue;
+          const alternatives = conflicted.get(key);
+          if (alternatives) {
+            alternatives.add(mandatory[key]);
+            continue;
+          }
           if (Object.hasOwn(criteria, key) && criteria[key] !== mandatory[key]) {
             if (key !== "transmission" && key !== "bodyType" && key !== "powertrain") return;
             // Automático genérico pode incluir o tipo específico. A Groq interpreta a composição.
             if (key === "transmission" && [criteria[key], mandatory[key]].includes("automatic") &&
               [criteria[key], mandatory[key]].some(value => value !== "manual" && value !== "automated" && value !== "automatic")) return;
+            conflicted.set(key, new Set([criteria[key], mandatory[key]]));
             delete criteria[key];
-            conflicted.add(key);
           } else {
             Object.assign(criteria, { [key]: mandatory[key] });
           }
@@ -234,10 +238,16 @@ function interpretOrdinaryRules(query: string): Exclude<Answer, { status: "error
   }
 
   if (question === "monthly_budget" && criteria.maxPriceCents !== undefined) return;
-  for (const key of conflicted) {
-    if (key === "transmission") delete criteria.excludedTransmissions;
-    if (key === "bodyType") delete criteria.excludedBodyTypes;
-    if (key === "powertrain") delete criteria.excludedPowertrains;
+  const choiceExclusions = [
+    ["transmission", "excludedTransmissions"], ["bodyType", "excludedBodyTypes"], ["powertrain", "excludedPowertrains"],
+  ] as const;
+  for (const [key, exclusion] of choiceExclusions) {
+    const alternatives = conflicted.get(key);
+    if (!alternatives || !criteria[exclusion]) continue;
+    const independent = criteria[exclusion].filter(option => ![...alternatives].some(value =>
+      conflictingFilterKeys({ [key]: value, [exclusion]: [option] }).length > 0));
+    if (independent.length) Object.assign(criteria, { [exclusion]: independent });
+    else delete criteria[exclusion];
   }
   const answer = interpretation.safeParse(resolveInterpretation(criteria, conflicted.size ? "conflicting_requirements" : question));
   if (answer.success && answer.data.status !== "error") return answer.data;
@@ -248,5 +258,5 @@ export function createHybridInterpreter(
   groq: Interpreter,
   resolve: (query: string) => RuleAnswer | Promise<RuleAnswer> = interpretByRules,
 ): Interpreter {
-  return async query => (await resolve(query)) ?? groq(query);
+  return async (query, signal) => (await resolve(query)) ?? groq(query, signal);
 }

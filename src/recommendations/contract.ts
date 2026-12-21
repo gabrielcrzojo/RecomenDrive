@@ -5,6 +5,7 @@ import { catalogUrl, isWellFormedUnicode } from "../server/catalog/text.ts";
 export const endpoint = "/api/v1/recommendations";
 export const maxBodyBytes = 4096;
 export const automaticTypes = ["automatic", "cvt", "dual_clutch", "single_speed"] as const;
+export const automaticSingleSpeedPowertrains = ["battery_electric", "fuel_cell"] as const;
 export const priority = z.enum(["luggage_space", "cargo_capacity", "city_efficiency", "urban_size", "lower_price"]);
 export const exclusionFields = ["excludedTransmissions", "excludedBodyTypes", "excludedPowertrains"] as const;
 const exclusionList = <T extends readonly [string, ...string[]]>(values: T) =>
@@ -44,7 +45,7 @@ export function matchesTransmission(
 ) {
   if (wanted !== "automatic") return wanted === actual;
   return automaticTypes.some(type => type === actual) &&
-    (actual !== "single_speed" || powertrain === "battery_electric" || powertrain === "fuel_cell");
+    (actual !== "single_speed" || automaticSingleSpeedPowertrains.some(type => type === powertrain));
 }
 
 function canMatchTransmission(
@@ -79,7 +80,7 @@ export function conflictingFilterKeys(f: Filters): (keyof Filters)[] {
   const applicablePowertrains = powertrains.length ? powertrains : categoricalFacts.propulsion;
   if (!localTransmissions.some(local => canMatchTransmission(f, local, applicablePowertrains))) {
     conflicts.push("transmission", "excludedTransmissions");
-    if (alternatives) conflicts.push("bodyBudgets");
+    if (alternatives && canMatchTransmission(f, undefined, applicablePowertrains)) conflicts.push("bodyBudgets");
     if (localTransmissions.some(local => canMatchTransmission(f, local, categoricalFacts.propulsion))) {
       if (f.powertrain) conflicts.push("powertrain");
       if (f.excludedPowertrains?.length) conflicts.push("excludedPowertrains");
@@ -117,7 +118,7 @@ export const interpretation = z.union([
   z.strictObject({ status: z.literal("interpreted"), filters }),
   clarified, limited, failure(z.literal("ai_unavailable")),
 ]);
-export type Interpreter = (query: string) => Promise<z.infer<typeof interpretation>>;
+export type Interpreter = (query: string, signal?: AbortSignal) => Promise<z.infer<typeof interpretation>>;
 export type RecommendationRequest = z.infer<typeof request>;
 
 const source = z.strictObject({ id: z.string().regex(new RegExp(idPattern)), url: catalogUrl });
