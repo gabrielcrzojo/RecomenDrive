@@ -38,4 +38,4 @@ export async function checkDatabase() {
   await getDb().execute(sql`SELECT 1`);
 }
 
-export const searchCatalog: SearchCatalog = filters => catalogSearch(getDb())(filters);
+export const searchCatalog: SearchCatalog = (filters, signal) => catalogSearch(getDb())(filters, signal);

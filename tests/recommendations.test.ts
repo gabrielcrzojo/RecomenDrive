@@ -70,6 +70,29 @@ test("falha do catálogo quando a resposta corresponde a outros filtros", async 
   assert.deepEqual(actual, { http: 503, body: { status: "error", code: "catalog_unavailable" } });
 });
 
+test("o prazo comum interrompe a etapa em andamento e mantém a falha tipada", async t => {
+  const query = text("Automático até R$ 130 mil e porta-malas grande");
+  const pending = new Promise<never>(() => {});
+  const interpreterDeadline = new AbortController();
+  const search = t.mock.fn(async () => { throw new Error("Consulta inesperada"); });
+  const ai = await evaluate(query, async (_, signal) => {
+    assert.equal(signal, interpreterDeadline.signal);
+    interpreterDeadline.abort();
+    return pending;
+  }, search, interpreterDeadline.signal);
+  assert.deepEqual(ai, { http: 503, body: { status: "error", code: "ai_unavailable" } });
+  assert.equal(search.mock.callCount(), 0);
+
+  const catalogDeadline = new AbortController();
+  const catalog = await evaluate(query, mockInterpreter, async (_, signal) => {
+    assert.equal(signal, catalogDeadline.signal);
+    catalogDeadline.abort();
+    return pending;
+  }, catalogDeadline.signal);
+  assert.deepEqual(catalog, { http: 503, body: { status: "error", code: "catalog_unavailable" } });
+  assert.ok(catalogDeadline.signal.aborted);
+});
+
 test("rejeita justificativa com código desconhecido e resultado vazio em ok", () => {
   const { body } = fixtures[0].expected;
   assert.ok(body.status === "ok");

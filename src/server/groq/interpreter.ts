@@ -37,7 +37,7 @@ export function createGroqInterpreter(
   let windowStart = 0;
   let attempts = 0;
 
-  return async query => {
+  return async (query, signal) => {
     const started = performance.now();
     const now = Date.now();
     const { enabled, key, model = defaultGroqModel } = settings();
@@ -51,7 +51,7 @@ export function createGroqInterpreter(
       return answer;
     }
 
-    if (!enabled || !key) return finish(unavailable);
+    if (!enabled || !key || signal?.aborted) return finish(unavailable);
     const input = textQuery.safeParse(query);
     if (!input.success) return finish(unavailable);
     if (attempts === 0 || now - windowStart >= 60_000) {
@@ -63,9 +63,10 @@ export function createGroqInterpreter(
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4_000);
+    const transportSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
     try {
       const response = await transport("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST", redirect: "error", signal: controller.signal, cache: "no-store",
+        method: "POST", redirect: "error", signal: transportSignal, cache: "no-store",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           model, stream: false, max_completion_tokens: 450, reasoning_effort: "low", response_format: responseFormat,

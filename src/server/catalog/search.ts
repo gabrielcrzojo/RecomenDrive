@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { automaticTypes, type Filters } from "../../recommendations/contract.ts";
+import { automaticSingleSpeedPowertrains, automaticTypes, type Filters } from "../../recommendations/contract.ts";
 import type { SearchCatalog } from "../../recommendations/evaluate.ts";
 import { type Candidate, type CityMeasurement, type Fact, rankCandidates } from "./ranking.ts";
 
@@ -10,7 +10,8 @@ const required = ["make", "model", "generation", "model_year", "engine", "transm
 function transmissionCondition(value: NonNullable<Filters["transmission"]>) {
   if (value === "automatic") {
     return sql`facts->'transmission_type'->>'value' IN (${sql.join(automaticTypes.map(type => sql`${type}`), sql`, `)})
-      AND (facts->'transmission_type'->>'value' <> 'single_speed' OR facts->'propulsion'->>'value' IN ('battery_electric','fuel_cell'))`;
+      AND (facts->'transmission_type'->>'value' <> 'single_speed' OR facts->'propulsion'->>'value' IN
+        (${sql.join(automaticSingleSpeedPowertrains.map(type => sql`${type}`), sql`, `)}))`;
   }
   return sql`facts->'transmission_type'->>'value' = ${value}`;
 }
@@ -78,8 +79,10 @@ function candidate(row: Row, f: Filters): Candidate {
 }
 
 export function catalogSearch(db: Pick<NodePgDatabase, "execute">): SearchCatalog {
-  return async filters => {
+  return async (filters, signal) => {
+    signal?.throwIfAborted();
     const { rows: [publication] } = await db.execute<{ revision_id: string }>(sql`SELECT revision_id FROM catalog_publication WHERE singleton`);
+    signal?.throwIfAborted();
     if (!publication) throw new Error("Catálogo sem revisão publicada");
     const revision = publication.revision_id;
     const { rows } = await db.execute<Row>(sql`
@@ -103,6 +106,7 @@ export function catalogSearch(db: Pick<NodePgDatabase, "execute">): SearchCatalo
         LEFT JOIN summaries ON version_id = v.id WHERE v.revision_id = ${revision} AND v.active
       )
       SELECT *, complete AND meets AS confirmed FROM matches WHERE meets IS NOT FALSE`);
+    signal?.throwIfAborted();
     const confirmed = rows.filter(r => r.confirmed);
     const unverifiedVersions = rows.length - confirmed.length;
     if (!confirmed.length) return { status: "empty", filters, revision, results: [], coverage: unverifiedVersions
