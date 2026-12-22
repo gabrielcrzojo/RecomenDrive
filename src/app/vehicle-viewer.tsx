@@ -55,7 +55,7 @@ export function VehicleViewer({ name, media }: { name: string; media?: VersionMe
     const controller = new AbortController();
     const { signal } = controller;
     let objectUrl: string | undefined;
-    let viewer: HTMLElement | undefined;
+    let viewer: InstanceType<ModelViewer> | undefined;
 
     function fail(reason: "error" | "timeout") {
       if (signal.aborted) return;
@@ -89,7 +89,9 @@ export function VehicleViewer({ name, media }: { name: string; media?: VersionMe
       if (signal.aborted) return;
 
       objectUrl = URL.createObjectURL(bytes);
-      viewer = document.createElement("model-viewer");
+      viewer = document.createElement("model-viewer") as InstanceType<ModelViewer>;
+      // Each activation owns a new object URL that is revoked on close.
+      registration.modelCacheSize = 0;
       if (decoder === "draco") registration.dracoDecoderLocation = dracoDecoder;
       viewer.setAttribute("alt", `Modelo 3D do exterior de ${name}`);
       viewer.setAttribute("camera-controls", "");
@@ -106,15 +108,23 @@ export function VehicleViewer({ name, media }: { name: string; media?: VersionMe
     return () => {
       controller.abort();
       window.clearTimeout(deadline);
-      viewer?.removeEventListener("load", loaded);
-      viewer?.removeEventListener("error", failed);
-      viewer?.remove();
+      if (viewer) {
+        const element = viewer;
+        element.removeEventListener("load", loaded);
+        element.removeEventListener("error", failed);
+        const clearSource = () => element.removeAttribute("src");
+        if (element.loaded) clearSource();
+        // A decode already in progress can finish after the element disconnects.
+        else element.addEventListener("load", clearSource, { once: true });
+        element.remove();
+      }
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [active, decoder, name, url]);
 
   const image = media?.images[imageIndex];
-  const credits = media?.showroom?.credits ?? image?.credits ?? media?.images[0]?.credits;
+  const imageCredits = state !== "ready" ? image?.credits : undefined;
+  const credits = imageCredits ?? media?.showroom?.credits;
   const status = {
     image: "", loading: "Carregando o modelo 3D…", ready: "Modelo 3D carregado. Arraste ou use as setas no modelo para girar.",
     error: "Não foi possível abrir o modelo 3D. Você pode tentar novamente.",
@@ -141,13 +151,14 @@ export function VehicleViewer({ name, media }: { name: string; media?: VersionMe
       {active && <div ref={host} className="vehicle-viewer" inert={state !== "ready"} />}
     </div>
     {url && <p className="feedback" role="status">{status}</p>}
-    {credits && <figcaption className="vehicle-credits muted"><CreditLinks credits={credits} /></figcaption>}
+    {credits && <figcaption className="vehicle-credits muted"><CreditLinks credits={credits}
+      subject={imageCredits ? "Imagem adaptada" : "Modelo 3D adaptado"} /></figcaption>}
   </figure>;
 }
 
-function CreditLinks({ credits }: { credits: Credits }) {
+function CreditLinks({ credits, subject }: { credits: Credits; subject: string }) {
   return <>
-    <p>Adaptado de <a href={credits.sourceUrl} target="_blank" rel="noreferrer">{credits.title}</a>, por {credits.author} · <a
+    <p>{subject} de <a href={credits.sourceUrl} target="_blank" rel="noreferrer">{credits.title}</a>, por {credits.author} · <a
       href={credits.licenseUrl} target="_blank" rel="noreferrer">{credits.license}</a></p>
     <p>{credits.changes} {credits.differences}</p>
   </>;

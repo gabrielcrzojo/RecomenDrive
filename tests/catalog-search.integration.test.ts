@@ -139,6 +139,16 @@ test("RD-14: publica e retira vínculos 3D apenas na ficha e na revisão corresp
   assert.equal((await read("rd-14-retirada-1"))[0].media?.showroom, undefined);
   assert.equal((await read("rd-14-retirada-1"))[0].media?.images[0].url, cover.url);
   assert.deepEqual(await exportCatalog(db, "rd-14-preview-1"), current);
+
+  const photoUrl = "https://example.test/fallback.jpg";
+  await publish("rd-14-fotos", [
+    { ...cover, id: "capa-alternativa", url: photoUrl },
+    { ...cover, id: "foto-repetida", kind: "photo", url: "https://EXAMPLE.test/fallback.jpg" },
+    { ...cover, id: "foto-seguinte", kind: "photo", url: "https://example.test/outra.jpg" },
+  ]);
+  assert.deepEqual((await read("rd-14-fotos"))[0].media?.images.map(image => [image.kind, image.url]), [
+    ["cover", cover.url], ["cover", photoUrl], ["photo", "https://example.test/outra.jpg"],
+  ]);
 });
 
 const rd11Cases: Array<{ name: string; filters: Filters; ids: string[] }> = [

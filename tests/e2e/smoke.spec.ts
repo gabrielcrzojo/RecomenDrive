@@ -44,6 +44,8 @@ test.describe("showroom da RD-14 com mídia interceptada", () => {
   test("abre 3D por Enter, recupera falhas e descarta a carga ao trocar de ficha", async ({ page, browser }) => {
     const modelUrl = "https://media.example.test/dolphin-mini-gs.glb";
     const posterUrl = "https://media.example.test/dolphin-mini-gs.jpg";
+    const photoUrl = "https://media.example.test/foto-alternativa.svg";
+    let usePhoto = false;
     const requests: string[] = [];
     page.on("request", request => {
       if (/\.glb(?:$|\?)/.test(request.url())) requests.push(request.url());
@@ -65,9 +67,11 @@ test.describe("showroom da RD-14 com mídia interceptada", () => {
     });
     await page.route(posterUrl, async route => {
       const poster = process.env.RD14_LOCAL_POSTER;
-      if (poster) await route.fulfill({ path: poster, contentType: "image/jpeg" });
+      if (poster && !usePhoto) await route.fulfill({ path: poster, contentType: "image/jpeg" });
       else await route.fulfill({ status: 404 });
     });
+    await page.route(photoUrl, route => route.fulfill({ contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="40"><rect width="64" height="40" fill="grey"/></svg>' }));
     let transfer = 0;
     await page.route(modelUrl, async route => {
       transfer++;
@@ -87,16 +91,19 @@ test.describe("showroom da RD-14 com mídia interceptada", () => {
       const response = await route.fetch();
       const body = await response.json();
       body.versions[0].media = {
-        images: [{ url: posterUrl, kind: "cover", credits: dolphinMini.credits }],
+      images: [{ url: posterUrl, kind: "cover", credits: dolphinMini.credits }, ...(usePhoto ? [{ url: photoUrl, kind: "photo" }] : [])],
         showroom: { url: modelUrl, credits: dolphinMini.credits, ...(localGlb && { decoder: "draco" }) },
       };
       await route.fulfill({ response, json: body });
     });
 
-    await page.goto("/");
-    await page.getByRole("button", { name: "Abrir busca manual" }).click();
-    await page.getByRole("combobox", { name: "Propulsão", exact: true }).selectOption("battery_electric");
-    await page.getByRole("button", { name: "Buscar com estes filtros" }).click();
+    const search = async () => {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Abrir busca manual" }).click();
+      await page.getByRole("combobox", { name: "Propulsão", exact: true }).selectOption("battery_electric");
+      await page.getByRole("button", { name: "Buscar com estes filtros" }).click();
+    };
+    await search();
     const gs = page.getByRole("button", { name: /Ver ficha de BYD Dolphin Mini GS/ });
     const gl = page.getByRole("button", { name: /Ver ficha de BYD Dolphin Mini GL/ });
     const dialog = page.getByRole("dialog");
@@ -129,9 +136,14 @@ test.describe("showroom da RD-14 com mídia interceptada", () => {
     const delayed = page.waitForRequest(modelUrl);
     await retry.click();
     await delayed;
-    await close.click();
+    const cancelled = page.waitForEvent("requestfailed", { predicate: request => request.url() === modelUrl });
+    try {
+      await close.click();
+      expect((await cancelled).failure()?.errorText).toBe("net::ERR_ABORTED");
+    } finally {
+      pending.resolve();
+    }
     await gl.click();
-    pending.resolve();
     await expect(dialog.getByRole("heading", { name: "Identificação e preço" })).toBeVisible();
     await expect(dialog.locator("model-viewer")).toHaveCount(0);
     await expect(open).toHaveCount(0);
@@ -160,6 +172,14 @@ test.describe("showroom da RD-14 com mídia interceptada", () => {
       browser: `Chromium ${browser.version()}`, viewport: page.viewportSize(), revision: dolphinMini.catalogBase,
       localGlb: Boolean(localGlb), before, after: requests, responses,
     }, null, 2));
+
+    // Use a fresh document so a previously decoded poster cannot mask the 404.
+    usePhoto = true;
+    await search();
+    await gs.click();
+    const photo = dialog.getByRole("img", { name: /Foto de BYD Dolphin Mini GS/ });
+    await expect.poll(() => photo.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBe(64);
+    await expect(dialog.getByText(/^Modelo 3D adaptado de/)).toBeVisible();
   });
 });
 
