@@ -3,6 +3,7 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { automaticSingleSpeedPowertrains, automaticTypes, type Filters } from "../../recommendations/contract.ts";
 import type { SearchCatalog } from "../../recommendations/evaluate.ts";
 import { type Candidate, type CityMeasurement, type Fact, rankCandidates } from "./ranking.ts";
+import { nationalPrices } from "./prices.ts";
 
 const required = ["make", "model", "generation", "model_year", "engine", "transmission", "trim",
   "availability", "body_style", "transmission_type", "propulsion", "energy_carrier", "seats", "price"];
@@ -86,14 +87,7 @@ export function catalogSearch(db: Pick<NodePgDatabase, "execute">): SearchCatalo
     if (!publication) throw new Error("Catálogo sem revisão publicada");
     const revision = publication.revision_id;
     const { rows } = await db.execute<Row>(sql`
-      WITH national_prices AS (
-        SELECT DISTINCT ON (version_id) id
-        FROM catalog_evidence
-        WHERE revision_id = ${revision} AND field = 'price' AND price_type = 'list'
-          AND value_state = 'known' AND selected AND review_status = 'verified'
-          AND (lower(region) = 'br' OR region IS NULL)
-        ORDER BY version_id, region NULLS LAST
-      ), evidence AS (
+      WITH national_prices AS (${nationalPrices(sql`${revision}`)}), evidence AS (
         SELECT e.version_id, e.field, e.cycle, e.value_state,
           jsonb_build_object('state', e.value_state, 'value', coalesce(to_jsonb(e.amount_cents), e.normalized_value),
             'date', e.reference_date, 'source', jsonb_build_object('id', s.id, 'url', s.url),

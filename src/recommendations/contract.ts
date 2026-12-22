@@ -122,13 +122,14 @@ export type Interpreter = (query: string, signal?: AbortSignal) => Promise<z.inf
 export type RecommendationRequest = z.infer<typeof request>;
 
 const source = z.strictObject({ id: z.string().regex(new RegExp(idPattern)), url: catalogUrl });
+export const resultPrice = z.strictObject({
+  amountCents: z.int().min(0).max(maxPriceCents), referenceDate: z.iso.date(),
+  region: z.literal("BR"), source,
+});
 const result = z.strictObject({
   versionId: z.string().regex(new RegExp(idPattern)), name: z.string().min(1),
   modelYear: z.int().min(minModelYear).max(maxModelYear),
-  price: z.strictObject({
-    amountCents: z.int().min(0).max(maxPriceCents), referenceDate: z.iso.date(),
-    region: z.literal("BR"), source,
-  }),
+  price: resultPrice,
   reasons: z.array(z.strictObject({
     code: z.enum(["requirement_met", "priority_match", "catalog_fact"]),
     text: z.string().min(1), source,

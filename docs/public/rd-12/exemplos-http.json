@@ -1,0 +1,195 @@
+[
+  {
+    "request": "GET /api/v1/versions?revision=rd-11-br-1&versionId=chevrolet-onix-plus-g2-2026-10t-a6-turbo-at&versionId=chevrolet-onix-plus-g2-2026-10-m6-mt",
+    "http": 200,
+    "headers": {
+      "cache-control": "no-store"
+    },
+    "body": {
+      "status": "ok",
+      "revision": "rd-11-br-1",
+      "versions": [
+        {
+          "versionId": "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at",
+          "name": "Chevrolet Onix Plus Turbo AT 1.0 Turbo Flex Automático de 6 marchas",
+          "make": "Chevrolet",
+          "model": "Onix Plus",
+          "modelYear": 2026,
+          "generation": "2ª geração",
+          "engine": "1.0 Turbo Flex",
+          "transmission": "Automático de 6 marchas",
+          "trim": "Turbo AT",
+          "price": {
+            "amountCents": 12119000,
+            "referenceDate": "2026-01-01",
+            "region": "BR",
+            "source": {
+              "id": "gm-lista-maio-2026",
+              "url": "https://www.chevrolet.com.br/content/dam/chevrolet/south-america/brazil/portuguese/index/portable-navigation/global-footer/lista-de-precos/08-pdf/lista_de_pre%C3%A7os_p%C3%BAblicos_sugeridos_07_de_maio_de_2026.pdf"
+            }
+          },
+          "markers": [
+            {
+              "id": "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at-consumption-gasoline-city",
+              "field": "consumption",
+              "state": "known",
+              "value": 12.2,
+              "unit": "km/L",
+              "condition": "Gasolina de referência E22, conforme nota metodológica da tabela.",
+              "method": "PBEV 18º ciclo, atualização de 09/12/2026. Valores com ajuste de ciclo publicados pelo Inmetro.",
+              "fuel": "gasoline",
+              "cycle": "city",
+              "protocol": "PBEV 2026 - 18º ciclo (09/12/2026)",
+              "location": "p. 1, CHEVROLET ONIX PLUS AT, 1.0T - 12V, A-6, flex",
+              "source": {
+                "id": "inmetro-pbev-18-2026-12-09",
+                "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/mascara-pbev-2026_19_jan-rev01.pdf/@@download/file",
+                "title": "Tabela PBEV 2026, 18º ciclo, atualização de 09/12/2026",
+                "publisher": "Inmetro"
+              }
+            },
+            {
+              "id": "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at-consumption-gasoline-highway",
+              "field": "consumption",
+              "state": "known",
+              "value": 16,
+              "unit": "km/L",
+              "condition": "Gasolina de referência E22, conforme nota metodológica da tabela.",
+              "method": "PBEV 18º ciclo, atualização de 09/12/2026. Valores com ajuste de ciclo publicados pelo Inmetro.",
+              "fuel": "gasoline",
+              "cycle": "highway",
+              "protocol": "PBEV 2026 - 18º ciclo (09/12/2026)",
+              "location": "p. 1, CHEVROLET ONIX PLUS AT, 1.0T - 12V, A-6, flex",
+              "source": {
+                "id": "inmetro-pbev-18-2026-12-09",
+                "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/mascara-pbev-2026_19_jan-rev01.pdf/@@download/file",
+                "title": "Tabela PBEV 2026, 18º ciclo, atualização de 09/12/2026",
+                "publisher": "Inmetro"
+              }
+            }
+          ]
+        },
+        {
+          "versionId": "chevrolet-onix-plus-g2-2026-10-m6-mt",
+          "name": "Chevrolet Onix Plus 1.0 MT 1.0 aspirado Flex Manual de 6 marchas",
+          "make": "Chevrolet",
+          "model": "Onix Plus",
+          "modelYear": 2026,
+          "generation": "2ª geração",
+          "engine": "1.0 aspirado Flex",
+          "transmission": "Manual de 6 marchas",
+          "trim": "1.0 MT",
+          "price": {
+            "amountCents": 10899000,
+            "referenceDate": "2026-01-01",
+            "region": "BR",
+            "source": {
+              "id": "gm-lista-maio-2026",
+              "url": "https://www.chevrolet.com.br/content/dam/chevrolet/south-america/brazil/portuguese/index/portable-navigation/global-footer/lista-de-precos/08-pdf/lista_de_pre%C3%A7os_p%C3%BAblicos_sugeridos_07_de_maio_de_2026.pdf"
+            }
+          },
+          "markers": [
+            {
+              "id": "chevrolet-onix-plus-g2-2026-10-m6-mt-consumption-gasoline-city",
+              "field": "consumption",
+              "state": "known",
+              "value": 13.9,
+              "unit": "km/L",
+              "condition": "Gasolina de referência E22, conforme nota metodológica da tabela.",
+              "method": "PBEV 18º ciclo, atualização de 09/12/2026. Valores com ajuste de ciclo publicados pelo Inmetro.",
+              "fuel": "gasoline",
+              "cycle": "city",
+              "protocol": "PBEV 2026 - 18º ciclo (09/12/2026)",
+              "location": "p. 1, CHEVROLET ONIX PLUS MT, 1.0 - 12 V, M-6, aspirado",
+              "source": {
+                "id": "inmetro-pbev-18-2026-12-09",
+                "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/mascara-pbev-2026_19_jan-rev01.pdf/@@download/file",
+                "title": "Tabela PBEV 2026, 18º ciclo, atualização de 09/12/2026",
+                "publisher": "Inmetro"
+              }
+            },
+            {
+              "id": "chevrolet-onix-plus-g2-2026-10-m6-mt-consumption-gasoline-highway",
+              "field": "consumption",
+              "state": "known",
+              "value": 17.1,
+              "unit": "km/L",
+              "condition": "Gasolina de referência E22, conforme nota metodológica da tabela.",
+              "method": "PBEV 18º ciclo, atualização de 09/12/2026. Valores com ajuste de ciclo publicados pelo Inmetro.",
+              "fuel": "gasoline",
+              "cycle": "highway",
+              "protocol": "PBEV 2026 - 18º ciclo (09/12/2026)",
+              "location": "p. 1, CHEVROLET ONIX PLUS MT, 1.0 - 12 V, M-6, aspirado",
+              "source": {
+                "id": "inmetro-pbev-18-2026-12-09",
+                "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/mascara-pbev-2026_19_jan-rev01.pdf/@@download/file",
+                "title": "Tabela PBEV 2026, 18º ciclo, atualização de 09/12/2026",
+                "publisher": "Inmetro"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "request": "GET /api/v1/versions?revision=rd-11-br-1&versionId=chevrolet-onix-plus-g2-2026-10t-a6-turbo-at&versionId=chevrolet-onix-plus-g2-2026-10t-a6-turbo-at",
+    "http": 400,
+    "headers": {
+      "cache-control": "no-store"
+    },
+    "body": {
+      "status": "error",
+      "code": "invalid_request",
+      "message": "Confira a revisão e os identificadores das versões."
+    }
+  },
+  {
+    "request": "GET /api/v1/versions?revision=rd-11-br-1&versionId=chevrolet-onix-plus-g2-2026-10t-a6-turbo-at&versionId=chevrolet-onix-plus-g2-2026-10-m6-mt&versionId=polo&versionId=tera",
+    "http": 400,
+    "headers": {
+      "cache-control": "no-store"
+    },
+    "body": {
+      "status": "error",
+      "code": "invalid_request",
+      "message": "Confira a revisão e os identificadores das versões."
+    }
+  },
+  {
+    "request": "GET /api/v1/versions?revision=rd-11-br-1&versionId=chevrolet-onix-plus-g2-2026-10t-a6-turbo-at&versionId=inexistente",
+    "http": 404,
+    "headers": {
+      "cache-control": "no-store"
+    },
+    "body": {
+      "status": "error",
+      "code": "version_not_found",
+      "message": "Uma das versões não está disponível nesta revisão. Refaça a busca."
+    }
+  },
+  {
+    "request": "GET /api/v1/versions?revision=rd-04-amostra-br-2&versionId=chevrolet-onix-plus-g2-2026-10t-a6-turbo-at",
+    "http": 409,
+    "headers": {
+      "cache-control": "no-store"
+    },
+    "body": {
+      "status": "error",
+      "code": "revision_changed",
+      "message": "Uma nova revisão do catálogo foi publicada. Refaça a busca."
+    }
+  },
+  {
+    "request": "GET /api/v1/versions?revision=rd-11-br-1&versionId=chevrolet-onix-plus-g2-2026-10t-a6-turbo-at",
+    "http": 503,
+    "headers": {
+      "cache-control": "no-store"
+    },
+    "body": {
+      "status": "error",
+      "code": "catalog_unavailable",
+      "message": "Não foi possível consultar as fichas agora. Tente novamente."
+    }
+  }
+]

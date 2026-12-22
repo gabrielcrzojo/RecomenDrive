@@ -5,9 +5,10 @@ import { test, type TestContext } from "node:test";
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { parseBatch } from "../src/server/catalog/contract.ts";
+import { parseBatch, type CatalogRecords } from "../src/server/catalog/contract.ts";
 import { exportCatalog, importCatalog } from "../src/server/catalog/repository.ts";
 import { catalogSearch } from "../src/server/catalog/search.ts";
+import { catalogVersionDetails } from "../src/server/catalog/versions.ts";
 import type { Filters } from "../src/recommendations/contract.ts";
 import { evaluate } from "../src/recommendations/evaluate.ts";
 import { mockInterpreter } from "../src/recommendations/mock.ts";
@@ -156,7 +157,56 @@ test("RD-11: ampliação isolada, preços nacionais e buscas manuais", async t =
       assert.deepEqual(result.price, { amountCents: price.amountCents, referenceDate: price.referenceDate, region: "BR",
         source: { id: price.sourceId, url: published.sources.find(source => source.id === price.sourceId)!.url } }, name);
     }
+    if (!ids.length) continue;
+    const details = await catalogVersionDetails(db, { revision, versionIds: [...ids].reverse() });
+    assert.equal(details.status, "ok", name);
+    assert.deepEqual(details.versions.map(version => version.versionId), [...ids].reverse(), name);
+    assert.deepEqual(details.versions.map(version => version.price), response.body.results.map(result => result.price).reverse(), name);
+    for (const version of details.versions) {
+      const selected: CatalogRecords["evidence"] = published.evidence.filter(item =>
+        item.versionId === version.versionId && item.selected && item.field !== "price");
+      for (const marker of version.markers) {
+        const evidence = selected.find(item => item.id === marker.id);
+        assert.ok(evidence && evidence.reviewStatus === "verified");
+        assert.deepEqual([marker.value, marker.state, marker.unit, marker.condition, marker.method, marker.fuel, marker.cycle, marker.protocol],
+          [evidence.normalizedValue, evidence.valueState, evidence.normalizedUnit, evidence.condition, evidence.methodology,
+            evidence.fuel, evidence.cycle, evidence.protocol]);
+      }
+      assert.equal(version.markers.filter(marker => marker.field === "consumption").length,
+        selected.filter(item => item.field === "consumption").length);
+    }
   }
+});
+
+test("fichas: lotes completos, publicação consistente e isolamento de versão inativa", async t => {
+  const { db, search } = await database(t);
+  const path = "data/curadoria/amostra-br-2026-2027.json";
+  const sample = await batch(path);
+  const versionId = "vw-polo-g6-2026-mpi-m5-track";
+  const profile = { revision: "rd-04-amostra-br-2", versionIds: [versionId] };
+  await assert.rejects(catalogVersionDetails(db, profile), /sem revisão publicada/);
+  await importCatalog(db, path, profile.revision, sample, false);
+
+  const previous = await search({ bodyType: "hatchback", transmission: "manual" });
+  assert.equal(previous.revision, profile.revision);
+  assert.deepEqual(await catalogVersionDetails(db, { ...profile, versionIds: [versionId, "sem-registro"] }),
+    { status: "version_not_found" });
+
+  const polo = sample.records.versions.find(version => version.id === versionId)!;
+  const updated = parseBatch(path, { schemaVersion: 1, versions: [{ ...polo, active: false }] });
+  const execute = db.execute.bind(db);
+  const replacement = "polo-fora-de-linha";
+  const spy = t.mock.method(db, "execute", async (...args: Parameters<typeof execute>) => {
+    const result = await execute(...args);
+    await importCatalog(db, path, replacement, updated, false);
+    return result;
+  }, { times: 1 });
+  const before = await catalogVersionDetails(db, profile);
+  assert.equal(spy.mock.callCount(), 1);
+  assert.equal(before.status, "ok");
+  assert.deepEqual(before.versions[0].price, previous.results[0].price);
+  assert.deepEqual(await catalogVersionDetails(db, profile), { status: "revision_changed" });
+  assert.deepEqual(await catalogVersionDetails(db, { ...profile, revision: replacement }), { status: "version_not_found" });
 });
 
 test("preço de tabela BR sem valor preserva o preço nacional legado", async t => {
@@ -181,6 +231,9 @@ test("preço de tabela BR sem valor preserva o preço nacional legado", async t 
   await importCatalog(db, path, revision, explicit, false);
 
   assert.deepEqual(await search(filters), { ...before, revision });
+  const details = await catalogVersionDetails(db, { revision, versionIds: [versionId] });
+  assert.equal(details.status, "ok");
+  assert.deepEqual(details.versions[0].price, before.results[0].price);
   assert.deepEqual((await search({ ...filters, maxPriceCents: legacy.amountCents - 1 })).coverage,
     { code: "no_eligible", unverifiedVersions: 0 });
 });
@@ -198,6 +251,8 @@ test("versão com oferta como único preço fica fora da busca", async t => {
     { ...offer, region: "BR" },
   ] });
   await importCatalog(db, path, "so-oferta", offerOnly, false);
+  assert.deepEqual(await catalogVersionDetails(db, { revision: "so-oferta", versionIds: [versionId] }),
+    { status: "version_not_found" });
 
   const filters = { bodyType: "hatchback", transmission: "manual" } as const;
   for (const criteria of [filters, { ...filters, maxPriceCents: offer.amountCents }]) {

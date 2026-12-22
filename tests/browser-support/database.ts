@@ -5,8 +5,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { parseBatch } from "../../src/server/catalog/contract.ts";
 import { importCatalog } from "../../src/server/catalog/repository.ts";
 
-export default async function setup() {
-  const name = process.env.RD_E2E_DATABASE!;
+async function setupCatalog(name: string, expansion: boolean) {
   if (!/^rd_e2e_[a-f0-9]{32}$/.test(name)) throw new Error("Nome de banco de teste inválido.");
   const url = new URL(process.env.TEST_DATABASE_URL!);
   const admin = new Pool({ connectionString: url.href });
@@ -27,9 +26,29 @@ export default async function setup() {
     await migrate(db, { migrationsFolder: "drizzle" });
     const path = "data/curadoria/amostra-br-2026-2027.json";
     await importCatalog(db, path, "rd-04-amostra-br-2", parseBatch(path, JSON.parse(await readFile(path, "utf8"))), false);
+    if (expansion) {
+      const path = "data/curadoria/ampliacao-rd-11.json";
+      await importCatalog(db, path, "rd-11-br-1", parseBatch(path, JSON.parse(await readFile(path, "utf8"))), false);
+    }
   } catch (error) {
     await cleanup();
     throw error;
   } finally { await pool.end(); }
   return cleanup;
+}
+
+export default async function setup() {
+  const baseline = await setupCatalog(process.env.RD_E2E_DATABASE!, false);
+  const expansionName = process.env.RD_E2E_RD11_DATABASE;
+  if (!expansionName) return baseline;
+  try {
+    const expansion = await setupCatalog(expansionName, true);
+    return async () => {
+      try { await expansion(); }
+      finally { await baseline(); }
+    };
+  } catch (error) {
+    await baseline();
+    throw error;
+  }
 }

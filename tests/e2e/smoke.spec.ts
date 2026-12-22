@@ -1,5 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { endpoint } from "../../src/recommendations/contract";
+import { versionErrors, versionResponse, versionsEndpoint } from "../../src/versions/contract";
 
 const phrase = "Automático até R$ 130 mil e porta-malas grande";
 
@@ -279,4 +282,303 @@ test("edição manual muda o câmbio de uma carroceria e conserva os critérios 
     "vw-tera-g1-2026-170-tsi-a6-comfort",
   ]);
   await fits(page);
+});
+
+test.describe("fichas e comparação com a RD-11", () => {
+  test.use({ baseURL: "http://127.0.0.1:3102" });
+  const revision = "rd-11-br-1";
+  const sedan = "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at";
+  const sedanManual = "chevrolet-onix-plus-g2-2026-10-m6-mt";
+  const evidence = process.env.RD12_EVIDENCE_DIR;
+
+  async function narrowPanel(dialog: Locator) {
+    expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await expect(dialog.getByRole("rowheader", { name: "Porta-malas (L)", exact: true })).toHaveCount(1);
+    await expect(dialog.getByRole("rowheader", { name: "Carga útil (kg)", exact: true })).toHaveCount(1);
+  }
+
+  async function captureComparison(dialog: Locator, name: string) {
+    if (!evidence) return;
+    await dialog.getByRole("rowheader", { name: "Preço de tabela", exact: true })
+      .evaluate(cell => cell.scrollIntoView({ block: "start" }));
+    await dialog.screenshot({ path: join(evidence, name) });
+  }
+
+  test("ficha e comparação de duas ou três versões por teclado em 320 px", async ({ page, context }) => {
+    await page.goto("/");
+    const manual = page.getByRole("button", { name: "Abrir busca manual" });
+    const submit = page.getByRole("button", { name: "Buscar com estes filtros" });
+    const price = page.getByLabel("Teto de preço (R$)");
+    const body = page.getByRole("combobox", { name: "Carroceria", exact: true });
+    const transmission = page.getByRole("combobox", { name: "Câmbio", exact: true });
+    const cards = page.getByRole("article");
+    const compare = page.getByRole("button", { name: "Comparar", exact: true });
+    const dialog = page.getByRole("dialog");
+    const checks = page.getByRole("checkbox", { name: /^Selecionar .* para comparar$/ });
+
+    await tabTo(page, manual);
+    await page.keyboard.press("Enter");
+    await tabTo(page, price);
+    await page.keyboard.insertText("121.190,00");
+    await tabTo(page, body);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(body).toHaveValue("sedan");
+    await tabTo(page, transmission);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(transmission).toHaveValue("automatic");
+    await tabTo(page, submit);
+    await page.keyboard.press("Enter");
+    await expect(cards).toHaveCount(1);
+
+    const profile = cards.first().getByRole("button", { name: /^Ver ficha/ });
+    const source = await cards.first().getByRole("link", { name: "Consultar fonte do preço" }).getAttribute("href");
+    await tabTo(page, profile);
+    await page.keyboard.press("Enter");
+    await expect(dialog.getByRole("heading", { name: "Ficha da versão" })).toBeVisible();
+    const panelLink = dialog.getByRole("link", { name: /^Consultar fonte do preço de / });
+    await expect(panelLink).toHaveAttribute("href", source!);
+    await expect(dialog.getByText("R$ 121.190,00")).toBeVisible();
+    await narrowPanel(dialog);
+    if (evidence) await dialog.screenshot({ path: join(evidence, "ficha-320.png") });
+
+    await context.route(source!.split("#")[0], route => route.fulfill({ body: "Fonte de teste", contentType: "text/plain" }));
+    await tabTo(page, panelLink);
+    const popup = page.waitForEvent("popup");
+    await page.keyboard.press("Enter");
+    const sourcePage = await popup;
+    await expect(sourcePage).toHaveURL(source!);
+    await sourcePage.close();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(profile).toBeFocused();
+    await expect(price).toHaveValue("121.190,00");
+
+    await tabTo(page, transmission);
+    await page.keyboard.press("Home");
+    await tabTo(page, submit);
+    await page.keyboard.press("Enter");
+    await expect(cards).toHaveCount(2);
+    await expect(compare).toBeDisabled();
+    const cardSources = cards.getByRole("link", { name: "Consultar fonte do preço" });
+    const sourceUrls = await Promise.all([cardSources.nth(0).getAttribute("href"), cardSources.nth(1).getAttribute("href")]);
+    // A ordem da comparação é a dos cartões, mesmo quando marcados do último ao primeiro.
+    await tabTo(page, checks.nth(1));
+    await page.keyboard.press("Space");
+    await tabTo(page, checks.nth(0));
+    await page.keyboard.press("Space");
+    await tabTo(page, compare);
+    await page.keyboard.press("Enter");
+    await expect(dialog.getByRole("heading", { name: "Comparação de 2 versões" })).toBeVisible();
+    const remove = dialog.getByRole("button", { name: /^Remover / });
+    await expect(remove).toHaveCount(2);
+    const priceSources = dialog.getByRole("link", { name: /^Consultar fonte do preço de / });
+    await expect(priceSources.nth(0)).toHaveAccessibleName(/1\.0 MT/);
+    await expect(priceSources.nth(1)).toHaveAccessibleName(/Turbo AT/);
+    await expect(priceSources.nth(0)).toHaveAttribute("href", sourceUrls[0]!);
+    await expect(priceSources.nth(1)).toHaveAttribute("href", sourceUrls[1]!);
+    await narrowPanel(dialog);
+    await captureComparison(dialog, "comparacao-2-320.png");
+    await tabTo(page, remove.last());
+    await page.keyboard.press("Enter");
+    await expect(dialog).toHaveCount(0);
+    await expect(checks.last()).toBeFocused();
+    await expect(checks.last()).not.toBeChecked();
+    await expect(checks.first()).toBeChecked();
+    await expect(compare).toBeDisabled();
+
+    await tabTo(page, body);
+    await page.keyboard.press("Home");
+    await page.keyboard.press("ArrowDown");
+    await expect(body).toHaveValue("hatchback");
+    await tabTo(page, transmission);
+    await page.keyboard.press("ArrowDown");
+    await tabTo(page, price);
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.insertText("100.000,00");
+    await tabTo(page, submit);
+    await page.keyboard.press("Enter");
+    await expect(cards).toHaveCount(3);
+    await expect(page.locator("input[type=checkbox][aria-label^=Selecionar]:checked")).toHaveCount(0);
+    for (let i = 0; i < 3; i++) {
+      await tabTo(page, checks.nth(i));
+      await page.keyboard.press("Space");
+    }
+    await tabTo(page, compare);
+    await page.keyboard.press("Enter");
+    await expect(dialog.getByRole("heading", { name: "Comparação de 3 versões" })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: /Remover .*(Mobi|Argo|HB20)/ })).toHaveCount(3);
+    await expect(dialog.getByRole("link", { name: /^Consultar fonte do preço de / })).toHaveCount(3);
+    await narrowPanel(dialog);
+    await captureComparison(dialog, "comparacao-3-320.png");
+    await page.keyboard.press("Escape");
+    await expect(compare).toBeFocused();
+    await tabTo(page, submit);
+    await page.keyboard.press("Enter");
+    await expect(cards).toHaveCount(3);
+    await expect(compare).toBeDisabled(); // Nova busca, mesma revisão e mesmos IDs.
+    await tabTo(page, price);
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.insertText("0,29");
+    await tabTo(page, submit);
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: "Nenhuma versão confirmada" })).toBeVisible();
+    await expect(checks).toHaveCount(0);
+    await expect(dialog).toHaveCount(0);
+    await fits(page);
+  });
+
+  test("exibe consumo urbano e rodoviário em grupos distintos com o motivo", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Abrir busca manual" }).click();
+    await page.getByRole("combobox", { name: "Carroceria", exact: true }).selectOption("sedan");
+    await page.getByRole("button", { name: "Buscar com estes filtros" }).click();
+    const checks = page.getByRole("checkbox", { name: /^Selecionar .* para comparar$/ });
+    await expect(checks).toHaveCount(2);
+    await checks.nth(0).check();
+    await checks.nth(1).check();
+    await page.route(`**${versionsEndpoint}?*`, async route => {
+      const response = await route.fetch();
+      const parsed = versionResponse.parse({ http: response.status(), body: await response.json() });
+      if (parsed.http !== 200) throw new Error("Falha ao preparar fichas para o teste de consumo");
+      for (const [i, version] of parsed.body.versions.entries()) {
+        const cycle = i === 0 ? "city" : "highway";
+        const measure = version.markers.find(marker => marker.field === "consumption" && marker.cycle === cycle
+          && marker.fuel === "gasoline")!;
+        version.markers = [...version.markers.filter(marker => marker.field !== "consumption"),
+          { ...measure, value: i === 0 ? 12 : 14 }];
+      }
+      await route.fulfill({ response, json: parsed.body });
+    });
+    await page.getByRole("button", { name: "Comparar", exact: true }).click();
+    const economy = page.getByRole("table", { name: "Economia" });
+    for (const [cycle, value] of [["Urbano", "12 km/L"], ["Rodoviário", "14 km/L"]]) {
+      const row = economy.getByRole("row").filter({ has: page.getByRole("rowheader", { name: new RegExp(`Consumo .*${cycle}`) }) });
+      await expect(row).toContainText(value);
+      await expect(row).toContainText("Comparação direta suspensa por diferença de ciclo");
+      await expect(row.getByRole("link", { name: /^Fonte de Consumo de / })).toBeVisible();
+    }
+  });
+
+  test("descarta fichas atrasadas após fechar, remover uma versão ou buscar novamente", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Abrir busca manual" }).click();
+    const submit = page.getByRole("button", { name: "Buscar com estes filtros" });
+    await submit.click();
+    const cards = page.getByRole("article");
+    await expect(cards).toHaveCount(3);
+    const open = cards.first().getByRole("button", { name: /^Ver ficha/ });
+    const dialog = page.getByRole("dialog");
+    const compare = page.getByRole("button", { name: "Comparar", exact: true });
+    let release!: () => void;
+    let finished!: () => void;
+    let delayed = new Promise<void>(resolve => { release = resolve; });
+    let delivered = new Promise<void>(resolve => { finished = resolve; });
+    await page.route(`**${versionsEndpoint}?*`, async route => {
+      const ids = new URL(route.request().url()).searchParams.getAll("versionId");
+      if (ids.length === 2) return route.continue();
+      const wait = delayed;
+      const done = finished;
+      try {
+        const actual = await route.fetch();
+        await wait;
+        await route.fulfill({ response: actual });
+      } finally { done(); }
+    });
+    const waitsForDetails = () => page.waitForRequest(r => new URL(r.url()).pathname === versionsEndpoint);
+    const pendingProfile = waitsForDetails();
+    await open.click();
+    await pendingProfile;
+    await expect(dialog.getByRole("status")).toContainText("Carregando");
+    await page.keyboard.press("Escape");
+    await expect(open).toBeFocused();
+    await submit.click();
+    await expect(cards).toHaveCount(3);
+    release();
+    await delivered;
+    await expect(dialog).toHaveCount(0);
+
+    delayed = new Promise<void>(resolve => { release = resolve; });
+    delivered = new Promise<void>(resolve => { finished = resolve; });
+    const checks = page.getByRole("checkbox", { name: /^Selecionar .* para comparar$/ });
+    for (let i = 0; i < 3; i++) await checks.nth(i).check();
+    const pendingComparison = waitsForDetails();
+    await compare.click();
+    await pendingComparison;
+    await expect(dialog.getByRole("status")).toContainText("Carregando");
+    await dialog.getByRole("button", { name: /^Remover / }).last().click();
+    await expect(dialog.getByRole("heading", { name: "Comparação de 2 versões" })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: /^Consultar fonte do preço de / })).toHaveCount(2);
+    release();
+    await delivered;
+    await expect(dialog.getByRole("link", { name: /^Consultar fonte do preço de / })).toHaveCount(2);
+  });
+
+  test("mensagem recuperável, retorno inválido e revisão expirada", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Abrir busca manual" }).click();
+    const price = page.getByLabel("Teto de preço (R$)");
+    await price.fill("100.000,00");
+    await page.getByRole("button", { name: "Buscar com estes filtros" }).click();
+    const open = page.getByRole("article").first().getByRole("button", { name: /^Ver ficha/ });
+    const dialog = page.getByRole("dialog");
+    let calls = 0;
+    await page.route(`**${versionsEndpoint}?*`, async route => {
+      calls++;
+      if (calls === 1) return route.fulfill({ status: 503, json: {
+        status: "error", code: "catalog_unavailable", message: versionErrors.catalog_unavailable,
+      } });
+      if (calls === 2) return route.fulfill({ status: 200, json: { status: "ok", revision, versions: [] } });
+      if (calls === 3) return route.continue();
+      const url = new URL(route.request().url());
+      url.searchParams.set("revision", "rd-04-amostra-br-2");
+      await route.fulfill({ response: await route.fetch({ url: url.href }) });
+    });
+    await open.click();
+    const retry = dialog.getByRole("button", { name: "Tentar novamente" });
+    await expect(dialog.getByRole("status")).toContainText(versionErrors.catalog_unavailable);
+    await retry.click();
+    await expect(dialog.getByRole("status")).toContainText(versionErrors.catalog_unavailable);
+    await retry.click();
+    await expect(dialog.getByRole("link", { name: /^Consultar fonte do preço de / })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await price.fill("0,29"); // Rascunho local ainda sujeito a edição.
+    await open.click();
+    await expect(dialog.getByRole("status")).toContainText(versionErrors.revision_changed);
+    const requery = page.waitForRequest(request => request.url().endsWith(endpoint));
+    await dialog.getByRole("button", { name: "Refazer busca" }).click();
+    expect((await requery).postDataJSON()).toEqual({ mode: "manual", filters: { maxPriceCents: 10_000_000 } });
+    await expect(page.getByRole("status")).toBeFocused();
+    await expect(dialog).toHaveCount(0);
+    await expect(price).toHaveValue("0,29");
+    await expect(page.getByRole("article")).toHaveCount(3);
+  });
+
+  test("rota GET valida, preserva ordem, rejeita lote parcial e evita cache", async ({ request }) => {
+    const url = (rev: string, ids: string[]) => `${versionsEndpoint}?revision=${rev}${ids.map(id => `&versionId=${id}`).join("")}`;
+    const examples = [
+      { path: url(revision, [sedan, sedanManual]), status: 200 },
+      { path: url(revision, [sedan, sedan]), status: 400 },
+      { path: url(revision, [sedan, sedanManual, "polo", "tera"]), status: 400 },
+      { path: url(revision, [sedan, "inexistente"]), status: 404 },
+      { path: url("rd-04-amostra-br-2", [sedan]), status: 409 },
+      { path: url(revision, [sedan]), origin: "http://127.0.0.1:3101", status: 503 },
+    ];
+    const samples = [];
+    for (const example of examples) {
+      const result = await request.get((example.origin ?? "") + example.path);
+      expect(result.status()).toBe(example.status);
+      expect(result.headers()["cache-control"]).toBe("no-store");
+      const { body } = versionResponse.parse({ http: result.status(), body: await result.json() });
+      if (body.status === "ok") expect(body.versions.map(version => version.versionId)).toEqual([sedan, sedanManual]);
+      samples.push({
+        request: `GET ${example.path}`, http: result.status(), headers: { "cache-control": result.headers()["cache-control"] },
+        body: body.status === "ok" ? { ...body, versions: body.versions.map(version => ({
+          ...version, markers: version.markers.filter(marker => marker.field === "consumption" && marker.fuel === "gasoline"),
+        })) } : body,
+      });
+    }
+    if (evidence) await writeFile(join(evidence, "exemplos-http.json"), JSON.stringify(samples, null, 2) + "\n");
+  });
 });
