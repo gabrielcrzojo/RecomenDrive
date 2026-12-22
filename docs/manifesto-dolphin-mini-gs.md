@@ -1,6 +1,6 @@
 # Dolphin Mini GS 2027 · manifesto da RD-13
 
-**Estado em 22/12/2026: revisão r04 pendente de aprovação.** O GLB de trabalho está custodiado fora do checkout. Seu vínculo com a ficha depende do aceite visual e da atribuição pelo mantenedor e da publicação na RD-14. [Issue #26](https://github.com/gabrielcrzojo/RecomenDrive/issues/26) · [Fluxo de produção](./producao-3d.md#fluxo-de-producao-e-aceite)
+**Revisão r04 aprovada em 22/12/2026.** O GLB aprovado está custodiado fora do checkout. A publicação e o vínculo com a ficha fazem parte da RD-14. [Issue #26](https://github.com/gabrielcrzojo/RecomenDrive/issues/26) · [Fluxo de produção](./producao-3d.md#fluxo-de-producao-e-aceite)
 
 | Campo | Registro |
 | --- | --- |
@@ -10,8 +10,11 @@
 | Original | `2024_byd_dolphin_mini.glb`, *2024 BYD Dolphin Mini*, por tonielpro520. SHA-256 `4e8ae61ae9837721820cb23972622ef310ff9d5216ffde232d67a94f1db4e7c0`. [Item](https://sketchfab.com/3d-models/2024-byd-dolphin-mini-c4a97baaadda487faa7ed90ecd1b057d) · [Metadados Sketchfab](https://api.sketchfab.com/v3/models/c4a97baaadda487faa7ed90ecd1b057d) |
 | Licença e crédito | CC BY 4.0, confirmada na API pública e no `asset.extras` do download. A revisão preserva título, autor, origem, licença e descrição das alterações em seus metadados. Texto para exibição: “Adaptado de 2024 BYD Dolphin Mini, por tonielpro520 (CC BY 4.0). RecomenDrive ajustou o exterior para representar o GS brasileiro 2027.” [Licença](https://creativecommons.org/licenses/by/4.0/) |
 | Componentes e referências | A ficha do Sketchfab e o GLB identificam tonielpro520 como autor. A descrição usa uma foto externa como referência, sem indicar outro autor para a malha ou os mapas embutidos. As fotos de comparação e os modelos Ddiaz foram consultados visualmente. O derivado elimina o mapa do pneu com inscrição incompatível e conserva dois mapas do original. Emblemas e inscrições representam o veículo e fazem parte da revisão de atribuição. [Fotos do GS](https://kikoautos.com.br/carros/byd/dolphin-mini-eletrico/2027/766185) · [Ficha BYD, p. 2](https://www.byd.com/material/__CN/byd-site/br/fichas-tecnicas-2026/update-13-07-2026/07-13-2026---ficha-txiunica/BYD_DolphinMini_V2.pdf#page=2) · [Ddiaz Design](https://sketchfab.com/3d-models/2024-volkswagen-polo-170-tsi-ec0f4dfd1ca84a859725e4002e9cf120) |
-| Candidato custodiado | `rd-13/candidatos/dolphin-mini-gs-r04.glb` na pasta local de artefatos da execução. Cena editável em `rd-13/trabalho/r03/dolphin-mini-gs.blend`. SHA-256 do GLB `a45edd9a0fc7523dad14671b53df455879b4388eb656c6087c377418df6fadbc`. |
-| Aceite | Pendente. O mantenedor deve revisar as capturas e o GLB, confirmar a fidelidade do GS e validar o crédito. Ao aprovar, registrar responsável, data e o SHA-256 exato. A RD-14 usa esse registro para conferir o binário recebido. |
+| Ativo custodiado | `rd-13/candidatos/dolphin-mini-gs-r04.glb` na pasta local de artefatos da execução. Cena editável em `rd-13/trabalho/r03/dolphin-mini-gs.blend`. [Aceite do mantenedor](#aceite) |
+
+## Aceite do mantenedor {#aceite}
+
+Em 22/12/2026, Gabriel (`gabrielcrzojo`) aprovou o visual e os créditos da revisão r04. O SHA-256 aprovado é `a45edd9a0fc7523dad14671b53df455879b4388eb656c6087c377418df6fadbc`, conferido no binário custodiado e nos registros de validação. A RD-14 usa esse hash para conferir o arquivo recebido. [Vistas aprovadas](/rd-13/vistas-r04.jpg) · [Inspeção Blender](/rd-13/inspecao-r04.json) · [Relatório Khronos](/rd-13/khronos-r04.json)
 
 ## Antes e depois
 
@@ -19,7 +22,7 @@
 | --- | ---: | ---: | --- |
 | Original conferido na RD-05 | 25.765.968 | 250.568 | 2 JPEG de 2.048² e 1 PNG de 512² |
 | Candidato r03 | 1.165.296 | 113.421 | 1 JPEG de 2.048² e 1 PNG de 512² |
-| **Candidato r04** | **1.167.412** | **113.907** | 1 JPEG de 2.048² e 1 PNG de 512² |
+| **r04 aprovada** | **1.167.412** | **113.907** | 1 JPEG de 2.048² e 1 PNG de 512² |
 | Limite do piloto | 4.000.000 | 120.000 | 2.048 px por dimensão |
 
 O candidato mantém **3,762 m de comprimento**, 0,48% abaixo dos 3,780 m da ficha. A largura medida com retrovisores é 1,947 m. A altura é 1,612 m até a ponta da antena. O piso dos quatro pneus ficou em Y = 0,000526 m no glTF. Os faróis ocupam Z positivo e as lanternas traseiras, Z negativo. A origem está no centro da projeção do veículo no piso. O arquivo abre com 25 instâncias de malha e 27 primitivas, sem animação, skins ou dependências de imagens e buffers externos. [Inspeção Blender](/rd-13/inspecao-r04.json) · [Estrutura e eixos decodificados](/rd-13/estrutura-r04.json)
