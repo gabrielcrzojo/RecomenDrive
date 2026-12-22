@@ -1,0 +1,67 @@
+{
+  "reference": "dolphin-mini-gs-malhas.glb",
+  "result": {
+    "dolphin-mini-gs-r03.glb": {
+      "sha256": "91ce6ea90d8c18f1943cc81ab74eb3833bb481f6b976c897bd5f7aadefe99f52",
+      "capo": {
+        "samples": 1071,
+        "skipped": 0,
+        "normal_difference_deg": {
+          "p50": 0.018559,
+          "p95": 1.987536,
+          "max": 4.947579
+        },
+        "surface_offset_mm": {
+          "p50": 0.014305,
+          "p95": 0.160575,
+          "max": 0.369906
+        }
+      },
+      "tampa": {
+        "samples": 1326,
+        "skipped": 0,
+        "normal_difference_deg": {
+          "p50": 0.011985,
+          "p95": 0.03511,
+          "max": 6.755998
+        },
+        "surface_offset_mm": {
+          "p50": 0.011086,
+          "p95": 0.026941,
+          "max": 0.205874
+        }
+      }
+    },
+    "dolphin-mini-gs-r04.glb": {
+      "sha256": "a45edd9a0fc7523dad14671b53df455879b4388eb656c6087c377418df6fadbc",
+      "capo": {
+        "samples": 1071,
+        "skipped": 0,
+        "normal_difference_deg": {
+          "p50": 0.012168,
+          "p95": 0.026751,
+          "max": 0.363565
+        },
+        "surface_offset_mm": {
+          "p50": 0.008583,
+          "p95": 0.022829,
+          "max": 0.03469
+        }
+      },
+      "tampa": {
+        "samples": 1326,
+        "skipped": 0,
+        "normal_difference_deg": {
+          "p50": 0.011407,
+          "p95": 0.024914,
+          "max": 0.092245
+        },
+        "surface_offset_mm": {
+          "p50": 0.010729,
+          "p95": 0.0256,
+          "max": 0.040412
+        }
+      }
+    }
+  }
+}

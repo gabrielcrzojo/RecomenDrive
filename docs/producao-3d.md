@@ -24,7 +24,7 @@ O contrato da RD-03 já oferece `media.kind: "glb"`, `versionId`, `sourceId`, UR
 | RD-13 | Normalizar e aprovar um piloto selecionado, com GLB, manifesto e evidência visual. |
 | RD-14 → RD-15 | Publicar pôster e GLB na Preview, vincular à ficha, testar rede, dispositivo móvel e fallback, e registrar as evidências. |
 
-[RD-04](https://github.com/gabrielcrzojo/RecomenDrive/issues/4) · [RD-05](https://github.com/gabrielcrzojo/RecomenDrive/issues/5) · [Planejamento](./planejamento.md)
+[RD-04](https://github.com/gabrielcrzojo/RecomenDrive/issues/4) · [RD-05](https://github.com/gabrielcrzojo/RecomenDrive/issues/5) · [Manifesto da RD-13](./manifesto-dolphin-mini-gs.md) · [Planejamento](./planejamento.md)
 
 ## Blender, Codex e MCP
 
