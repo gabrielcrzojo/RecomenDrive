@@ -8,6 +8,22 @@ O modelo registra identidade comercial, preço de tabela em centavos, medições
 
 A [amostra brasileira](./amostra-catalogo.md) registra a curadoria, a cobertura por campo, os IDs para triagem 3D e as evidências da revisão de teste.
 
+## Ampliação brasileira RD-11
+
+A [matriz da RD-11](./ampliacao-rd-11.md) registra as fontes, as lacunas e os casos de busca da revisão `rd-11-br-1`. O lote incremental pressupõe `rd-04-amostra-br-2` como revisão publicada. Use um PostgreSQL 17 isolado para evitar que o importador incorpore registros de outra publicação.
+
+1. Em banco vazio, defina `DATABASE_URL_UNPOOLED` e [carregue a amostra RD-04](./amostra-catalogo.md#validacao-da-revisao). Guarde a exportação inicial da revisão.
+2. Confira que a exportação sem `--revision` indica `rd-04-amostra-br-2` e que contém quatro modelos e seis versões ativas. Rode o dry-run abaixo. Prossiga quando retornar `valid` com `publishedRevision: "rd-04-amostra-br-2"`.
+3. Publique e exporte a ampliação. Repetir o mesmo lote e ID retorna `unchanged`. Para publicar conteúdo diferente, use um novo ID. Após erro, confira o ponteiro com a exportação da revisão atual.
+
+```sh
+pnpm catalog:import data/curadoria/ampliacao-rd-11.json --revision rd-11-br-1 --dry-run
+pnpm catalog:import data/curadoria/ampliacao-rd-11.json --revision rd-11-br-1
+pnpm --silent catalog:export --revision rd-11-br-1 > /tmp/rd-11-br-1.json
+```
+
+O preço nacional selecionado usa `region: "BR"`. A leitura também aceita o registro nacional sem região das revisões antigas. Se houver os dois na mesma revisão, a leitura usa `BR` uma única vez. Preço regional, FIPE e oferta ficam fora do filtro de orçamento.
+
 ## Verificação
 
 `pnpm test:catalog` roda contra um banco PostgreSQL 17 vazio criado pela suíte. O teste usa a mesma interface de linha de comando da manutenção e verifica estes cenários.

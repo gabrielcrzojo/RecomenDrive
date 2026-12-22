@@ -86,14 +86,21 @@ export function catalogSearch(db: Pick<NodePgDatabase, "execute">): SearchCatalo
     if (!publication) throw new Error("Catálogo sem revisão publicada");
     const revision = publication.revision_id;
     const { rows } = await db.execute<Row>(sql`
-      WITH evidence AS (
+      WITH national_prices AS (
+        SELECT DISTINCT ON (version_id) id
+        FROM catalog_evidence
+        WHERE revision_id = ${revision} AND field = 'price' AND price_type = 'list'
+          AND selected AND review_status = 'verified'
+          AND (lower(region) = 'br' OR region IS NULL)
+        ORDER BY version_id, region NULLS LAST
+      ), evidence AS (
         SELECT e.version_id, e.field, e.cycle, e.value_state,
           jsonb_build_object('state', e.value_state, 'value', coalesce(to_jsonb(e.amount_cents), e.normalized_value),
             'date', e.reference_date, 'source', jsonb_build_object('id', s.id, 'url', s.url),
             'unit', e.normalized_unit, 'fuel', e.fuel, 'protocol', e.protocol) AS fact
         FROM catalog_evidence e JOIN catalog_sources s ON (s.revision_id,s.id) = (e.revision_id,e.source_id)
         WHERE e.revision_id = ${revision} AND e.selected AND e.review_status = 'verified'
-          AND (e.field <> 'price' OR (e.price_type = 'list' AND e.region IS NULL))
+          AND (e.field <> 'price' OR e.id IN (SELECT id FROM national_prices))
       ), summaries AS (
         SELECT version_id, jsonb_object_agg(field,fact) FILTER (WHERE field NOT IN ('range','consumption')) AS facts,
           jsonb_agg(fact) FILTER (WHERE field = 'consumption' AND cycle = 'city' AND value_state = 'known') AS city,
