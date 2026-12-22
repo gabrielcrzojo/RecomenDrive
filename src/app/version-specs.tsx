@@ -2,6 +2,7 @@ import { useId, type ReactNode } from "react";
 import { energyGroups } from "../versions/comparison";
 import type { MarkerField, VersionDetails, VersionMarker } from "../versions/contract";
 import { brl } from "./filter-fields";
+import { VehicleViewer } from "./vehicle-viewer";
 
 const markerLabels: Record<MarkerField, string> = {
   power: "Potência", top_speed: "Velocidade máxima", zero_to_hundred: "Aceleração de 0 a 100 km/h",
@@ -118,7 +119,8 @@ export function VersionSpecs({ versions }: { versions: VersionDetails[] }) {
         <p className="muted">{priceLocation}</p>
       </>) },
     ]} />
-    {!multiple && <div className="version-media muted">Mídia do veículo</div>}
+    {!multiple && <VehicleViewer key={versions[0].versionId} name={`${versions[0].make} ${versions[0].model} ${versions[0].trim} ${versions[0].modelYear}`}
+      media={versions[0].media} />}
     <SpecsTable title="Desempenho" versions={versions} rows={(["power", "top_speed", "zero_to_hundred"] as const).map(field => fieldRow(field))} />
     <SpecsTable title="Economia" versions={versions} rows={[...energyRows("consumption"), ...energyRows("range")]} />
     <SpecsTable title="Espaço" versions={versions}

@@ -9,6 +9,7 @@ import { parseBatch, type CatalogRecords } from "../src/server/catalog/contract.
 import { exportCatalog, importCatalog } from "../src/server/catalog/repository.ts";
 import { catalogSearch } from "../src/server/catalog/search.ts";
 import { catalogVersionDetails } from "../src/server/catalog/versions.ts";
+import { dolphinMini, showroomBatch, showroomPath } from "../src/server/catalog/showroom-manifest.ts";
 import type { Filters } from "../src/recommendations/contract.ts";
 import { evaluate } from "../src/recommendations/evaluate.ts";
 import { mockInterpreter } from "../src/recommendations/mock.ts";
@@ -86,6 +87,60 @@ test("amostra RD-04: modos, ranking global, fonte do porta-malas e cobertura", a
 });
 
 const sedanAutomatic = "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at";
+
+test("RD-14: publica e retira vínculos 3D apenas na ficha e na revisão correspondentes", async t => {
+  const { db } = await database(t);
+  const previousEnvironment = { VERCEL_ENV: process.env.VERCEL_ENV, RD14_BLOB_ORIGIN: process.env.RD14_BLOB_ORIGIN };
+  t.after(() => {
+    for (const [key, value] of Object.entries(previousEnvironment)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  const origin = "https://rd14test.public.blob.vercel-storage.com";
+  process.env.VERCEL_ENV = "preview";
+  process.env.RD14_BLOB_ORIGIN = origin;
+  for (const [file, revision] of [
+    ["data/curadoria/amostra-br-2026-2027.json", "rd-04-amostra-br-2"],
+    ["data/curadoria/ampliacao-rd-11.json", "rd-11-br-1"],
+  ]) await importCatalog(db, file, revision, await batch(file), false);
+
+  const file = "showroom-rd14.json";
+  const lot = showroomBatch(origin);
+  const [cover, model] = lot.media;
+  const gl = "byd-dolphin-mini-g1-2027-gl-30-08-kwh";
+  const { versionId } = dolphinMini;
+  const read = async (revision: string, versionIds: string[] = [versionId]) => {
+    const response = await catalogVersionDetails(db, { revision, versionIds });
+    assert.equal(response.status, "ok");
+    return response.versions;
+  };
+  const publish = (revision: string, media: CatalogRecords["media"], dryRun = false) =>
+    importCatalog(db, file, revision, parseBatch(file, { ...lot, media }), dryRun);
+
+  await publish("rd-14-sem-aceite", [cover, { ...model, url: model.url.replace(dolphinMini.glb.sha256, "a".repeat(64)) }]);
+  assert.equal((await read("rd-14-sem-aceite"))[0].media?.showroom, undefined);
+  assert.equal((await read("rd-14-sem-aceite"))[0].media?.images[0].url, cover.url);
+  assert.equal((await publish("rd-14-preview-1", lot.media, true)).status, "valid");
+  assert.equal((await exportCatalog(db))?.revision.id, "rd-14-sem-aceite");
+  assert.equal((await publish("rd-14-preview-1", lot.media)).status, "published");
+  const current = await exportCatalog(db);
+  await publish("rd-14-preview-1", lot.media);
+  assert.deepEqual(await exportCatalog(db), current);
+  assert.deepEqual(current?.media, lot.media);
+  assert.equal((await read("rd-14-preview-1"))[0].media?.showroom?.url, origin + showroomPath(dolphinMini.glb));
+  assert.equal((await read("rd-14-preview-1", [gl]))[0].media, undefined);
+  assert.ok((await read("rd-14-preview-1", [versionId, gl])).every(v => !v.media));
+  process.env.VERCEL_ENV = "production";
+  assert.equal((await read("rd-14-preview-1"))[0].media, undefined);
+  process.env.VERCEL_ENV = "preview";
+
+  await publish("rd-14-retirada-1", [{ ...model, active: false }]);
+  assert.equal((await read("rd-14-retirada-1"))[0].media?.showroom, undefined);
+  assert.equal((await read("rd-14-retirada-1"))[0].media?.images[0].url, cover.url);
+  assert.deepEqual(await exportCatalog(db, "rd-14-preview-1"), current);
+});
+
 const rd11Cases: Array<{ name: string; filters: Filters; ids: string[] }> = [
   { name: "hatch", filters: { bodyType: "hatchback", transmission: "manual", maxPriceCents: 10_000_000, minSeats: 5 },
     ids: ["fiat-mobi-g1-2026-10-m5-like", "fiat-argo-g1-2026-10-m5-drive", "hyundai-hb20-g2-2027-10-m5-comfort"] },

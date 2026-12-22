@@ -59,6 +59,17 @@ const marker = z.strictObject({
   return item.value > 0;
 });
 
+const mediaCredits = z.strictObject({
+  title: label, author: label, sourceUrl: catalogUrl,
+  license: label, licenseUrl: catalogUrl, changes: label, differences: label,
+});
+
+const versionMedia = z.strictObject({
+  images: z.array(z.strictObject({ url: catalogUrl, kind: z.enum(["cover", "photo"]), credits: mediaCredits.optional() })).min(1),
+  showroom: z.strictObject({ url: catalogUrl, credits: mediaCredits, decoder: z.literal("draco").optional() }).optional(),
+});
+export type VersionMedia = z.infer<typeof versionMedia>;
+
 const version = z.strictObject({
   versionId: catalogId,
   name: label,
@@ -72,6 +83,7 @@ const version = z.strictObject({
   price: resultPrice.extend({ amountCents: resultPrice.shape.amountCents.positive() }),
   priceLocation: label,
   markers: z.array(marker).refine(items => new Set(items.map(item => item.id)).size === items.length),
+  media: versionMedia.optional(),
 });
 
 export type VersionDetails = z.infer<typeof version>;
