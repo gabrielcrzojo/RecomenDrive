@@ -2,7 +2,7 @@
 
 [Planejamento](./planejamento.md) · [Catálogo](./catalogo.md) · [Diário](./diario.md) · [Contribuição](./contribuicao.md)
 
-[Produção 3D automotiva](./producao-3d.md) · [Triagem do piloto 3D](./triagem-piloto-3d.md)
+[Produção 3D automotiva](./producao-3d.md) · [Triagem do piloto 3D](./triagem-piloto-3d.md) · [Manifesto do Dolphin Mini GS](./manifesto-dolphin-mini-gs.md)
 
 [Amostra brasileira do catálogo](./amostra-catalogo.md) · [Ampliação brasileira do catálogo](./ampliacao-rd-11.md) · [Contrato de busca](./contrato-busca.md)
 

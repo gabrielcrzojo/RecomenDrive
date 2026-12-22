@@ -1,0 +1,42 @@
+{
+  "file": "dolphin-mini-gs-r03.glb",
+  "sha256": "91ce6ea90d8c18f1943cc81ab74eb3833bb481f6b976c897bd5f7aadefe99f52",
+  "bytes": 1165296,
+  "blender": "5.3.0",
+  "mesh_instances": 25,
+  "triangles": 113421,
+  "bounds_min_xyz": [
+    -0.9733369946479797,
+    -1.8810299634933472,
+    0.0005259999888949096
+  ],
+  "bounds_max_xyz": [
+    0.9733360409736633,
+    1.8810299634933472,
+    1.6129850149154663
+  ],
+  "size_xyz": [
+    1.946673035621643,
+    3.7620599269866943,
+    1.6124590635299683
+  ],
+  "materials": 23,
+  "images": [
+    {
+      "name": "Image_0",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_1",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true
+    }
+  ]
+}
