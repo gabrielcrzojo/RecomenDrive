@@ -1,0 +1,59 @@
+{
+  "sha256": "a45edd9a0fc7523dad14671b53df455879b4388eb656c6087c377418df6fadbc",
+  "bytes": 1167412,
+  "asset": {
+    "generator": "glTF-Transform v4.3.0",
+    "version": "2.0",
+    "copyright": "2024 BYD Dolphin Mini by tonielpro520, CC BY 4.0",
+    "extras": {
+      "title": "2024 BYD Dolphin Mini",
+      "author": "tonielpro520 (https://sketchfab.com/tonielpro520)",
+      "source": "https://sketchfab.com/3d-models/2024-byd-dolphin-mini-c4a97baaadda487faa7ed90ecd1b057d",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "RecomenDrive RD-13: exterior para o GS brasileiro, materiais, rodas e fechamento. Capô e tampa preservados na otimização."
+    }
+  },
+  "buffers": [
+    {
+      "byteLength": 1143931
+    }
+  ],
+  "images": [
+    {
+      "name": "Image_0",
+      "bufferView": 0,
+      "mimeType": "image/jpeg",
+      "embedded": true
+    },
+    {
+      "name": "Image_1",
+      "bufferView": 1,
+      "mimeType": "image/png",
+      "embedded": true
+    }
+  ],
+  "animations": 0,
+  "skins": 0,
+  "extensionsUsed": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_clearcoat"
+  ],
+  "extensionsRequired": [
+    "KHR_draco_mesh_compression"
+  ],
+  "primitiveCount": 27,
+  "floorY": {
+    "X+/Z-": 0.0005259999888949096,
+    "X-/Z-": 0.0005259999888949096,
+    "X-/Z+": 0.0005259999888949096,
+    "X+/Z+": 0.0005259999888949096
+  },
+  "lensesZ": [
+    1.4009491205215454,
+    1.710478663444519
+  ],
+  "tailZ": [
+    -1.7529586553573608,
+    -1.3166205883026123
+  ]
+}

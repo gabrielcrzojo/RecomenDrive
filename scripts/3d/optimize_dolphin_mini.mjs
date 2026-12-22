@@ -51,11 +51,40 @@ const profiles = new Map([
   ["Carro_Freio", { ratio: 0.35, error: 0.0020 }],
   ["Carro_Freio_Disco", { ratio: 0.50, error: 0.0015 }],
 ]);
-// Reserve more geometry where continuous strip lights cross the hood,
-// the hatch or the front and rear painted bumper corners.
+// Use a lower simplification error on painted edges and bumper corners.
 const paintedPanels = new Set([
   "Object_33", "Object_35", "Object_38", "Object_39", "Object_40", "Object_49",
 ]);
+
+// The source batches each panel with other painted components. In the
+// normalized GLB coordinates, these bounds isolate the complete hood and hatch.
+const reflectionPanels = new Map([
+  ["Object_35", { name: "capô", halfWidth: 0.79, longitudinalSign: 1, nearZ: 1.06, triangles: 2156 }],
+  ["Object_39", { name: "tampa traseira", halfWidth: 0.58, longitudinalSign: -1, nearZ: 1.63, triangles: 1688 }],
+]);
+
+function lockPanelVertices(positions, panel) {
+  const locks = new Uint8Array(positions.length / 3);
+  for (let vertex = 0; vertex < locks.length; vertex += 1) {
+    const offset = vertex * 3;
+    if (Math.abs(positions[offset]) < panel.halfWidth
+        && panel.longitudinalSign * positions[offset + 2] > panel.nearZ) {
+      locks[vertex] = 1;
+    }
+  }
+  return locks;
+}
+
+function countLockedTriangles(indices, locks) {
+  let count = 0;
+  for (let offset = 0; offset < indices.length; offset += 3) {
+    if (locks[indices[offset]] && locks[indices[offset + 1]] && locks[indices[offset + 2]]) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
 const measurements = [];
 for (const node of meshNodes) {
   for (const primitive of node.getMesh().listPrimitives()) {
@@ -88,14 +117,26 @@ for (const node of meshNodes) {
       || finish.getEmissiveTexture();
     const flags = ["LockBorder", "ErrorAbsolute"];
     if (!textured) flags.push("Permissive");
+    const sourceIndices = new Uint32Array(indices.getArray());
+    const panel = reflectionPanels.get(node.getName());
+    const locks = panel ? lockPanelVertices(positions, panel) : null;
+    if (panel && countLockedTriangles(sourceIndices, locks) !== panel.triangles) {
+      throw new Error(`A malha de origem do ${panel.name} diverge do inventário da RD-13.`);
+    }
     const [simplified, error] = MeshoptSimplifier.simplifyWithAttributes(
-      new Uint32Array(indices.getArray()), positions, 3, attributes, weights.length,
-      weights, null, 3 * Math.ceil(before * profile.ratio), profile.error,
+      sourceIndices, positions, 3, attributes, weights.length,
+      weights, locks, 3 * Math.ceil(before * profile.ratio), profile.error,
       flags,
     );
+    if (panel && countLockedTriangles(simplified, locks) !== panel.triangles) {
+      throw new Error(`A simplificação alterou a contagem de triângulos do ${panel.name}.`);
+    }
     indices.setArray(simplified);
     compactPrimitive(primitive);
-    measurements.push({ node: node.getName(), material, before, after: simplified.length / 3, error });
+    measurements.push({
+      node: node.getName(), material, before, after: simplified.length / 3, error,
+      ...(panel && { preservedPanel: panel.name, lockedTriangles: panel.triangles }),
+    });
   }
 }
 
@@ -123,7 +164,7 @@ root.getAsset().extras = {
   author: "tonielpro520 (https://sketchfab.com/tonielpro520)",
   source: "https://sketchfab.com/3d-models/2024-byd-dolphin-mini-c4a97baaadda487faa7ed90ecd1b057d",
   license: "https://creativecommons.org/licenses/by/4.0/",
-  changes: "RecomenDrive RD-13: exterior para o GS brasileiro, materiais, rodas, fechamento e otimização.",
+  changes: "RecomenDrive RD-13: exterior para o GS brasileiro, materiais, rodas e fechamento. Capô e tampa preservados na otimização.",
 };
 
 const bytes = await io.writeBinary(document);

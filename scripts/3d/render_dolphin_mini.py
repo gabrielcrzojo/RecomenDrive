@@ -23,9 +23,10 @@ def area(name, position, target, power, width, length, color):
     bpy.context.collection.objects.link(obj)
     obj.location = position
     aim(obj, target)
+    return obj
 
 
-def capture(source, output, orbit):
+def capture(source, output, orbit, panels_only):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if bpy.ops.import_scene.gltf(filepath=str(source)) != {"FINISHED"}:
         raise RuntimeError("Não foi possível reimportar o GLB para renderização.")
@@ -74,6 +75,22 @@ def capture(source, output, orbit):
         scene.render.filepath = str(output / f"{name}.jpg")
         bpy.ops.render.render(write_still=True)
 
+    if panels_only:
+        for light in bpy.data.lights:
+            light.energy *= 0.4
+        hood = (0, -1.42, 0.86)
+        strip = area("Faixa de inspeção do capô", (0, 0, 2.50), hood,
+                     560, 2.45, 0.20, (1, 1, 1))
+        view("09-capo", (0, -4.1, 2.60), hood, 1.86, 1200, 680)
+        view("10-capo-obliquo", (1.35, -4.0, 2.0), hood, 1.86, 1200, 680)
+        bpy.data.objects.remove(strip, do_unlink=True)
+        hatch = (0, 1.75, 0.91)
+        area("Faixa de inspeção da tampa", (0, 3.35, 2.28), hatch,
+             490, 2.50, 0.18, (1, 1, 1))
+        view("11-tampa", (0, 4.6, 1.24), hatch, 1.80, 1200, 680)
+        view("12-tampa-obliqua", (1.40, 4.4, 1.52), hatch, 1.80, 1200, 680)
+        return
+
     view("01-frente", (0, -7, 0.80), center, 4.45)
     view("02-lateral", (7, 0, 0.80), center, 4.45)
     view("03-traseira", (0, 7, 0.80), center, 4.45)
@@ -94,4 +111,5 @@ def capture(source, output, orbit):
 if __name__ == "__main__":
     arguments = sys.argv[sys.argv.index("--") + 1:]
     source, directory = map(Path, arguments[:2])
-    capture(source.resolve(), directory.resolve(), "--orbit" in arguments[2:])
+    capture(source.resolve(), directory.resolve(), "--orbit" in arguments[2:],
+            "--panels-only" in arguments[2:])
