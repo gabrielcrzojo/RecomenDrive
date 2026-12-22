@@ -78,7 +78,7 @@ export function VersionPanel({ dialog, revision, selected, onClose, onRemove, on
       {comparing && <ul className="version-selection" aria-label="Versões na comparação">
         {selected.map(version => <li key={version.versionId}>
           <span>{version.name} · {version.modelYear}</span>
-          <button className="secondary" aria-label={`Remover ${version.name}`} onClick={() => {
+          <button className="secondary" aria-label={`Remover ${version.name} · ano-modelo ${version.modelYear}`} onClick={() => {
             closeButton.current?.focus();
             onRemove(version.versionId);
           }}>Remover</button>

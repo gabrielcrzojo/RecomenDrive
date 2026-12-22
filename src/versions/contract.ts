@@ -70,6 +70,7 @@ const version = z.strictObject({
   transmission: label,
   trim: label,
   price: resultPrice.extend({ amountCents: resultPrice.shape.amountCents.positive() }),
+  priceLocation: label,
   markers: z.array(marker).refine(items => new Set(items.map(item => item.id)).size === items.length),
 });
 

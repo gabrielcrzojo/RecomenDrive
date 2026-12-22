@@ -35,7 +35,7 @@ export function Results({ answer, onSearchAgain }: { answer: CatalogAnswer; onSe
       <h4>Por que apareceu</h4>
       <ul>{r.reasons.map((reason, i) => <li key={i}>{reason.text} <a href={reason.source.url}>Fonte</a></li>)}</ul>
       <div className="actions">
-        <button type="button" className="secondary" aria-haspopup="dialog" aria-label={`Ver ficha de ${r.name}`}
+        <button type="button" className="secondary" aria-haspopup="dialog" aria-label={`Ver ficha de ${r.name} · ano-modelo ${r.modelYear}`}
           onClick={event => {
             opener.current = event.currentTarget;
             setPanel([r]);
@@ -45,7 +45,7 @@ export function Results({ answer, onSearchAgain }: { answer: CatalogAnswer; onSe
         <input type="checkbox" ref={element => {
           if (element) checkboxes.current.set(r.versionId, element);
           else checkboxes.current.delete(r.versionId);
-        }} checked={selectedIds.includes(r.versionId)} aria-label={`Selecionar ${r.name} para comparar`}
+        }} checked={selectedIds.includes(r.versionId)} aria-label={`Selecionar ${r.name} · ano-modelo ${r.modelYear} para comparar`}
           onChange={event => {
             const checked = event.currentTarget.checked;
             setSelectedIds(ids => checked ? [...ids, r.versionId] : ids.filter(id => id !== r.versionId));

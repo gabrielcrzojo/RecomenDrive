@@ -12,6 +12,7 @@ import { catalogVersionDetails } from "../src/server/catalog/versions.ts";
 import type { Filters } from "../src/recommendations/contract.ts";
 import { evaluate } from "../src/recommendations/evaluate.ts";
 import { mockInterpreter } from "../src/recommendations/mock.ts";
+import { markerFields } from "../src/versions/contract.ts";
 
 async function database(t: TestContext) {
   const url = new URL(process.env.TEST_DATABASE_URL!);
@@ -144,6 +145,7 @@ test("RD-11: ampliação isolada, preços nacionais e buscas manuais", async t =
   assert.deepEqual(await exportCatalog(db), published);
   assert.deepEqual(await exportCatalog(db, baseline), original);
 
+  const fields = new Set<string>(markerFields);
   for (const { name, filters, ids } of rd11Cases) {
     const response = await evaluate(Buffer.from(JSON.stringify({ mode: "manual", filters })), mockInterpreter, search);
     assert.equal(response.http, 200, name);
@@ -163,17 +165,21 @@ test("RD-11: ampliação isolada, preços nacionais e buscas manuais", async t =
     assert.deepEqual(details.versions.map(version => version.versionId), [...ids].reverse(), name);
     assert.deepEqual(details.versions.map(version => version.price), response.body.results.map(result => result.price).reverse(), name);
     for (const version of details.versions) {
+      assert.equal(version.priceLocation, national.find(item => item.versionId === version.versionId)?.location, name);
       const selected: CatalogRecords["evidence"] = published.evidence.filter(item =>
-        item.versionId === version.versionId && item.selected && item.field !== "price");
+        item.versionId === version.versionId && item.selected && item.reviewStatus === "verified" && fields.has(item.field));
+      assert.deepEqual(new Set(version.markers.map(marker => marker.id)), new Set(selected.map(item => item.id)), name);
       for (const marker of version.markers) {
         const evidence = selected.find(item => item.id === marker.id);
-        assert.ok(evidence && evidence.reviewStatus === "verified");
+        assert.ok(evidence);
         assert.deepEqual([marker.value, marker.state, marker.unit, marker.condition, marker.method, marker.fuel, marker.cycle, marker.protocol],
           [evidence.normalizedValue, evidence.valueState, evidence.normalizedUnit, evidence.condition, evidence.methodology,
             evidence.fuel, evidence.cycle, evidence.protocol]);
+        const source: CatalogRecords["sources"][number] | undefined = published.sources.find(item => item.id === evidence.sourceId);
+        assert.ok(source);
+        assert.deepEqual(marker.source, { id: source.id, url: source.url, title: source.title, publisher: source.publisher });
+        assert.equal(marker.location, evidence.location);
       }
-      assert.equal(version.markers.filter(marker => marker.field === "consumption").length,
-        selected.filter(item => item.field === "consumption").length);
     }
   }
 });

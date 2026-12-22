@@ -41,22 +41,20 @@ button:disabled { opacity: .55; cursor: default; filter: none; }
 .compare-check input { flex: none; }
 .compare-actions { align-items: center; }
 .version-panel {
-  width: min(68rem, calc(100% - 1rem));
+  width: 68rem;
+  max-width: calc(100% - 1rem);
   max-height: calc(100dvh - 1rem);
   margin: auto;
   border: 1px solid var(--line);
   border-radius: .8rem;
   color: inherit;
   background: white;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scroll-padding-block: 8rem 1rem;
+  overflow: clip;
 }
+.version-panel[open] { display: flex; flex-direction: column; }
 .version-panel::backdrop { background: rgb(25 45 51 / .55); }
 .version-panel-header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
+  flex: none;
   display: flex;
   align-items: start;
   justify-content: space-between;
@@ -67,8 +65,13 @@ button:disabled { opacity: .55; cursor: default; filter: none; }
 }
 .version-panel-header h2 { margin-bottom: .25rem; }
 .version-panel-header button { flex: none; }
-.version-panel-body { padding: clamp(.85rem, 3vw, 1.5rem); }
-.version-panel-body .feedback:empty { margin: 0; }
+.version-panel-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 1rem;
+  padding: clamp(.85rem, 3vw, 1.5rem);
+}
 .version-selection { list-style: none; padding: 0; margin-bottom: 1.25rem; }
 .version-selection li {
   display: flex;
@@ -97,7 +100,7 @@ button:disabled { opacity: .55; cursor: default; filter: none; }
 .spec-table th { background: #eef6f2; }
 .spec-note { display: block; margin-top: .3rem; color: #4f625c; font-size: .9rem; font-weight: 400; }
 .spec-value + .spec-value { margin-top: .5rem; }
-.spec-mobile-version { display: none; }
+.spec-cell-context { display: none; }
 @media (max-width: 43rem) {
   .spec-table, .spec-table tbody, .spec-table tr, .spec-table th, .spec-table td { display: block; }
   .spec-table thead {
@@ -109,5 +112,5 @@ button:disabled { opacity: .55; cursor: default; filter: none; }
   }
   .spec-table tr { margin-bottom: .65rem; }
   .spec-table td { border-top: 0; }
-  .spec-mobile-version { display: block; margin-bottom: .25rem; color: #4f625c; font-size: .9rem; }
+  .spec-cell-context { display: block; margin-bottom: .25rem; color: #4f625c; font-size: .9rem; }
 }

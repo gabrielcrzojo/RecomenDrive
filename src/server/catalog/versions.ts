@@ -18,6 +18,7 @@ export async function catalogVersionDetails(db: Pick<NodePgDatabase, "execute">,
       'engine', v.engine, 'transmission', v.transmission, 'trim', v.trim,
       'price', jsonb_build_object('amountCents', price.amount_cents, 'referenceDate', price.reference_date,
         'region', 'BR', 'source', jsonb_build_object('id', ps.id, 'url', ps.url)),
+      'priceLocation', price.location,
       'markers', coalesce(markers.items, '[]'::jsonb)
     ) END AS detail
     FROM publication p

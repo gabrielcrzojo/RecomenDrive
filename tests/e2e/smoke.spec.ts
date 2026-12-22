@@ -293,15 +293,16 @@ test.describe("fichas e comparação com a RD-11", () => {
 
   async function narrowPanel(dialog: Locator) {
     expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    expect(await dialog.locator(".version-panel-body").evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     await expect(dialog.getByRole("rowheader", { name: "Porta-malas (L)", exact: true })).toHaveCount(1);
     await expect(dialog.getByRole("rowheader", { name: "Carga útil (kg)", exact: true })).toHaveCount(1);
   }
 
-  async function captureComparison(dialog: Locator, name: string) {
-    if (!evidence) return;
+  async function inspectComparisonPrices(dialog: Locator, name: string) {
     await dialog.getByRole("rowheader", { name: "Preço de tabela", exact: true })
       .evaluate(cell => cell.scrollIntoView({ block: "start" }));
-    await dialog.screenshot({ path: join(evidence, name) });
+    await expect(dialog.getByRole("button", { name: "Fechar", exact: true })).toBeInViewport({ ratio: 1 });
+    if (evidence) await dialog.screenshot({ path: join(evidence, name) });
   }
 
   test("ficha e comparação de duas ou três versões por teclado em 320 px", async ({ page, context }) => {
@@ -333,6 +334,7 @@ test.describe("fichas e comparação com a RD-11", () => {
     await expect(cards).toHaveCount(1);
 
     const profile = cards.first().getByRole("button", { name: /^Ver ficha/ });
+    await expect(profile).toHaveAccessibleName(/ano-modelo 2026/);
     const source = await cards.first().getByRole("link", { name: "Consultar fonte do preço" }).getAttribute("href");
     await tabTo(page, profile);
     await page.keyboard.press("Enter");
@@ -340,17 +342,22 @@ test.describe("fichas e comparação com a RD-11", () => {
     const panelLink = dialog.getByRole("link", { name: /^Consultar fonte do preço de / });
     await expect(panelLink).toHaveAttribute("href", source!);
     await expect(dialog.getByText("R$ 121.190,00")).toBeVisible();
+    await expect(dialog.getByText("p. 10, PREÇO NACIONAL, linha 5A69HT R8B")).toBeVisible();
+    await expect(dialog.getByRole("row", { name: "Autonomia Indisponível", exact: true })).toBeVisible();
     await narrowPanel(dialog);
     if (evidence) await dialog.screenshot({ path: join(evidence, "ficha-320.png") });
 
     await context.route(source!.split("#")[0], route => route.fulfill({ body: "Fonte de teste", contentType: "text/plain" }));
     await tabTo(page, panelLink);
+    await expect(panelLink).toBeInViewport({ ratio: 1 });
+    await expect(dialog.getByRole("button", { name: "Fechar", exact: true })).toBeInViewport({ ratio: 1 });
     const popup = page.waitForEvent("popup");
     await page.keyboard.press("Enter");
     const sourcePage = await popup;
     await expect(sourcePage).toHaveURL(source!);
     await sourcePage.close();
     await expect(dialog).toBeVisible();
+    await expect(panelLink).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(profile).toBeFocused();
     await expect(price).toHaveValue("121.190,00");
@@ -378,8 +385,14 @@ test.describe("fichas e comparação com a RD-11", () => {
     await expect(priceSources.nth(1)).toHaveAccessibleName(/Turbo AT/);
     await expect(priceSources.nth(0)).toHaveAttribute("href", sourceUrls[0]!);
     await expect(priceSources.nth(1)).toHaveAttribute("href", sourceUrls[1]!);
+    const priceCells = dialog.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Preço de tabela", exact: true }) })
+      .getByRole("cell");
+    await expect(priceCells.nth(0)).toContainText("p. 9, PREÇO NACIONAL, linha 5A69AT R8A");
+    await expect(priceCells.nth(1)).toContainText("p. 10, PREÇO NACIONAL, linha 5A69HT R8B");
+    expect(await priceCells.nth(1).evaluate(cell => (cell.getAttribute("headers") ?? "").split(" ")
+      .map(id => document.getElementById(id)?.getAttribute("scope")))).toEqual(["row", "col"]);
     await narrowPanel(dialog);
-    await captureComparison(dialog, "comparacao-2-320.png");
+    await inspectComparisonPrices(dialog, "comparacao-2-320.png");
     await tabTo(page, remove.last());
     await page.keyboard.press("Enter");
     await expect(dialog).toHaveCount(0);
@@ -411,7 +424,7 @@ test.describe("fichas e comparação com a RD-11", () => {
     await expect(dialog.getByRole("button", { name: /Remover .*(Mobi|Argo|HB20)/ })).toHaveCount(3);
     await expect(dialog.getByRole("link", { name: /^Consultar fonte do preço de / })).toHaveCount(3);
     await narrowPanel(dialog);
-    await captureComparison(dialog, "comparacao-3-320.png");
+    await inspectComparisonPrices(dialog, "comparacao-3-320.png");
     await page.keyboard.press("Escape");
     await expect(compare).toBeFocused();
     await tabTo(page, submit);
@@ -457,7 +470,7 @@ test.describe("fichas e comparação com a RD-11", () => {
       const row = economy.getByRole("row").filter({ has: page.getByRole("rowheader", { name: new RegExp(`Consumo .*${cycle}`) }) });
       await expect(row).toContainText(value);
       await expect(row).toContainText("Comparação direta suspensa por diferença de ciclo");
-      await expect(row.getByRole("link", { name: /^Fonte de Consumo de / })).toBeVisible();
+      await expect(row.getByRole("link", { name: new RegExp(`^Fonte de Consumo · Gasolina · ${cycle}`) })).toBeVisible();
     }
   });
 

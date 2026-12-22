@@ -27,7 +27,7 @@ const measurement = {
 const profile = (versionId: string, markers: VersionMarker[]) => ({
   versionId, name: versionId, make: "Marca", model: "Modelo", modelYear: 2026, generation: "G1", engine: "1.0",
   transmission: "Manual", trim: "Base", price: { amountCents: 10_000_000, referenceDate: "2026-01-01",
-    region: "BR" as const, source: { id: source.id, url: source.url } }, markers,
+    region: "BR" as const, source: { id: source.id, url: source.url } }, priceLocation: "p. 1", markers,
 });
 
 test("agrupa só medições com combustível, ciclo, unidade e protocolo compatíveis", () => {
@@ -48,6 +48,21 @@ test("agrupa só medições com combustível, ciclo, unidade e protocolo compat�
   ]);
   assert.deepEqual([...groups[0].byVersion.keys()], ["primeira", "segunda"]);
   assert.equal(energyGroups([first, profile("segunda", [])], "consumption").every(group => !group.comparable), true);
+});
+
+test("normaliza grafias do protocolo sem perder a grafia de cada medição", () => {
+  const protocol = "Ensaio Padrão 2026";
+  const decomposed = protocol.toUpperCase().normalize("NFD");
+  const groups = energyGroups([
+    profile("primeira", [{ ...measurement, protocol }]),
+    profile("segunda", [{ ...measurement, protocol: decomposed }]),
+    profile("terceira", [{ ...measurement, protocol: "Ensaio Padrão 2025" }]),
+  ], "consumption");
+  assert.equal(groups.length, 2);
+  assert.deepEqual(groups.map(({ comparable, differences }) => [comparable, differences]),
+    [[true, ["protocolo"]], [false, ["protocolo"]]]);
+  assert.equal(groups[0].byVersion.get("primeira")?.[0].protocol, protocol);
+  assert.equal(groups[0].byVersion.get("segunda")?.[0].protocol, decomposed);
 });
 
 test("valida unidades e estado sem confundir false, zero e ausência", () => {

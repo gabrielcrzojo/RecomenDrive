@@ -23,15 +23,18 @@ function markersCell(markers: VersionMarker[], version: VersionDetails, fallback
     const value = marker.state !== "known" ? states[marker.state]
       : typeof marker.value === "number" ? [number.format(marker.value), marker.unit].filter(Boolean).join(" ")
       : marker.value ? "Sim" : "Não";
+    const energy = marker.fuel && marker.cycle
+      ? `${fuels[marker.fuel]} · ${cycles[marker.cycle]} · ${marker.unit} · ${marker.protocol}` : undefined;
+    const subject = [markerLabels[marker.field], energy].filter(Boolean).join(" · ");
     return <div className="spec-value" key={marker.id}>
       <strong>{value}</strong>
-      {marker.state !== "known" && marker.fuel && marker.cycle &&
-        <p className="muted">{fuels[marker.fuel]} · {cycles[marker.cycle]} · {marker.protocol}</p>}
+      {marker.state !== "known" && energy && <p className="muted">{energy}</p>}
       {marker.condition && <p className="muted">{marker.condition}</p>}
       <a href={marker.source.url} title={marker.source.title} target="_blank" rel="noreferrer"
-        aria-label={`Fonte de ${markerLabels[marker.field]} de ${version.name} · ${marker.source.publisher} (abre em nova aba)`}>
+        aria-label={`Fonte de ${subject} de ${version.name} · ano-modelo ${version.modelYear} · ${marker.source.publisher} (abre em nova aba)`}>
         Fonte · {marker.source.publisher}
       </a>
+      <p className="muted">{marker.location}</p>
     </div>;
   });
 }
@@ -44,17 +47,20 @@ function SpecsTable({ title, versions, rows }: { title: string; versions: Versio
       <thead role="rowgroup"><tr role="row">
         <th scope="col" role="columnheader">Dados da versão</th>
         {versions.map(version => <th key={version.versionId} scope="col" role="columnheader"
-          id={`${id}-${version.versionId}`}>{version.name} · {version.modelYear}</th>)}
+          id={`${id}-version-${version.versionId}`}>{version.name} · {version.modelYear}</th>)}
       </tr></thead>
       <tbody role="rowgroup">{rows.map(row => <tr key={row.key} role="row">
-        <th scope="row" role="rowheader" id={`${id}-${row.key}`}>
+        <th scope="row" role="rowheader" id={`${id}-field-${row.key}`}>
           {row.title}
           {row.detail && <span className="spec-note">{row.detail}</span>}
           {row.note && <span className="spec-note">{row.note}</span>}
         </th>
         {versions.map((version, i) => <td key={version.versionId} role="cell"
-          headers={`${id}-${row.key} ${id}-${version.versionId}`}>
-          {versions.length > 1 && <span className="spec-mobile-version" aria-hidden="true">{version.name} · {version.modelYear}</span>}
+          headers={`${id}-field-${row.key} ${id}-version-${version.versionId}`}>
+          {versions.length > 1 && <div className="spec-cell-context" aria-hidden="true">
+            {i > 0 && <p><strong>{row.title}</strong>{row.detail && ` · ${row.detail}`}</p>}
+            <p>{version.name} · {version.modelYear}</p>
+          </div>}
           {row.cells[i]}
         </td>)}
       </tr>)}</tbody>
@@ -104,10 +110,12 @@ export function VersionSpecs({ versions }: { versions: VersionDetails[] }) {
         <strong>{v.make} {v.model} {v.trim}</strong>
         <p className="muted">Ano-modelo {v.modelYear} · Geração {v.generation} · {v.engine} · {v.transmission}</p>
       </>) },
-      { key: "price", title: "Preço de tabela", cells: versions.map(({ price, name }) => <>
+      { key: "price", title: "Preço de tabela", cells: versions.map(({ price, priceLocation, name, modelYear }) => <>
         <strong>{brl.format(price.amountCents / 100)}</strong>
         <p className="muted">Brasil · <time dateTime={price.referenceDate}>{price.referenceDate.split("-").reverse().join("/")}</time></p>
-        <a href={price.source.url} target="_blank" rel="noreferrer" aria-label={`Consultar fonte do preço de ${name} (abre em nova aba)`}>Consultar fonte do preço</a>
+        <a href={price.source.url} target="_blank" rel="noreferrer"
+          aria-label={`Consultar fonte do preço de ${name} · ano-modelo ${modelYear} (abre em nova aba)`}>Consultar fonte do preço</a>
+        <p className="muted">{priceLocation}</p>
       </>) },
     ]} />
     {!multiple && <div className="version-media muted">Mídia do veículo</div>}
