@@ -30,6 +30,8 @@ O contrato da RD-03 já oferece `media.kind: "glb"`, `versionId`, `sourceId`, UR
 
 A RD-14 vincula a mídia apenas ao Dolphin Mini GS brasileiro 2027. A ficha lê os vínculos ativos e verificados da mesma revisão usada no preço e nos marcadores. Para exibir 3D, ela exige os IDs, a fonte e as URLs com os hashes do manifesto aprovado, na origem pública configurada em `RD14_BLOB_ORIGIN`, e `VERCEL_ENV=preview`. O pôster tem licença e atribuição junto à imagem. A busca e a comparação seguem o fluxo da RD-12. [Issue #27](https://github.com/gabrielcrzojo/RecomenDrive/issues/27) · [Manifesto e aceite](./manifesto-dolphin-mini-gs.md#aceite)
 
+A Preview da RD-14 lê a revisão `rd-14-preview-2` na branch Neon `rd-14-showroom-preview`. O ensaio de retirada e a rotação por toque foram registrados no diário. [Evidências da publicação](./diario.md#publicacao-rd-14)
+
 ### Preparar os dois arquivos
 
 Use o GLB aprovado da custódia e a vista `04-tres-quartos.jpg` da saída `r04/vistas` como pôster. Para reproduzir a vista, execute `render_dolphin_mini.py` a partir do GLB conforme o manifesto. A revisão de publicação registra o pôster de 1.000 × 620 px, 86.760 bytes e SHA-256 `85c0e4410bd12e9ca656ed3a12e1c9a3c4837c6a630390d05407606156d3b86d`. Confirme os dois arquivos antes do upload. [Reprodução no Blender](./manifesto-dolphin-mini-gs.md#reproducao)
