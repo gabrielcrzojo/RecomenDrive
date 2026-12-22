@@ -90,7 +90,7 @@ export function catalogSearch(db: Pick<NodePgDatabase, "execute">): SearchCatalo
         SELECT DISTINCT ON (version_id) id
         FROM catalog_evidence
         WHERE revision_id = ${revision} AND field = 'price' AND price_type = 'list'
-          AND selected AND review_status = 'verified'
+          AND value_state = 'known' AND selected AND review_status = 'verified'
           AND (lower(region) = 'br' OR region IS NULL)
         ORDER BY version_id, region NULLS LAST
       ), evidence AS (

@@ -85,11 +85,13 @@ A [exportação de validação](https://github.com/gabrielcrzojo/RecomenDrive/bl
 
 Os oito casos da tabela passaram no modo manual no Chromium em 320 px, com a aplicação compilada e bancos independentes para as duas revisões. Os IDs e a ordem da tabela correspondem às respostas HTTP. As buscas com resultado tiveram cobertura `complete` e exibiram os links da fonte de preço. As buscas vazias retornaram `no_eligible`. O Onix Plus Turbo AT apareceu com teto de R$ 121.190,00 e saiu com R$ 121.189,99.
 
+A integração também verifica que o registro `BR` sem valor preserva a fonte e o valor do preço legado no teto exato. Um candidato com oferta como único preço fica fora dos resultados e aparece na contagem de cobertura insuficiente, com e sem teto.
+
 | Comando | Resultado |
 | --- | --- |
 | `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm docs:build` | Passaram com Node.js 24 e pnpm 10.28.2 |
 | `pnpm build` | Passou em contêiner Node.js 24. No host, o Turbopack teve a abertura de porta interna bloqueada. `pnpm build --webpack` passou no host e forneceu o build para os testes locais |
-| `pnpm test:catalog` e `pnpm test` | 11 e 61 testes passaram, respectivamente, com PostgreSQL 17.12 |
+| `pnpm test:catalog` e `pnpm test` | 11 e 63 testes passaram, respectivamente, com PostgreSQL 17.12 |
 | `pnpm pilot:evaluate mock` | 20/20 consultas históricas conformes, 0/23 resultados violando filtros. O mock tem 5/24 extrações ou esclarecimentos exatos e 19/24 interpretações indisponíveis |
 | `pnpm pilot:evaluate rules tetos-combinados` e `pnpm pilot:evaluate rules cambios-por-carroceria` | 6/6 interpretações e consultas conformes em cada cenário |
 | `pnpm exec playwright install chromium` e `pnpm test:e2e` | Instalação conferida e 11 testes passaram |

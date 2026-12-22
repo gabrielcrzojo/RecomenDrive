@@ -159,6 +159,55 @@ test("RD-11: ampliação isolada, preços nacionais e buscas manuais", async t =
   }
 });
 
+test("preço de tabela BR sem valor preserva o preço nacional legado", async t => {
+  const { db, search } = await database(t);
+  const path = "data/curadoria/amostra-br-2026-2027.json";
+  const original = await batch(path);
+  const versionId = "vw-polo-g6-2026-mpi-m5-track";
+  const legacy = original.records.evidence.find(item => item.versionId === versionId
+    && item.field === "price" && item.priceType === "list" && item.selected);
+  assert.ok(legacy?.amountCents);
+  assert.equal(legacy.region, null);
+  await importCatalog(db, path, "preco-legado", original, false);
+
+  const filters = { bodyType: "hatchback", transmission: "manual", maxPriceCents: legacy.amountCents } as const;
+  const before = await search(filters);
+  assert.deepEqual(before.results.map(result => result.versionId), [versionId]);
+  const explicit = parseBatch(path, { schemaVersion: 1, evidence: [{
+    ...legacy, id: "polo-lista-br-sem-valor", region: "BR", valueState: "not_applicable",
+    amountCents: null, rawValue: "Não aplicável", rawUnit: null,
+  }] });
+  const revision = "preco-br-sem-valor";
+  await importCatalog(db, path, revision, explicit, false);
+
+  assert.deepEqual(await search(filters), { ...before, revision });
+  assert.deepEqual((await search({ ...filters, maxPriceCents: legacy.amountCents - 1 })).coverage,
+    { code: "no_eligible", unverifiedVersions: 0 });
+});
+
+test("versão com oferta como único preço fica fora da busca", async t => {
+  const { db, search } = await database(t);
+  const path = "data/curadoria/amostra-br-2026-2027.json";
+  const { records } = await batch(path);
+  const versionId = "vw-polo-g6-2026-mpi-m5-track";
+  const offer = records.evidence.find(item => item.versionId === versionId
+    && item.field === "price" && item.priceType === "offer" && item.selected);
+  assert.ok(offer?.amountCents);
+  const offerOnly = parseBatch(path, { schemaVersion: 1, ...records, evidence: [
+    ...records.evidence.filter(item => item.versionId !== versionId || item.field !== "price"),
+    { ...offer, region: "BR" },
+  ] });
+  await importCatalog(db, path, "so-oferta", offerOnly, false);
+
+  const filters = { bodyType: "hatchback", transmission: "manual" } as const;
+  for (const criteria of [filters, { ...filters, maxPriceCents: offer.amountCents }]) {
+    const response = await search(criteria);
+    assert.equal(response.status, "empty");
+    assert.deepEqual(response.results, []);
+    assert.deepEqual(response.coverage, { code: "insufficient_coverage", unverifiedVersions: 1 });
+  }
+});
+
 test("catálogo sintético: revisão incompleta, teto inclusivo e publicação durante a busca", async t => {
   const { db, search } = await database(t);
   const path = "data/fixtures/catalogo-sintetico.json";

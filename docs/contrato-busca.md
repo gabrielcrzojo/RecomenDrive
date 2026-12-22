@@ -54,7 +54,7 @@ O mantenedor aprovou os cinco critérios em 11/12/2026. A referência inicial é
 | Decisão | Exemplo e resultado aprovado | Teste em recommendations.test.ts |
 | --- | --- | --- |
 | Cobertura obrigatória por versão | Uma versão sem um dos 14 campos obrigatórios fica fora. Outra completa na mesma revisão pode entrar. | decisões de cobertura; tabela offline |
-| Preço nacional | Só preço list nacional selecionado e verificado. A região `BR` tem precedência sobre região nula das revisões anteriores. Com apenas preço de SP, falta o preço nacional, mesmo sem teto informado. | decisões de cobertura, caso nationalListPriceCents nulo |
+| Preço nacional | Preço `list` conhecido, selecionado e verificado. A busca prefere `BR` quando há um valor conhecido e recorre ao preço sem região quando falta esse valor. Se a versão só tem oferta ou preço regional, falta o preço nacional, mesmo sem teto informado. | decisões de cobertura, caso nationalListPriceCents nulo |
 | Câmbio | automatic inclui convencional, CVT, dupla embreagem e elétrico de marcha única. Tera Comfort e Dolphin Mini passam. Manual e automatizado simples ficam fora. Os outros filtros de câmbio exigem o tipo exato. | automático inclui Tera e Dolphin; decisões de cobertura |
 | Disponibilidade | Exige active e available. Um anunciado ativo e um disponível desativado ficam fora. | decisões de cobertura, casos announced e active falso |
 | Cobertura parcial | Devolver confirmados e contar uma vez cada versão cuja elegibilidade segue indeterminada. Uma incompatibilidade já comprovada exclui a versão da contagem. Sem confirmados, a contagem distingue cobertura insuficiente de zero comprovado. | tabela offline; decisões de cobertura |

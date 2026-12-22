@@ -22,7 +22,7 @@ pnpm catalog:import data/curadoria/ampliacao-rd-11.json --revision rd-11-br-1
 pnpm --silent catalog:export --revision rd-11-br-1 > /tmp/rd-11-br-1.json
 ```
 
-O preço nacional selecionado usa `region: "BR"`. A leitura também aceita o registro nacional sem região das revisões antigas. Se houver os dois na mesma revisão, a leitura usa `BR` uma única vez. Preço regional, FIPE e oferta ficam fora do filtro de orçamento.
+A busca usa o preço de tabela conhecido com `region: "BR"`. Se faltar um valor conhecido para `BR`, a busca usa o preço de tabela conhecido sem região das revisões antigas. Ambos exigem seleção e verificação. Preço regional, FIPE e oferta ficam fora do filtro de orçamento.
 
 ## Verificação
 
