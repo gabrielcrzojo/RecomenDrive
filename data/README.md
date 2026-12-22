@@ -5,6 +5,7 @@ O importador recebe um arquivo JSON UTF-8. Uma sequência de bytes inválida ger
 - [Fixture sintética](fixtures/catalogo-sintetico.json).
 - [Exemplo de revisão exportada da fixture](examples/catalogo-sintetico-exportado.json).
 - [Lote curado de seis versões brasileiras](curadoria/amostra-br-2026-2027.json) e [relatório de cobertura e validação](../docs/amostra-catalogo.md).
+- [Lote incremental da RD-11](curadoria/ampliacao-rd-11.json) e [relatório de curadoria](../docs/ampliacao-rd-11.md).
 - [Comandos de migração, importação e exportação](../README.md#manutenção-do-catálogo).
 
 ## Chaves e referências
@@ -72,6 +73,6 @@ O arquivo de curadoria permanece como dado de trabalho até uma aplicação bem-
 
 A aplicação combina o lote com a revisão atual por chave estável e grava uma nova cópia completa do catálogo. O ponteiro da publicação muda na mesma transação após gravar todos os registros. Versões e mídias omitidas mantêm o estado anterior. Para desativar, reenvie o registro completo com `active: false`. Mídia efetivamente ativa exige o próprio vínculo ativo e a versão ativa. Um vínculo ativo precisa estar verificado.
 
-Os leitores usam a revisão no ponteiro de publicação, versões ativas e evidências verificadas e selecionadas. O preço de orçamento vem da observação `list` selecionada para a região aplicável. Evidências pendentes, rejeitadas ou concorrentes permanecem disponíveis para auditoria na exportação administrativa.
+Os leitores usam a revisão no ponteiro de publicação, versões ativas e evidências verificadas e selecionadas. Na busca brasileira, o preço de orçamento vem de uma observação `list` com valor conhecido. A busca prefere a região `BR` quando há valor e recorre ao preço sem região quando falta esse valor. Evidências pendentes, rejeitadas ou concorrentes permanecem disponíveis para auditoria na exportação administrativa.
 
 A revisão tem um ID escolhido pelo operador e um hash do lote validado. Reimportar o mesmo conteúdo com o mesmo ID preserva os dados e o ponteiro atual. A ordem dos registros e a formatação do JSON podem variar. O mesmo ID com conteúdo diferente gera erro. A exportação leva o ID, a revisão anterior e o horário de publicação, além dos registros e suas fontes. Para usar a exportação como base de um lote, copie `schemaVersion` e as listas necessárias.

@@ -6,8 +6,9 @@ import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { parseBatch } from "../src/server/catalog/contract.ts";
-import { importCatalog } from "../src/server/catalog/repository.ts";
+import { exportCatalog, importCatalog } from "../src/server/catalog/repository.ts";
 import { catalogSearch } from "../src/server/catalog/search.ts";
+import type { Filters } from "../src/recommendations/contract.ts";
 import { evaluate } from "../src/recommendations/evaluate.ts";
 import { mockInterpreter } from "../src/recommendations/mock.ts";
 
@@ -82,6 +83,131 @@ test("amostra RD-04: modos, ranking global, fonte do porta-malas e cobertura", a
   assert.deepEqual(conflicting, { http: 400, body: { status: "error", code: "invalid_request" } });
 });
 
+const sedanAutomatic = "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at";
+const rd11Cases: Array<{ name: string; filters: Filters; ids: string[] }> = [
+  { name: "hatch", filters: { bodyType: "hatchback", transmission: "manual", maxPriceCents: 10_000_000, minSeats: 5 },
+    ids: ["fiat-mobi-g1-2026-10-m5-like", "fiat-argo-g1-2026-10-m5-drive", "hyundai-hb20-g2-2027-10-m5-comfort"] },
+  { name: "SUV", filters: { bodyType: "suv", transmission: "automatic", maxPriceCents: 13_000_000 },
+    ids: ["vw-t-cross-g1-2027-200-tsi-a8-sense", "vw-tera-g1-2026-170-tsi-a6-comfort"] },
+  { name: "sedã", filters: { bodyType: "sedan", maxPriceCents: 12_500_000, minSeats: 5 },
+    ids: ["chevrolet-onix-plus-g2-2026-10-m6-mt", sedanAutomatic] },
+  { name: "elétrico", filters: { powertrain: "battery_electric", transmission: "automatic", maxPriceCents: 12_000_000 },
+    ids: ["byd-dolphin-mini-g1-2027-gl-30-08-kwh", "byd-dolphin-mini-g1-2027-gs-38-88-kwh"] },
+  { name: "picape", filters: { bodyType: "pickup", transmission: "manual", minPayloadKg: 700, maxPriceCents: 12_000_000 },
+    ids: ["fiat-strada-g2-2027-13-m5-endurance-cabine-plus"] },
+  { name: "teto exato", filters: { bodyType: "sedan", transmission: "automatic", minSeats: 5, maxPriceCents: 12_119_000 },
+    ids: [sedanAutomatic] },
+  { name: "um centavo abaixo", filters: { bodyType: "sedan", transmission: "automatic", minSeats: 5, maxPriceCents: 12_118_999 },
+    ids: [] },
+  { name: "vazio", filters: { bodyType: "sedan", transmission: "cvt" }, ids: [] },
+];
+
+test("RD-11: ampliação isolada, preços nacionais e buscas manuais", async t => {
+  const { db, search } = await database(t);
+  const baseline = "rd-04-amostra-br-2";
+  const baselineFile = "data/curadoria/amostra-br-2026-2027.json";
+  await importCatalog(db, baselineFile, baseline, await batch(baselineFile), false);
+  const original = await exportCatalog(db, baseline);
+  assert.ok(original);
+
+  const revision = "rd-11-br-1";
+  const path = "data/curadoria/ampliacao-rd-11.json";
+  const expansion = await batch(path);
+  assert.deepEqual(await importCatalog(db, path, revision, expansion, true),
+    { status: "valid", revision, publishedRevision: baseline });
+  assert.deepEqual(await exportCatalog(db), original);
+  assert.equal(await exportCatalog(db, revision), null);
+  assert.deepEqual(await importCatalog(db, path, revision, expansion, false),
+    { status: "published", revision, publishedRevision: revision });
+  const published = await exportCatalog(db);
+  assert.ok(published);
+  assert.equal(published.revision.parentId, baseline);
+  const active = published.versions.filter(version => version.active);
+  assert.equal(new Set(active.map(version => version.modelId)).size, 12);
+  assert.equal(active.length, 16);
+  const national = published.evidence.filter(item => item.field === "price" && item.priceType === "list"
+    && item.region === "BR" && item.selected && item.reviewStatus === "verified");
+  assert.equal(national.length, active.length);
+  for (const version of active) {
+    const prices = national.filter(item => item.versionId === version.id);
+    assert.equal(prices.length, 1, version.id);
+    assert.ok(prices[0].referenceDate && Number.isInteger(prices[0].amountCents), version.id);
+    assert.ok(published.sources.some(source => source.id === prices[0].sourceId), version.id);
+  }
+
+  assert.deepEqual(await importCatalog(db, path, revision, expansion, false),
+    { status: "unchanged", revision, publishedRevision: revision });
+  const divergent = parseBatch(path, { schemaVersion: 1, ...expansion.records,
+    models: expansion.records.models.slice(1) });
+  await assert.rejects(importCatalog(db, path, revision, divergent, false), /revisão incompatível/);
+  assert.deepEqual(await exportCatalog(db), published);
+  assert.deepEqual(await exportCatalog(db, baseline), original);
+
+  for (const { name, filters, ids } of rd11Cases) {
+    const response = await evaluate(Buffer.from(JSON.stringify({ mode: "manual", filters })), mockInterpreter, search);
+    assert.equal(response.http, 200, name);
+    assert.equal(response.body.status, ids.length ? "ok" : "empty", name);
+    assert.ok(response.body.status === "ok" || response.body.status === "empty", name);
+    assert.equal(response.body.revision, revision, name);
+    assert.deepEqual(response.body.results.map(result => result.versionId), ids, name);
+    assert.deepEqual(response.body.coverage, { code: ids.length ? "complete" : "no_eligible", unverifiedVersions: 0 }, name);
+    for (const result of response.body.results) {
+      const price = national.find(item => item.versionId === result.versionId)!;
+      assert.deepEqual(result.price, { amountCents: price.amountCents, referenceDate: price.referenceDate, region: "BR",
+        source: { id: price.sourceId, url: published.sources.find(source => source.id === price.sourceId)!.url } }, name);
+    }
+  }
+});
+
+test("preço de tabela BR sem valor preserva o preço nacional legado", async t => {
+  const { db, search } = await database(t);
+  const path = "data/curadoria/amostra-br-2026-2027.json";
+  const original = await batch(path);
+  const versionId = "vw-polo-g6-2026-mpi-m5-track";
+  const legacy = original.records.evidence.find(item => item.versionId === versionId
+    && item.field === "price" && item.priceType === "list" && item.selected);
+  assert.ok(legacy?.amountCents);
+  assert.equal(legacy.region, null);
+  await importCatalog(db, path, "preco-legado", original, false);
+
+  const filters = { bodyType: "hatchback", transmission: "manual", maxPriceCents: legacy.amountCents } as const;
+  const before = await search(filters);
+  assert.deepEqual(before.results.map(result => result.versionId), [versionId]);
+  const explicit = parseBatch(path, { schemaVersion: 1, evidence: [{
+    ...legacy, id: "polo-lista-br-sem-valor", region: "BR", valueState: "not_applicable",
+    amountCents: null, rawValue: "Não aplicável", rawUnit: null,
+  }] });
+  const revision = "preco-br-sem-valor";
+  await importCatalog(db, path, revision, explicit, false);
+
+  assert.deepEqual(await search(filters), { ...before, revision });
+  assert.deepEqual((await search({ ...filters, maxPriceCents: legacy.amountCents - 1 })).coverage,
+    { code: "no_eligible", unverifiedVersions: 0 });
+});
+
+test("versão com oferta como único preço fica fora da busca", async t => {
+  const { db, search } = await database(t);
+  const path = "data/curadoria/amostra-br-2026-2027.json";
+  const { records } = await batch(path);
+  const versionId = "vw-polo-g6-2026-mpi-m5-track";
+  const offer = records.evidence.find(item => item.versionId === versionId
+    && item.field === "price" && item.priceType === "offer" && item.selected);
+  assert.ok(offer?.amountCents);
+  const offerOnly = parseBatch(path, { schemaVersion: 1, ...records, evidence: [
+    ...records.evidence.filter(item => item.versionId !== versionId || item.field !== "price"),
+    { ...offer, region: "BR" },
+  ] });
+  await importCatalog(db, path, "so-oferta", offerOnly, false);
+
+  const filters = { bodyType: "hatchback", transmission: "manual" } as const;
+  for (const criteria of [filters, { ...filters, maxPriceCents: offer.amountCents }]) {
+    const response = await search(criteria);
+    assert.equal(response.status, "empty");
+    assert.deepEqual(response.results, []);
+    assert.deepEqual(response.coverage, { code: "insufficient_coverage", unverifiedVersions: 1 });
+  }
+});
+
 test("catálogo sintético: revisão incompleta, teto inclusivo e publicação durante a busca", async t => {
   const { db, search } = await database(t);
   const path = "data/fixtures/catalogo-sintetico.json";
@@ -152,6 +278,15 @@ test("catálogo sintético: revisão incompleta, teto inclusivo e publicação d
   assert.equal(after.results[0].price.amountCents, 12_000_000);
   assert.equal(after.results[0].price.source.url, "https://192.0.2.1/ficha");
   assert.equal((await search({ ...filters, minSeats: 5 })).results.length, 0);
+
+  const explicit = { ...list, id: "tabela-nacional-explicita", region: "br", amountCents: 12_900_000 };
+  const regional = { ...list, id: "tabela-sp", region: "SP", amountCents: 11_000_000 };
+  const offer = { ...list, id: "oferta-nacional", priceType: "offer", region: "BR", amountCents: 10_000_000 };
+  await publish("tabela-nacional", { evidence: [explicit, regional, offer] });
+  const national = await search({ ...filters, maxPriceCents: explicit.amountCents });
+  assert.deepEqual(national.results.map(result => result.versionId), [automatic.id]);
+  assert.equal(national.results[0].price.amountCents, explicit.amountCents);
+  assert.deepEqual((await search({ ...filters, maxPriceCents: explicit.amountCents - 1 })).results, []);
 });
 
 test("falha da conexão de leitura retorna catalog_unavailable", async () => {
