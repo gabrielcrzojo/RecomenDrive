@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { idPattern } from "./domain.ts";
+
+export const catalogId = z.string().max(96).regex(new RegExp(idPattern), "Use um identificador minúsculo separado por hífens.");
 
 // In Unicode mode this matches isolated surrogates, not valid pairs.
 export function isWellFormedUnicode(value: string) {

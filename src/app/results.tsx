@@ -1,9 +1,24 @@
+import { useRef, useState } from "react";
 import type { RecommendationResponse } from "../recommendations/contract";
 import { brl, describe } from "./filter-fields";
+import { VersionPanel, type Result } from "./version-panel";
 
 type CatalogAnswer = Extract<RecommendationResponse["body"], { status: "ok" | "empty" }>;
 
-export function Results({ answer }: { answer: CatalogAnswer }) {
+export function Results({ answer, onSearchAgain }: { answer: CatalogAnswer; onSearchAgain: () => void }) {
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [panel, setPanel] = useState<Result[]>();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const checkboxes = useRef(new Map<string, HTMLInputElement>());
+  const selected = answer.results.filter(result => selectedIds.includes(result.versionId));
+
+  function closePanel(focus: HTMLElement | null = opener.current) {
+    dialog.current?.close();
+    setPanel(undefined);
+    focus?.focus();
+  }
+
   return <section aria-label="Resultado da busca">
     <h2>{answer.status === "ok" ? "Versões recomendadas" : "Nenhuma versão confirmada"}</h2>
     <p><strong>Filtros aplicados</strong> · {describe(answer.filters)}</p>
@@ -19,6 +34,40 @@ export function Results({ answer }: { answer: CatalogAnswer }) {
       <a href={r.price.source.url}>Consultar fonte do preço</a>
       <h4>Por que apareceu</h4>
       <ul>{r.reasons.map((reason, i) => <li key={i}>{reason.text} <a href={reason.source.url}>Fonte</a></li>)}</ul>
+      <div className="actions">
+        <button type="button" className="secondary" aria-haspopup="dialog" aria-label={`Ver ficha de ${r.name} · ano-modelo ${r.modelYear}`}
+          onClick={event => {
+            opener.current = event.currentTarget;
+            setPanel([r]);
+          }}>Ver ficha</button>
+      </div>
+      {answer.results.length > 1 && <label className="check compare-check">
+        <input type="checkbox" ref={element => {
+          if (element) checkboxes.current.set(r.versionId, element);
+          else checkboxes.current.delete(r.versionId);
+        }} checked={selectedIds.includes(r.versionId)} aria-label={`Selecionar ${r.name} · ano-modelo ${r.modelYear} para comparar`}
+          onChange={event => {
+            const checked = event.currentTarget.checked;
+            setSelectedIds(ids => checked ? [...ids, r.versionId] : ids.filter(id => id !== r.versionId));
+          }} /> Selecionar para comparar
+      </label>}
     </article>)}</div>
+    {answer.results.length > 1 && <div className="actions compare-actions">
+      <button type="button" disabled={selected.length < 2} aria-haspopup="dialog" onClick={event => {
+        opener.current = event.currentTarget;
+        setPanel(selected);
+      }}>Comparar</button>
+      <p aria-live="polite">{selected.length} de {answer.results.length} versões selecionadas</p>
+    </div>}
+    {panel && <VersionPanel dialog={dialog} revision={answer.revision} selected={panel} onClose={() => closePanel()}
+      onRemove={versionId => {
+        const remaining = panel.filter(version => version.versionId !== versionId);
+        setSelectedIds(ids => ids.filter(id => id !== versionId));
+        if (remaining.length > 1) setPanel(remaining);
+        else closePanel(checkboxes.current.get(versionId) ?? null);
+      }} onSearchAgain={() => {
+        closePanel(null);
+        onSearchAgain();
+      }} />}
   </section>;
 }

@@ -2,9 +2,15 @@ import { randomUUID } from "node:crypto";
 import { defineConfig } from "@playwright/test";
 
 const origin = "http://127.0.0.1:3100";
-const testUrl = new URL(process.env.TEST_DATABASE_URL ?? "postgresql://localhost/postgres");
-process.env.RD_E2E_DATABASE ??= "rd_e2e_" + randomUUID().replaceAll("-", "");
-testUrl.pathname = "/" + process.env.RD_E2E_DATABASE;
+function databaseUrl(variable: "RD_E2E_DATABASE" | "RD_E2E_RD11_DATABASE") {
+  const url = new URL(process.env.TEST_DATABASE_URL ?? "postgresql://localhost/postgres");
+  process.env[variable] ??= "rd_e2e_" + randomUUID().replaceAll("-", "");
+  url.pathname = "/" + process.env[variable];
+  return url.href;
+}
+
+const baselineUrl = databaseUrl("RD_E2E_DATABASE");
+const expansionUrl = databaseUrl("RD_E2E_RD11_DATABASE");
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -16,10 +22,14 @@ export default defineConfig({
     command: "node --import ./tests/browser-support/groq.ts node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100",
     url: origin,
     reuseExistingServer: false,
-    env: { DATABASE_URL: testUrl.href, AI_ENABLED: "true", GROQ_API_KEY: "teste-local", NEXT_TELEMETRY_DISABLED: "1" },
+    env: { DATABASE_URL: baselineUrl, AI_ENABLED: "true", GROQ_API_KEY: "teste-local", NEXT_TELEMETRY_DISABLED: "1" },
   }, {
     command: "node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3101",
     url: "http://127.0.0.1:3101",
     env: { DATABASE_URL: "", AI_ENABLED: "false", GROQ_API_KEY: "", NEXT_TELEMETRY_DISABLED: "1" },
+  }, {
+    command: "node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3102",
+    url: "http://127.0.0.1:3102",
+    env: { DATABASE_URL: expansionUrl, AI_ENABLED: "false", GROQ_API_KEY: "", NEXT_TELEMETRY_DISABLED: "1" },
   }],
 });

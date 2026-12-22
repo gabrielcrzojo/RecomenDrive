@@ -39,6 +39,39 @@ Para o terceiro pedido, o corpo completo esperado é:
 
 Para cobertura parcial, a API retorna os confirmados e conta versões indeterminadas em `coverage.unverifiedVersions`. No vazio por lacuna o código é `insufficient_coverage`. As outras perguntas tratam de conflito e exigência sem filtro. Em 429 (`rate_limited`) ou 503 (`ai_unavailable`), reenvie pelo modo manual. Em 503 com `catalog_unavailable`, verifique a publicação e a conexão. [Estados, códigos e formato das respostas](./contrato-busca.md#respostas-e-exemplos-offline)
 
+## Fichas e comparação {#fichas-e-comparacao}
+
+Envie `GET /api/v1/versions` com a `revision` da resposta da busca e repita `versionId` uma a três vezes. Use identificadores de até 96 caracteres com letras minúsculas, algarismos e hífens entre segmentos. O catálogo retorna as versões ativas na ordem dos IDs pedidos, com identidade, preço de tabela nacional elegível e marcadores selecionados e verificados na mesma revisão. O preço tem o mesmo formato da busca e usa a mesma seleção de valor, data e fonte. O campo `priceLocation` identifica onde encontrar o valor na fonte, como a página e a linha de uma tabela usada por várias versões.
+
+```sh
+curl -sS -i --get 'http://localhost:3000/api/v1/versions' \
+  --data-urlencode 'revision=rd-11-br-1' \
+  --data-urlencode 'versionId=chevrolet-onix-plus-g2-2026-10-m6-mt' \
+  --data-urlencode 'versionId=chevrolet-onix-plus-g2-2026-10t-a6-turbo-at'
+```
+
+| HTTP | Estado | Quando ocorre |
+| --- | --- | --- |
+| 200 | `ok` | O corpo contém `revision` e a lista `versions` completa. |
+| 400 | `invalid_request` | Revisão ausente, repetida ou inválida, lista vazia, ID inválido ou repetido, mais de três IDs ou chave extra. |
+| 404 | `version_not_found` | Ao menos um ID da lista está ausente, inativo ou sem preço elegível na revisão atual. |
+| 409 | `revision_changed` | A revisão solicitada difere da publicação. Refaça a busca para obter a revisão atual. |
+| 503 | `catalog_unavailable` | Falha de leitura, publicação ausente ou dados inválidos. Tente novamente. |
+
+Erros têm `status: "error"`, `code` e `message`. A rota valida a publicação e lê todas as fichas numa única instrução SQL. A resposta de erro é integral e todas as respostas usam `Cache-Control: no-store`.
+
+Cada observação em `markers` inclui `id`, `field`, `state`, `value`, `unit`, `condition`, `method`, `fuel`, `cycle`, `protocol`, `location` e `source`. A fonte informa ID, URL, título e publicador. A interface mostra a localização da observação junto do link da fonte. Campos sem observação selecionada ficam ausentes da lista e aparecem como **Indisponível** na interface. Estados comprovados aparecem como **Opcional**, **Não ofertado** ou **Não aplicável**. Valores conhecidos preservam números e booleanos, inclusive zero e `false` quando válidos.
+
+Consumo e autonomia agrupam medições por combustível, ciclo, unidade e protocolo. A comparação usa a mesma normalização NFC e de maiúsculas do ranking da busca. A API preserva a grafia do protocolo em cada observação. Uma linha admite comparação direta quando duas ou mais versões têm medições no mesmo grupo. Grupos incompatíveis mantêm suas medidas e mostram a diferença ou a falta de uma segunda medição. Porta-malas em litros e carga útil em quilogramas ocupam linhas distintas. Velocidade máxima é informativa. [RF-05](./requisitos.md#rf-05) · [BR-05](./requisitos.md#br-05) · [BR-09](./requisitos.md#br-09)
+
+No navegador, a seleção segue a ordem dos cartões e é reiniciada ao enviar outra busca, mesmo na mesma revisão. Ao fechar a ficha, o foco volta ao cartão. As fontes podem ser consultadas em nova aba sem perder o painel. Se a revisão mudar, **Refazer busca** reenvia os filtros do resultado exibido e preserva as edições em andamento no formulário. A ficha reserva um espaço para a mídia da RD-14.
+
+### Evidências da RD-12
+
+As capturas usam a [revisão rd-11-br-1](./ampliacao-rd-11.md#busca-manual-e-casos-para-comparacao) em Chromium com viewport de 320 px. [Ficha do Onix Plus Turbo](/rd-12/ficha-320.png) · [Comparação de dois sedãs](/rd-12/comparacao-2-320.png) · [Comparação de três hatches](/rd-12/comparacao-3-320.png) · [Exemplos HTTP sanitizados](/rd-12/exemplos-http.json)
+
+Para repetir com PostgreSQL 17 de teste, compile a aplicação e execute `RD12_EVIDENCE_DIR=docs/public/rd-12 pnpm test:e2e -g 'fichas e comparação com a RD-11'`. O exemplo 200 exibe um recorte dos marcadores de consumo com gasolina. Os erros foram capturados com o corpo completo.
+
 ## Smoke integrado na Preview {#smoke-integrado-na-preview}
 
 Infraestrutura prepara um deploy de Preview isolado com credencial de leitura para a revisão `rd-04-amostra-br-2`, `AI_ENABLED=true`, chave Groq autorizada no servidor e `AI_INTERPRETER=groq` para a execução. No híbrido padrão, as regras resolvem RD10-01 localmente. O modo direto permite verificar a chamada real com o mesmo pedido usado para a equivalência.

@@ -1,6 +1,8 @@
 import "server-only";
 import { catalogSearch } from "./catalog/search.ts";
+import { catalogVersionDetails } from "./catalog/versions.ts";
 import type { SearchCatalog } from "../recommendations/evaluate.ts";
+import type { VersionLookup } from "../versions/contract.ts";
 
 import { attachDatabasePool } from "@vercel/functions";
 import { sql } from "drizzle-orm";
@@ -36,6 +38,10 @@ function getDb() {
 
 export async function checkDatabase() {
   await getDb().execute(sql`SELECT 1`);
+}
+
+export async function readVersionDetails(lookup: VersionLookup) {
+  return catalogVersionDetails(getDb(), lookup);
 }
 
 export const searchCatalog: SearchCatalog = async (filters, signal) => {

@@ -19,9 +19,11 @@ export default function Home() {
   const [formVersion, setFormVersion] = useState(0);
   const [pending, setPending] = useState(false);
   const [answer, setAnswer] = useState<RecommendationResponse["body"]>();
+  const [searchVersion, setSearchVersion] = useState(0);
   const [interpretedDraft, setInterpretedDraft] = useState<Filters>();
   const [message, setMessage] = useState("");
   const current = useRef<AbortController | null>(null);
+  const searchStatus = useRef<HTMLParagraphElement>(null);
   const filterEdits = useRef(0);
   useEffect(() => () => current.current?.abort(), []);
 
@@ -41,6 +43,7 @@ export default function Home() {
     const controller = new AbortController();
     const submittedFilterEdits = filterEdits.current;
     current.current = controller;
+    setSearchVersion(version => version + 1);
     setPending(true);
     setAnswer(undefined);
     setInterpretedDraft(undefined);
@@ -93,7 +96,7 @@ export default function Home() {
           <button type="button" className="secondary" aria-expanded={manual} aria-controls="manual"
             onClick={() => setManual(value => !value)}>{manual ? "Recolher filtros" : "Abrir busca manual"}</button></div>
       </form>
-      <p role="status" className="feedback">{pending ? "Consultando…" : message}</p>
+      <p ref={searchStatus} role="status" tabIndex={-1} className="feedback">{pending ? "Consultando…" : message}</p>
       {interpretedDraft && <div>
         <p><strong>Filtros interpretados</strong> · {describe(interpretedDraft)}</p>
         <button type="button" className="secondary" onClick={() => {
@@ -116,6 +119,9 @@ export default function Home() {
         <button>Buscar com estes filtros</button>
       </form>
     </section>
-    {answer && (answer.status === "ok" || answer.status === "empty") && <Results answer={answer} />}
+    {answer && (answer.status === "ok" || answer.status === "empty") && <Results key={searchVersion} answer={answer} onSearchAgain={() => {
+      searchStatus.current?.focus();
+      void search({ mode: "manual", filters: answer.filters });
+    }} />}
   </main>;
 }

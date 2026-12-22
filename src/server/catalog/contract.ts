@@ -1,9 +1,11 @@
 import { z } from "zod";
 import {
-  categoricalFacts, consumptionUnits, cycles, evidenceFields, fuels, idPattern, maxModelYear, maxPriceCents,
+  categoricalFacts, consumptionUnits, cycles, evidenceFields, fuels, maxModelYear, maxPriceCents,
   mediaKinds, minModelYear, priceTypes, reviewStatuses, sourceKinds, valueStates,
 } from "./domain.ts";
-import { catalogUrl, isStorableText } from "./text.ts";
+import { catalogId, catalogUrl, isStorableText } from "./text.ts";
+
+export { catalogId } from "./text.ts";
 
 const text = (max: number) => z.string().trim().min(1).max(max)
   .refine(isStorableText, "Use texto Unicode válido, sem caractere nulo.");
@@ -14,8 +16,6 @@ const modelYear = z.int().min(minModelYear).max(maxModelYear);
 const positiveNumber = z.number().positive();
 const power = { schema: positiveNumber, unit: "kW" } as const;
 const length = { schema: positiveNumber, unit: "mm" } as const;
-
-export const catalogId = z.string().max(96).regex(new RegExp(idPattern), "Use um identificador minúsculo separado por hífens.");
 
 const model = z.strictObject({
   id: catalogId,

@@ -27,3 +27,7 @@ export const idPattern = "^[a-z0-9]+(-[a-z0-9]+)*$";
 export const consumptionUnits = [
   "km/L", "L/100km", "km/kWh", "Wh/km", "kWh/100km", "MJ/km", "km/kg", "kg/100km", "km/m³", "m³/100km",
 ] as const;
+
+export function protocolKey(protocol: string) {
+  return protocol.normalize("NFC").toLowerCase().normalize("NFC");
+}

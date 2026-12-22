@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type { catalogAnswer, Filters } from "../../recommendations/contract.ts";
+import { protocolKey } from "./domain.ts";
 
 type Result = Extract<z.infer<typeof catalogAnswer>, { status: "ok" }>["results"][number];
 type Priority = NonNullable<Filters["priorities"]>[number];
@@ -31,19 +32,15 @@ function compareKeys(a: string, b: string) {
   return a < b ? -1 : 1;
 }
 
-function protocolKey(measure: CityMeasurement) {
-  return measure.protocol.normalize("NFC").toLowerCase().normalize("NFC");
-}
-
 function compareGroups(a: CityMeasurement, b: CityMeasurement) {
-  return compareKeys(a.fuel, b.fuel) || compareKeys(a.unit, b.unit) || compareKeys(protocolKey(a), protocolKey(b));
+  return compareKeys(a.fuel, b.fuel) || compareKeys(a.unit, b.unit) || compareKeys(protocolKey(a.protocol), protocolKey(b.protocol));
 }
 
 function cityGroups(candidates: Candidate[]) {
   const groups = new Map<string, { measure: CityMeasurement; versions: Set<string> }>();
   for (const { city, result } of candidates) {
     for (const measure of city) {
-      const key = JSON.stringify([measure.fuel, measure.unit, protocolKey(measure)]);
+      const key = JSON.stringify([measure.fuel, measure.unit, protocolKey(measure.protocol)]);
       const group = groups.get(key);
       if (group) {
         group.versions.add(result.versionId);

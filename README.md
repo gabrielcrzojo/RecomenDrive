@@ -1,6 +1,6 @@
 # RecomenDrive
 
-Aplicação para ajudar quem compra carros no Brasil a encontrar e comparar versões de acordo com seu orçamento e suas prioridades. A página inicial abre sem credenciais. Descreva o carro ou abra a busca manual. Confira os filtros, ajuste os campos e envie de novo para consultar até três versões com preço de tabela e fontes. Consultar versões exige um catálogo publicado no PostgreSQL.
+Aplicação para ajudar quem compra carros no Brasil a encontrar e comparar versões de acordo com seu orçamento e suas prioridades. A página inicial abre sem credenciais. Descreva o carro ou abra a busca manual. Confira os filtros, ajuste os campos e envie de novo para consultar até três versões com preço de tabela e fontes. Abra a ficha de uma versão ou selecione duas ou três para comparar. Consultar versões exige um catálogo publicado no PostgreSQL. [Fichas e comparação](docs/api-recomendacoes.md#fichas-e-comparacao)
 
 ## Pré-requisitos
 
@@ -143,9 +143,9 @@ A CI usa um serviço PostgreSQL 17 descartável em cada execução. Cada suíte 
 - `node --test tests/groq.test.ts tests/groq-transport.test.ts` verifica a conversão da resposta da Groq em filtros e perguntas e a rejeição de respostas inválidas, usando exemplos locais. A suíte também cobre limites, cancelamento e logs do transporte. [Contrato de saída](docs/contrato-busca.md#saída-estruturada-da-groq-na-rd-08)
 - `pnpm test:health` testa o prazo global com relógio simulado e o contrato HTTP contra a aplicação compilada e o PostgreSQL, incluindo ausência de configuração, lentidão de conexão e consulta, falha e recuperação. [Cenários do health](tests/health.integration.test.ts)
 - `pnpm test:catalog` testa o importador em um banco vazio com nome aleatório que a suíte remove ao final. Pode rodar antes do build da aplicação. [Cenários do catálogo](docs/catalogo.md#verificação)
-- `node --test tests/ranking.test.ts tests/catalog-search.integration.test.ts` verifica ordenação, razões, cobertura e leitura durante uma publicação. A integração cria bancos separados para a amostra, a [ampliação brasileira](docs/ampliacao-rd-11.md) e a fixture sintética.
+- `node --test tests/ranking.test.ts tests/catalog-search.integration.test.ts` verifica ordenação, razões, cobertura e leitura durante uma publicação. A integração cria bancos separados para a amostra, a [ampliação brasileira](docs/ampliacao-rd-11.md) e a fixture sintética. `node --test tests/versions.test.ts` cobre a validação de fichas e a comparabilidade das medições.
 
-Para testar no navegador, instale o Chromium e execute a suíte após o build. Defina `TEST_DATABASE_URL` como na suíte de integração. O Playwright cria um banco descartável, publica a amostra brasileira e inicia a aplicação na porta 3100 com transporte Groq simulado. Uma segunda instância na porta 3101 verifica a recuperação pela busca manual sem chave e a mensagem de falha do catálogo sem banco.
+Para testar no navegador, instale o Chromium e execute a suíte após o build. Defina `TEST_DATABASE_URL` como na suíte de integração. O Playwright cria dois bancos descartáveis. A porta 3100 serve a amostra brasileira com transporte Groq simulado e a porta 3102 serve a ampliação `rd-11-br-1` para fichas e comparação. A porta 3101 verifica as falhas sem chave e sem banco.
 
 ```sh
 pnpm exec playwright install chromium
@@ -153,7 +153,7 @@ pnpm build
 pnpm test:e2e
 ```
 
-Em 320 px, o Chromium exercita o fluxo por teclado, a consulta da fonte, a equivalência dos modos e a edição de filtros. A suíte de integração do health verifica o contrato HTTP. [Cenário do navegador](tests/e2e/smoke.spec.ts)
+Em 320 px, o Chromium exercita a busca por teclado, a equivalência dos modos, a ficha, a comparação e a navegação até as fontes. A suíte também simula respostas atrasadas, revisão expirada e recuperação de falhas. [Cenário do navegador](tests/e2e/smoke.spec.ts)
 
 A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de teste. A CI também roda `pnpm pilot:evaluate rules tetos-combinados` e `pnpm pilot:evaluate rules cambios-por-carroceria` para verificar as consultas por alternativa sem Groq. [API, corpus e modo Groq](docs/api-recomendacoes.md)
 
