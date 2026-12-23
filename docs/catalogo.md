@@ -1,6 +1,6 @@
 # Catálogo e publicação
 
-A migração inicial para PostgreSQL 17 e os comandos de manutenção do catálogo preparam a coleta e a normalização da amostra brasileira. [RD-03](https://github.com/gabrielcrzojo/RecomenDrive/issues/3) · [Contrato em `data/`](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/data/README.md) · [RD-04](https://github.com/gabrielcrzojo/RecomenDrive/issues/4)
+A migração inicial para PostgreSQL 17 e os comandos de manutenção do catálogo preparam a coleta e a normalização da amostra brasileira. [RD-03](https://github.com/gabrielcrzojo/RecomenDrive/issues/3) · [Dicionário do catálogo](./dicionario-catalogo.md) · [RD-04](https://github.com/gabrielcrzojo/RecomenDrive/issues/4)
 
 O lote de trabalho é validado com dry-run. A aplicação faz uma nova cópia da revisão em uma transação e muda a publicação após gravar todos os registros. A cópia mantém IDs comerciais, observações concorrentes e vínculos desativados. A aplicação leitora usa o ID atual de `catalog_publication`. O exportador de manutenção também pode consultar revisões anteriores. [RF-07](./requisitos.md#rf-07)
 
@@ -23,6 +23,25 @@ pnpm --silent catalog:export --revision rd-11-br-1 > /tmp/rd-11-br-1.json
 ```
 
 A busca usa o preço de tabela conhecido com `region: "BR"`. Se faltar um valor conhecido para `BR`, a busca usa o preço de tabela conhecido sem região das revisões antigas. Ambos exigem seleção e verificação. Preço regional, FIPE e oferta ficam fora do filtro de orçamento.
+
+## Recuperar uma publicação {#recuperacao}
+
+Use a conexão direta de manutenção do ambiente afetado. Exporte a publicação atual e a revisão de referência. Em caso de importação rejeitada, confira se a exportação atual conserva a revisão e os registros anteriores à tentativa. O importador atualiza a publicação na mesma transação dos dados.
+
+```sh
+pnpm --silent catalog:export > "$ATUAL"
+pnpm --silent catalog:export --revision "$REVISAO_DE_REFERENCIA" > "$REFERENCIA"
+```
+
+Para corrigir uma publicação já aplicada, compare as exportações por ID estável. Prepare um lote com os registros completos a corrigir. Desmarque seleções posteriores incompatíveis com `selected: false` e desative versões ou mídias inseridas por engano com `active: false`. Confirme os vínculos e as fontes no dry-run. Omitir um registro conserva o seu estado na revisão atual. Reaplicar um ID antigo com o mesmo lote retorna `unchanged` e preserva o ponteiro atual.
+
+```sh
+pnpm catalog:import "$LOTE_DE_CORRECAO" --revision "$NOVA_REVISAO" --dry-run
+pnpm catalog:import "$LOTE_DE_CORRECAO" --revision "$NOVA_REVISAO"
+pnpm --silent catalog:export > "$PUBLICADO"
+```
+
+Confira na última exportação o novo ID, a revisão pai e os registros corrigidos. Repita a busca e abra a ficha na mesma revisão. Se a correção envolver mídia do GS, confira também o resultado esperado na ficha e a URL do objeto vinculada. A recuperação de versão da aplicação segue a implantação do ambiente. O catálogo e a mídia têm suas próprias revisões. [Retirada da mídia](./producao-3d.md#retirar-a-midia) · [ADR-05](./requisitos.md#adr-05)
 
 ## Verificação
 

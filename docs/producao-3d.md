@@ -15,7 +15,7 @@ Todos os modelos do projeto representam apenas o exterior do veículo fechado. A
 
 A Sprint 1 entrega a página inicial e o health, a importação transacional do catálogo, uma amostra de seis versões brasileiras e a seleção de um piloto 3D para refinamento. A preparação offline conta com scripts de diagnóstico do Blender e inspeção de GLBs. A RD-13 refina e aprova o modelo final. A RD-14 entrega a publicação e o visualizador na ficha. [Catálogo](./catalogo.md) · [Amostra brasileira](./amostra-catalogo.md) · [Triagem do piloto](./triagem-piloto-3d.md)
 
-O contrato da RD-03 já oferece `media.kind: "glb"`, `versionId`, `sourceId`, URL, estado de revisão e notas de compatibilidade. O manifesto de produção guarda direitos, hashes e métricas. Na publicação, o lote registra uma linha de mídia por versão compatível e usa o mesmo blob quando o vínculo compartilhado for aprovado. O importador exige revisão verificada para mídia ativa. A aplicação consumirá a revisão publicada, com foto ou capa recuperável para versões sem GLB disponível. [Contrato do lote](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/data/README.md) · [RF-07](./requisitos.md#rf-07)
+O contrato da RD-03 oferece `media.kind: "glb"`, `versionId`, `sourceId`, URL, estado de revisão e notas de compatibilidade. O manifesto de produção guarda direitos, hashes e métricas. Na publicação, o lote registra uma linha de mídia por versão compatível e usa o mesmo blob quando o vínculo compartilhado for aprovado. O importador exige revisão verificada para mídia ativa. A aplicação consome a revisão publicada e oferece capa, foto ou placeholder em fichas sem GLB disponível. [Dicionário do catálogo](./dicionario-catalogo.md#chaves-e-referencias) · [RF-07](./requisitos.md#rf-07)
 
 | Entrega | Limite da etapa |
 | --- | --- |
@@ -30,11 +30,13 @@ O contrato da RD-03 já oferece `media.kind: "glb"`, `versionId`, `sourceId`, UR
 
 A RD-14 vincula a mídia apenas ao Dolphin Mini GS brasileiro 2027. A ficha lê os vínculos ativos e verificados da mesma revisão usada no preço e nos marcadores. Para exibir 3D, ela exige os IDs, a fonte e as URLs com os hashes do manifesto aprovado, na origem pública configurada em `RD14_BLOB_ORIGIN`, e `VERCEL_ENV=preview`. O pôster tem licença e atribuição junto à imagem. A busca e a comparação seguem o fluxo da RD-12. [Issue #27](https://github.com/gabrielcrzojo/RecomenDrive/issues/27) · [Manifesto e aceite](./manifesto-dolphin-mini-gs.md#aceite)
 
-A Preview da RD-14 lê a revisão `rd-14-preview-2` na branch Neon `rd-14-showroom-preview`. O ensaio de retirada e a rotação por toque foram registrados no diário. [Evidências da publicação](./diario.md#publicacao-rd-14)
+A Preview da RD-14 usou a revisão `rd-14-preview-2` na branch Neon `rd-14-showroom-preview`. O diário registra a retirada e a rotação por toque emulada. [Evidências da publicação](./diario.md#publicacao-rd-14) · [Matriz da revisão móvel](./diario.md#revisao-movel-rd-15)
 
 ### Preparar os dois arquivos
 
-Use o GLB aprovado da custódia e a vista `04-tres-quartos.jpg` da saída `r04/vistas` como pôster. Para reproduzir a vista, execute `render_dolphin_mini.py` a partir do GLB conforme o manifesto. A revisão de publicação registra o pôster de 1.000 × 620 px, 86.760 bytes e SHA-256 `85c0e4410bd12e9ca656ed3a12e1c9a3c4837c6a630390d05407606156d3b86d`. Confirme os dois arquivos antes do upload. [Reprodução no Blender](./manifesto-dolphin-mini-gs.md#reproducao)
+Parta do original e dos comandos de normalização do manifesto. Reimporte o GLB no Blender para inspecionar silhueta, rodas, faróis e reflexos. Confira autonomia, triângulos, texturas e o relatório Khronos. Registre o aceite do mantenedor para o SHA-256, a versão compatível e os créditos. [Reprodução no Blender](./manifesto-dolphin-mini-gs.md#reproducao) · [Aceite da r04](./manifesto-dolphin-mini-gs.md#aceite)
+
+Use o GLB aprovado da custódia e a vista `04-tres-quartos.jpg` da saída `r04/vistas` como pôster. Para reproduzir a vista, execute `render_dolphin_mini.py` a partir do GLB conforme o manifesto. A revisão de publicação registra o pôster de 1.000 × 620 px, 86.760 bytes e SHA-256 `85c0e4410bd12e9ca656ed3a12e1c9a3c4837c6a630390d05407606156d3b86d`. Confirme os dois arquivos antes do upload.
 
 ```sh
 pnpm showroom:stage "$GLB" "$POSTER" --check-local
@@ -53,7 +55,7 @@ pnpm showroom:stage "$GLB" "$POSTER" --check-local
    pnpm catalog:import "$LOTE" --revision rd-14-preview-1
    ```
 
-3. Antes do dry-run, confira a revisão atual e inclua no lote eventuais vínculos substituídos de outro ID com `active: false`. Atualizações dos mesmos IDs substituem os registros na nova revisão. Após a importação, confira no export os IDs, URLs, estados e a revisão anterior. A reexecução com o mesmo lote e ID deve retornar `unchanged`. [Contrato do lote](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/data/README.md#trabalho-e-publicação)
+3. Antes do dry-run, confira a revisão atual e inclua no lote eventuais vínculos substituídos de outro ID com `active: false`. Atualizações dos mesmos IDs substituem os registros na nova revisão. Após a importação, confira no export os IDs, URLs, estados e a revisão anterior. A reexecução com o mesmo lote e ID deve retornar `unchanged`. [Contrato do lote](./dicionario-catalogo.md#trabalho-e-publicacao)
 4. Na Preview, abra Chromium ou Safari em um celular e capture a rede desde a busca, com cache desativado. Compare GL e GS, abra as duas fichas, role e foque **Ver em 3D**. Confirme zero requisições de GLB até acionar o controle por toque ou Enter. Confirme a primeira transferência, a decodificação Draco 1.5.7, uma volta de 360°, os créditos e o retorno à imagem. Registre commit, revisão, dispositivo e navegador, rede sanitizada, MIME, CORS, hashes e vídeo curto ou capturas da rotação. [Carregamento Draco no model-viewer](https://modelviewer.dev/examples/loading/index.html#draco-support)
 
 O prazo do 3D é de 15 segundos para obter o componente, baixar o GLB e decodificar o modelo. O navegador confere os hashes do decoder Draco 1.5.7 antes de inicializá-lo. Em erro ou timeout, a ficha volta à imagem e oferece nova tentativa. Fechar a ficha ou sair do 3D aborta o download em andamento, remove o visualizador e libera modelos decodificados. Se a imagem falhar, a ficha tenta a próxima URL distinta, priorizando capas. Os créditos acompanham a imagem aprovada quando ela está visível e identificam o modelo quando a ficha mostra uma foto alternativa.
@@ -62,7 +64,16 @@ A suíte Playwright usa mídia interceptada. Para repetir com o derivado real, d
 
 ### Retirar a mídia
 
-Exporte a publicação atual da branch Neon de Preview. Faça um lote com o registro completo `dolphin-mini-gs-br-2027-exterior-glb` e `active: false`. Aplique dry-run e importação com novo ID de revisão. Confira a ficha com o pôster e os créditos, e a ausência de **Ver em 3D**. Mantenha os objetos e URLs das revisões anteriores. Registre a causa da retirada e repita a verificação de downloads e a rotação na Preview antes de reativar via outra revisão. [Recuperação de catálogo](./catalogo.md)
+Exporte a publicação atual da branch Neon de Preview. Faça um lote com o registro completo `dolphin-mini-gs-br-2027-exterior-glb` e `active: false`. A RD-14 testou essa retirada em `rd-14-retirada-1`. Em uma nova execução, escolha um ID de revisão inédito para a retirada. [Registro do ensaio](./diario.md#publicacao-rd-14)
+
+```sh
+pnpm --silent catalog:export > "$ATUAL"
+pnpm catalog:import "$LOTE_DE_RETIRADA" --revision "$REVISAO_DE_RETIRADA" --dry-run
+pnpm catalog:import "$LOTE_DE_RETIRADA" --revision "$REVISAO_DE_RETIRADA"
+pnpm --silent catalog:export --revision "$REVISAO_DE_RETIRADA" > "$EXPORTACAO"
+```
+
+Confira a ficha com o pôster e os créditos, e a ausência de **Ver em 3D**. Mantenha os objetos e URLs das revisões anteriores. Registre a causa da retirada. Verifique de novo os downloads antes de reativar via outra revisão e repita a rotação na Preview após reativar. [Recuperação de catálogo](./catalogo.md#recuperacao)
 
 ## Blender, Codex e MCP
 

@@ -124,9 +124,13 @@ Oracle A1 + Ollama + Qwen é hipótese em avaliação, sem dependência no camin
 
 model-viewer, GLBs autocontidos e arquivos versionados em Vercel Blob. Preparar offline com Blender e glTF Transform; validar com Khronos. Considerar R2 se a entrega de mídia ou o custo justificar.
 
+[Normalização e aceite do GS](./manifesto-dolphin-mini-gs.md#aceite) · [Publicação e retirada do showroom](./producao-3d.md#showroom-na-preview)
+
 ## ADR-05 · Dados e releases / Aceito. {#adr-05}
 
 Curadoria, migrações versionadas e revisão de catálogo identificada. Docker Compose no local e serviço Postgres na CI. Preview e produção isoladas, com recuperação de app e de dados tratadas separadamente.
+
+[Dicionário de dados](./dicionario-catalogo.md) · [Importação e exportação](./catalogo.md) · [Recuperação de publicação](./catalogo.md#recuperacao)
 
 ## ADR-06 · Documentação / Aceito para o plano. {#adr-06}
 

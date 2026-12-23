@@ -153,7 +153,7 @@ pnpm build
 pnpm test:e2e
 ```
 
-Em 320 px, o Chromium exercita a busca por teclado, a equivalência dos modos, a ficha, a comparação e a navegação até as fontes. A suíte também simula respostas atrasadas, revisão expirada e recuperação de falhas. [Cenário do navegador](tests/e2e/smoke.spec.ts)
+Em 320 px, o Chromium exercita a busca por teclado, a equivalência dos modos, a ficha, a comparação e a navegação até as fontes. Os cenários conferem o retorno do foco, a remoção de versão, a limpeza de seleção em nova busca e a recuperação após um resultado vazio. A suíte também simula respostas atrasadas, revisão expirada e recuperação de falhas. [Cenários do navegador](tests/e2e/smoke.spec.ts) · [Revisão móvel](docs/diario.md#revisao-movel-rd-15)
 
 O teste do showroom intercepta a mídia da ficha, verifica abertura explícita, retorno à imagem e recuperação de falhas. O comando `pnpm showroom:stage` confere e prepara os objetos do piloto para a Preview. [Comandos e smoke real da RD-14](docs/producao-3d.md#showroom-na-preview)
 
