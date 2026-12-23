@@ -84,14 +84,27 @@ button:disabled { opacity: .55; cursor: default; filter: none; }
 }
 .version-selection button { flex: none; }
 .version-media {
-  min-height: 5rem;
   margin-top: 1rem;
+}
+.vehicle-actions { margin-bottom: .65rem; }
+.vehicle-stage {
+  position: relative;
   display: grid;
   place-items: center;
-  border: 1px dashed var(--line);
+  min-height: 5rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
   border-radius: .5rem;
   background: #f4f7f5;
 }
+.vehicle-stage:has(img, .vehicle-viewer) { aspect-ratio: 1000 / 620; max-height: 28rem; }
+.vehicle-stage > p { padding: .75rem; text-align: center; }
+.vehicle-stage img { width: 100%; height: 100%; object-fit: contain; }
+.vehicle-viewer { position: absolute; inset: 0; }
+.vehicle-viewer[inert] { opacity: 0; }
+.vehicle-viewer model-viewer { display: block; width: 100%; height: 100%; }
+.vehicle-viewer:focus-within { outline: 3px solid #0659b3; outline-offset: -4px; }
+.vehicle-credits { margin-top: .65rem; }
 .spec-section { margin-top: 1.25rem; }
 .spec-section:first-of-type { margin-top: 0; }
 .spec-section h3 { margin-bottom: .6rem; }

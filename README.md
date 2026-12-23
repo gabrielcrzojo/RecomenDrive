@@ -55,7 +55,7 @@ O [`neon.ts`](neon.ts) declara a configuração do Neon. Após vincular a branch
 | Preview | Branch Neon isolada, com credencial própria no ambiente Preview da Vercel |
 | Production | Branch de produção do Neon, com credencial própria no ambiente Production da Vercel |
 
-Use uma URL com pool do Neon e uma credencial de privilégios mínimos em `DATABASE_URL`. Reserve `DATABASE_URL_UNPOOLED`, com conexão direta e credencial própria, para o processo de migração ou importação. Cadastre apenas `DATABASE_URL` nos ambientes da aplicação na Vercel.
+Use uma URL com pool do Neon e uma credencial de privilégios mínimos em `DATABASE_URL` nos ambientes da aplicação na Vercel. Reserve `DATABASE_URL_UNPOOLED`, com conexão direta e credencial própria, para o processo de migração ou importação.
 
 As funções da Vercel executam em São Paulo (`gru1`), na mesma região dos bancos Neon do projeto (`aws-sa-east-1`). A região está definida em [`vercel.json`](vercel.json).
 
@@ -154,6 +154,8 @@ pnpm test:e2e
 ```
 
 Em 320 px, o Chromium exercita a busca por teclado, a equivalência dos modos, a ficha, a comparação e a navegação até as fontes. A suíte também simula respostas atrasadas, revisão expirada e recuperação de falhas. [Cenário do navegador](tests/e2e/smoke.spec.ts)
+
+O teste do showroom intercepta a mídia da ficha, verifica abertura explícita, retorno à imagem e recuperação de falhas. O comando `pnpm showroom:stage` confere e prepara os objetos do piloto para a Preview. [Comandos e smoke real da RD-14](docs/producao-3d.md#showroom-na-preview)
 
 A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de teste. A CI também roda `pnpm pilot:evaluate rules tetos-combinados` e `pnpm pilot:evaluate rules cambios-por-carroceria` para verificar as consultas por alternativa sem Groq. [API, corpus e modo Groq](docs/api-recomendacoes.md)
 

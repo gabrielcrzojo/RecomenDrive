@@ -1,0 +1,104 @@
+{
+  "origin": "https://recomendrive-ogmcm4s54-gabrieldacruzteixeiraojo-6507.vercel.app",
+  "revision": "rd-14-preview-2",
+  "mode": "active",
+  "browser": "160.0.8195.19",
+  "profile": "Pixel 7",
+  "emulated": true,
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "cacheDisabled": true,
+  "assets": [
+    {
+      "name": "Pôster",
+      "status": 200,
+      "mime": "image/jpeg",
+      "cors": "*",
+      "bytes": 86760,
+      "sha256": "85c0e4410bd12e9ca656ed3a12e1c9a3c4837c6a630390d05407606156d3b86d"
+    },
+    {
+      "name": "GLB",
+      "status": 200,
+      "mime": "model/gltf-binary",
+      "cors": "*",
+      "bytes": 1167412,
+      "sha256": "a45edd9a0fc7523dad14671b53df455879b4388eb656c6087c377418df6fadbc"
+    }
+  ],
+  "glbBeforeActivation": 0,
+  "decoderRequests": [
+    "https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_wasm_wrapper.js",
+    "https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_decoder.wasm"
+  ],
+  "touchOrbit": {
+    "degrees": 489,
+    "frames": [
+      {
+        "gesture": 1,
+        "angle": 2.843046626829441,
+        "degrees": 163
+      },
+      {
+        "gesture": 2,
+        "angle": 5.686093253658883,
+        "degrees": 326
+      },
+      {
+        "gesture": 3,
+        "angle": 8.529139880488325,
+        "degrees": 489
+      }
+    ]
+  },
+  "network": [
+    {
+      "phase": "antes de abrir 3D",
+      "method": "GET",
+      "url": "https://0eueqocjptcso0qw.public.blob.vercel-storage.com/showroom/dolphin-mini-gs-br-2027-exterior/85c0e4410bd12e9ca656ed3a12e1c9a3c4837c6a630390d05407606156d3b86d.jpg",
+      "ms": 2092
+    },
+    {
+      "phase": "depois do toque em Ver em 3D",
+      "method": "GET",
+      "url": "https://0eueqocjptcso0qw.public.blob.vercel-storage.com/showroom/dolphin-mini-gs-br-2027-exterior/a45edd9a0fc7523dad14671b53df455879b4388eb656c6087c377418df6fadbc.glb",
+      "ms": 2886
+    },
+    {
+      "phase": "depois do toque em Ver em 3D",
+      "method": "GET",
+      "url": "https://0eueqocjptcso0qw.public.blob.vercel-storage.com/showroom/dolphin-mini-gs-br-2027-exterior/85c0e4410bd12e9ca656ed3a12e1c9a3c4837c6a630390d05407606156d3b86d.jpg",
+      "ms": 20536
+    },
+    {
+      "phase": "falha de rede simulada na Preview",
+      "method": "GET",
+      "url": "https://0eueqocjptcso0qw.public.blob.vercel-storage.com/showroom/dolphin-mini-gs-br-2027-exterior/85c0e4410bd12e9ca656ed3a12e1c9a3c4837c6a630390d05407606156d3b86d.jpg",
+      "ms": 21588
+    },
+    {
+      "phase": "falha de rede simulada na Preview",
+      "method": "GET",
+      "url": "https://0eueqocjptcso0qw.public.blob.vercel-storage.com/showroom/dolphin-mini-gs-br-2027-exterior/a45edd9a0fc7523dad14671b53df455879b4388eb656c6087c377418df6fadbc.glb",
+      "ms": 21866
+    }
+  ],
+  "health": 200,
+  "deployment": "dpl_JB32JvMAc6fMicenkdpNTxJb7Wkq",
+  "commit": "474dcf9853c76522509abce8b1a7e08a77ab22e0",
+  "neonBranch": "rd-14-showroom-preview",
+  "catalogHistory": {
+    "base": "rd-11-br-1",
+    "published": "rd-14-preview-1",
+    "withdrawn": "rd-14-retirada-1",
+    "reactivated": "rd-14-preview-2"
+  },
+  "withdrawalCheck": {
+    "glbRequests": 0,
+    "poster": true,
+    "credits": true,
+    "showroomButton": false
+  }
+}

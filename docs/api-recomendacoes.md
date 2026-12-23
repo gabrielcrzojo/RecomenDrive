@@ -64,7 +64,9 @@ Cada observação em `markers` inclui `id`, `field`, `state`, `value`, `unit`, `
 
 Consumo e autonomia agrupam medições por combustível, ciclo, unidade e protocolo. A comparação usa a mesma normalização NFC e de maiúsculas do ranking da busca. A API preserva a grafia do protocolo em cada observação. Uma linha admite comparação direta quando duas ou mais versões têm medições no mesmo grupo. Grupos incompatíveis mantêm suas medidas e mostram a diferença ou a falta de uma segunda medição. Porta-malas em litros e carga útil em quilogramas ocupam linhas distintas. Velocidade máxima é informativa. [RF-05](./requisitos.md#rf-05) · [BR-05](./requisitos.md#br-05) · [BR-09](./requisitos.md#br-09)
 
-No navegador, a seleção segue a ordem dos cartões e é reiniciada ao enviar outra busca, mesmo na mesma revisão. Ao fechar a ficha, o foco volta ao cartão. As fontes podem ser consultadas em nova aba sem perder o painel. Se a revisão mudar, **Refazer busca** reenvia os filtros do resultado exibido e preserva as edições em andamento no formulário. A ficha reserva um espaço para a mídia da RD-14.
+No navegador, a seleção segue a ordem dos cartões e é reiniciada ao enviar outra busca, mesmo na mesma revisão. Ao fechar a ficha, o foco volta ao cartão. As fontes podem ser consultadas em nova aba sem perder o painel. Se a revisão mudar, **Refazer busca** reenvia os filtros do resultado exibido e preserva as edições em andamento no formulário.
+
+Uma ficha individual pode incluir `media.images` com capas ou fotos ativas e verificadas da mesma versão e revisão. Quando a publicação da Preview corresponde ao manifesto da RD-14, a ficha inclui `media.showroom` com `url`, `credits` e `decoder: "draco"`. O navegador transfere o GLB ao acionar **Ver em 3D**. Respostas de comparação omitem `media`. [Showroom na Preview](./producao-3d.md#showroom-na-preview)
 
 ### Evidências da RD-12
 

@@ -1,6 +1,6 @@
 # Dolphin Mini GS 2027 · manifesto da RD-13
 
-**Revisão r04 aprovada em 22/12/2026.** O GLB aprovado está custodiado fora do checkout. A publicação e o vínculo com a ficha fazem parte da RD-14. [Issue #26](https://github.com/gabrielcrzojo/RecomenDrive/issues/26) · [Fluxo de produção](./producao-3d.md#fluxo-de-producao-e-aceite)
+**Revisão r04 aprovada em 22/12/2026.** O GLB aprovado está custodiado fora do checkout. A RD-14 usa a vista frontal de três quartos renderizada a partir da r04 como pôster. Os IDs de publicação são `dolphin-mini-gs-br-2027-exterior-glb` e `dolphin-mini-gs-br-2027-exterior-cover`. [Issue #26](https://github.com/gabrielcrzojo/RecomenDrive/issues/26) · [Publicação e hash do pôster](./producao-3d.md#showroom-na-preview)
 
 | Campo | Registro |
 | --- | --- |

@@ -2,11 +2,14 @@ import { sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { markerFields, versionDetails, type VersionLookup } from "../../versions/contract.ts";
 import { nationalPrices } from "./prices.ts";
+import { selectVersionMedia } from "./showroom.ts";
 
 export async function catalogVersionDetails(db: Pick<NodePgDatabase, "execute">, { revision, versionIds }: VersionLookup) {
   const ids = sql.join(versionIds.map(id => sql`${id}`), sql`, `);
   // One statement fixes the publication pointer and all joined rows to the same snapshot.
-  const { rows } = await db.execute<{ revision_id: string; version_id: string | null; detail: unknown }>(sql`
+  const { rows } = await db.execute<{
+    revision_id: string; version_id: string | null; detail: Record<string, unknown> | null; media: unknown[] | null;
+  }>(sql`
     WITH publication AS (
       SELECT revision_id FROM catalog_publication WHERE singleton
     ), prices AS (
@@ -20,7 +23,7 @@ export async function catalogVersionDetails(db: Pick<NodePgDatabase, "execute">,
         'region', 'BR', 'source', jsonb_build_object('id', ps.id, 'url', ps.url)),
       'priceLocation', price.location,
       'markers', coalesce(markers.items, '[]'::jsonb)
-    ) END AS detail
+    ) END AS detail, media.items AS media
     FROM publication p
     LEFT JOIN (
       catalog_versions v
@@ -42,11 +45,25 @@ export async function catalogVersionDetails(db: Pick<NodePgDatabase, "execute">,
         AND e.selected AND e.review_status = 'verified'
         AND e.field IN (${sql.join(markerFields.map(field => sql`${field}`), sql`, `)})
     ) markers ON TRUE
+    LEFT JOIN LATERAL (
+      SELECT jsonb_agg(jsonb_build_object(
+        'id', a.id, 'kind', a.kind, 'url', a.url, 'sourceId', s.id, 'sourceUrl', s.url
+      ) ORDER BY (a.kind = 'cover') DESC, a.id) AS items
+      FROM catalog_media a
+      JOIN catalog_sources s ON (s.revision_id, s.id) = (a.revision_id, a.source_id)
+      WHERE ${versionIds.length === 1} AND (a.revision_id, a.version_id) = (v.revision_id, v.id)
+        AND a.active AND a.review_status = 'verified'
+    ) media ON TRUE
   `);
   const publication = rows[0];
   if (!publication) throw new Error("Catálogo sem revisão publicada");
   if (publication.revision_id !== revision) return { status: "revision_changed" } as const;
-  const byId = new Map(rows.map(row => [row.version_id, row.detail]));
+  const origin = process.env.VERCEL_ENV === "preview" ? process.env.RD14_BLOB_ORIGIN : undefined;
+  const byId = new Map(rows.flatMap(row => {
+    if (!row.version_id || !row.detail) return [];
+    const media = row.media && selectVersionMedia(row.version_id, row.media, origin);
+    return [[row.version_id, { ...row.detail, ...(media && { media }) }] as const];
+  }));
   if (versionIds.some(id => !byId.has(id))) return { status: "version_not_found" } as const;
   return versionDetails.parse({
     status: "ok", revision, versions: versionIds.map(id => byId.get(id)),

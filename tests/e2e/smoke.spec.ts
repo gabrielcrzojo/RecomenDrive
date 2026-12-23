@@ -1,8 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { endpoint } from "../../src/recommendations/contract";
 import { versionErrors, versionResponse, versionsEndpoint } from "../../src/versions/contract";
+import { dolphinMini } from "../../src/server/catalog/showroom-manifest";
 
 const phrase = "Automático até R$ 130 mil e porta-malas grande";
 
@@ -20,6 +21,167 @@ async function tabTo(page: Page, target: Locator) {
 async function fits(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 }
+
+function triangleGlb() {
+  const positions = Buffer.alloc(36);
+  [-1, -1, 0, 1, -1, 0, 0, 1, 0].forEach((value, i) => positions.writeFloatLE(value, i * 4));
+  const gltf = JSON.stringify({
+    asset: { version: "2.0" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+    buffers: [{ byteLength: positions.length, uri: `data:application/octet-stream;base64,${positions.toString("base64")}` }],
+    bufferViews: [{ buffer: 0, byteLength: positions.length, target: 34962 }],
+    accessors: [{ bufferView: 0, componentType: 5126, count: 3, type: "VEC3", min: [-1, -1, 0], max: [1, 1, 0] }],
+  });
+  const json = gltf.padEnd(Math.ceil(gltf.length / 4) * 4, " ");
+  const header = Buffer.alloc(20);
+  [0x46546c67, 2, header.length + json.length, json.length, 0x4e4f534a].forEach((value, i) => header.writeUInt32LE(value, i * 4));
+  return Buffer.concat([header, Buffer.from(json)]);
+}
+
+test.describe("showroom da RD-14 com mídia interceptada", () => {
+  test.use({ baseURL: "http://127.0.0.1:3102" });
+
+  test("abre 3D por Enter, recupera falhas e descarta a carga ao trocar de ficha", async ({ page, browser }) => {
+    const modelUrl = "https://media.example.test/dolphin-mini-gs.glb";
+    const posterUrl = "https://media.example.test/dolphin-mini-gs.jpg";
+    const photoUrl = "https://media.example.test/foto-alternativa.svg";
+    let usePhoto = false;
+    const requests: string[] = [];
+    page.on("request", request => {
+      if (/\.glb(?:$|\?)/.test(request.url())) requests.push(request.url());
+    });
+    const responses: { status: number; mime?: string }[] = [];
+    page.on("response", response => {
+      if (response.url() === modelUrl) responses.push({ status: response.status(), mime: response.headers()["content-type"] });
+    });
+    const pending = Promise.withResolvers<void>();
+    const localGlb = process.env.RD14_LOCAL_GLB;
+    const draco = process.env.RD14_LOCAL_DRACO_DIR;
+    const evidence = process.env.RD14_EVIDENCE_DIR;
+    const goodGlb = localGlb ? await readFile(localGlb) : triangleGlb();
+    let wasmRequests = 0;
+    if (draco) await page.route("https://www.gstatic.com/draco/**", async route => {
+      const path = new URL(route.request().url()).pathname.match(/\/1\.5\.7\/(draco_decoder\.wasm|draco_wasm_wrapper\.js|draco_decoder\.js)$/)?.[1];
+      if (!path || (path === "draco_decoder.wasm" && ++wasmRequests === 1)) return route.abort();
+      await route.fulfill({ path: join(draco, path), headers: { "Access-Control-Allow-Origin": "*" } });
+    });
+    await page.route(posterUrl, async route => {
+      const poster = process.env.RD14_LOCAL_POSTER;
+      if (poster && !usePhoto) await route.fulfill({ path: poster, contentType: "image/jpeg" });
+      else await route.fulfill({ status: 404 });
+    });
+    await page.route(photoUrl, route => route.fulfill({ contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="40"><rect width="64" height="40" fill="grey"/></svg>' }));
+    let transfer = 0;
+    await page.route(modelUrl, async route => {
+      transfer++;
+      const headers = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
+      if (transfer === 1) await route.fulfill({ status: 404, headers });
+      else if (transfer === 2 && !(localGlb && draco)) {
+        await route.fulfill({ body: "GLB inválido", contentType: "model/gltf-binary", headers });
+      }
+      else if (transfer === 3) {
+        await pending.promise;
+        await route.abort().catch(() => {});
+      } else await route.fulfill({ body: goodGlb, contentType: "model/gltf-binary", headers });
+    });
+    await page.route(`**${versionsEndpoint}?*`, async route => {
+      const ids = new URL(route.request().url()).searchParams.getAll("versionId");
+      if (ids.length !== 1 || ids[0] !== dolphinMini.versionId) return route.continue();
+      const response = await route.fetch();
+      const body = await response.json();
+      body.versions[0].media = {
+      images: [{ url: posterUrl, kind: "cover", credits: dolphinMini.credits }, ...(usePhoto ? [{ url: photoUrl, kind: "photo" }] : [])],
+        showroom: { url: modelUrl, credits: dolphinMini.credits, ...(localGlb && { decoder: "draco" }) },
+      };
+      await route.fulfill({ response, json: body });
+    });
+
+    const search = async () => {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Abrir busca manual" }).click();
+      await page.getByRole("combobox", { name: "Propulsão", exact: true }).selectOption("battery_electric");
+      await page.getByRole("button", { name: "Buscar com estes filtros" }).click();
+    };
+    await search();
+    const gs = page.getByRole("button", { name: /Ver ficha de BYD Dolphin Mini GS/ });
+    const gl = page.getByRole("button", { name: /Ver ficha de BYD Dolphin Mini GL/ });
+    const dialog = page.getByRole("dialog");
+    const close = dialog.getByRole("button", { name: "Fechar", exact: true });
+    for (const trim of ["GL", "GS"]) await page.getByRole("checkbox", { name: new RegExp(`Selecionar BYD Dolphin Mini ${trim}`) }).check();
+    await page.getByRole("button", { name: "Comparar", exact: true }).click();
+    await expect(dialog.getByRole("heading", { name: "Identificação e preço" })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Ver em 3D" })).toHaveCount(0);
+    await close.click();
+    await gs.click();
+    const open = dialog.getByRole("button", { name: "Ver em 3D" });
+    const retry = dialog.getByRole("button", { name: "Tentar 3D novamente" });
+    await open.scrollIntoViewIfNeeded();
+    await open.focus();
+    await expect(open).toBeFocused();
+    await expect(dialog.getByRole("link", { name: "CC BY 4.0" })).toBeVisible();
+    if (!process.env.RD14_LOCAL_POSTER) await expect(dialog.getByText(/Imagem indisponível · BYD Dolphin Mini GS/)).toBeVisible();
+    const before = requests.slice();
+    expect(before).toEqual([]);
+    await expect(dialog.locator("model-viewer")).toHaveCount(0);
+    if (evidence) await dialog.locator(".version-media").screenshot({ path: join(evidence, "rd14-poster-320.png") });
+
+    await page.keyboard.press("Enter");
+    await expect(retry).toBeFocused();
+    expect(requests).toEqual([modelUrl]);
+    await retry.click();
+    await expect(retry).toBeVisible();
+    if (localGlb && draco) expect(wasmRequests).toBe(1);
+    await expect(dialog.locator("model-viewer")).toHaveCount(0);
+    const delayed = page.waitForRequest(modelUrl);
+    await retry.click();
+    await delayed;
+    const cancelled = page.waitForEvent("requestfailed", { predicate: request => request.url() === modelUrl });
+    try {
+      await close.click();
+      expect((await cancelled).failure()?.errorText).toBe("net::ERR_ABORTED");
+    } finally {
+      pending.resolve();
+    }
+    await gl.click();
+    await expect(dialog.getByRole("heading", { name: "Identificação e preço" })).toBeVisible();
+    await expect(dialog.locator("model-viewer")).toHaveCount(0);
+    await expect(open).toHaveCount(0);
+    await close.click();
+
+    await gs.click();
+    await open.click();
+    await expect(dialog.getByText(/Modelo 3D carregado/)).toBeVisible();
+    if (localGlb && draco) expect(wasmRequests).toBe(2);
+    const viewer = dialog.locator("model-viewer");
+    const orbit = () => viewer.evaluate(el => (el as HTMLElement & { getCameraOrbit(): { theta: number } }).getCameraOrbit().theta);
+    const angle = await orbit();
+    if (evidence) await viewer.screenshot({ path: join(evidence, "rd14-modelo-320.png") });
+    await viewer.locator(".userInput").press("ArrowLeft");
+    await expect.poll(orbit).not.toBe(angle);
+    if (evidence) await viewer.screenshot({ path: join(evidence, "rd14-modelo-girado-320.png") });
+    await dialog.getByRole("button", { name: "Voltar à imagem" }).click();
+    await expect(open).toBeFocused();
+    await expect(viewer).toHaveCount(0);
+    await expect(dialog.getByRole("link", { name: "CC BY 4.0" })).toBeVisible();
+    await close.click();
+    await page.getByRole("button", { name: "Comparar", exact: true }).click();
+    await expect(dialog.getByRole("heading", { name: "Identificação e preço" })).toBeVisible();
+    expect(requests).toEqual(Array(4).fill(modelUrl));
+    if (evidence) await writeFile(join(evidence, "rd14-rede-local.json"), JSON.stringify({
+      browser: `Chromium ${browser.version()}`, viewport: page.viewportSize(), revision: dolphinMini.catalogBase,
+      localGlb: Boolean(localGlb), before, after: requests, responses,
+    }, null, 2));
+
+    // Use a fresh document so a previously decoded poster cannot mask the 404.
+    usePhoto = true;
+    await search();
+    await gs.click();
+    const photo = dialog.getByRole("img", { name: /Foto de BYD Dolphin Mini GS/ });
+    await expect.poll(() => photo.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBe(64);
+    await expect(dialog.getByText(/^Modelo 3D adaptado de/)).toBeVisible();
+  });
+});
 
 test("texto, fontes e correção por teclado em 320 px usam a mesma revisão e preços do manual", async ({ page }) => {
   expect((await page.goto("/"))?.status()).toBe(200);
