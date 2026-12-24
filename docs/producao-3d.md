@@ -34,7 +34,7 @@ A Preview da RD-14 usou a revisão `rd-14-preview-2` na branch Neon `rd-14-showr
 
 ### Preparar os dois arquivos
 
-Parta do original e dos comandos de normalização do manifesto. Reimporte o GLB no Blender para inspecionar silhueta, rodas, faróis e reflexos. Confira autonomia, triângulos, texturas e o relatório Khronos. Registre o aceite do mantenedor para o SHA-256, a versão compatível e os créditos. [Reprodução no Blender](./manifesto-dolphin-mini-gs.md#reproducao) · [Aceite da r04](./manifesto-dolphin-mini-gs.md#aceite)
+Parta do original e dos comandos de normalização do manifesto. Reimporte o GLB no Blender para inspecionar silhueta, rodas, faróis e reflexos. Confira se imagens e buffers estão embutidos, os limites de triângulos e texturas e o relatório Khronos. Registre o aceite do mantenedor para o SHA-256, a versão compatível e os créditos. [Reprodução no Blender](./manifesto-dolphin-mini-gs.md#reproducao) · [Aceite da r04](./manifesto-dolphin-mini-gs.md#aceite)
 
 Use o GLB aprovado da custódia e a vista `04-tres-quartos.jpg` da saída `r04/vistas` como pôster. Para reproduzir a vista, execute `render_dolphin_mini.py` a partir do GLB conforme o manifesto. A revisão de publicação registra o pôster de 1.000 × 620 px, 86.760 bytes e SHA-256 `85c0e4410bd12e9ca656ed3a12e1c9a3c4837c6a630390d05407606156d3b86d`. Confirme os dois arquivos antes do upload.
 
@@ -60,7 +60,7 @@ pnpm showroom:stage "$GLB" "$POSTER" --check-local
 
 O prazo do 3D é de 15 segundos para obter o componente, baixar o GLB e decodificar o modelo. O navegador confere os hashes do decoder Draco 1.5.7 antes de inicializá-lo. Em erro ou timeout, a ficha volta à imagem e oferece nova tentativa. Fechar a ficha ou sair do 3D aborta o download em andamento, remove o visualizador e libera modelos decodificados. Se a imagem falhar, a ficha tenta a próxima URL distinta, priorizando capas. Os créditos acompanham a imagem aprovada quando ela está visível e identificam o modelo quando a ficha mostra uma foto alternativa.
 
-A suíte Playwright usa mídia interceptada. Para repetir com o derivado real, defina `RD14_LOCAL_GLB` e `RD14_LOCAL_POSTER` com os arquivos conferidos e `RD14_LOCAL_DRACO_DIR` com o diretório que contém os decoders 1.5.7. Use `pnpm test:e2e -g 'showroom da RD-14'` após o build. A primeira requisição do decoder Wasm falha na simulação para verificar a recuperação. [Decoder Wasm](https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_decoder.wasm) · [Wrapper Wasm](https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_wasm_wrapper.js) · [Decoder JavaScript](https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_decoder.js)
+A suíte Playwright usa mídia interceptada. Para repetir com o derivado real, defina `RD14_LOCAL_GLB` e `RD14_LOCAL_POSTER` com os arquivos conferidos e `RD14_LOCAL_DRACO_DIR` com o diretório que contém os decoders 1.5.7. Use `pnpm test:e2e -g 'showroom da RD-14'` após o build. Para salvar as capturas e o JSON da rede local, defina `RD14_EVIDENCE_DIR` com um diretório de saída existente. A primeira requisição do decoder Wasm falha na simulação para verificar a recuperação. [Decoder Wasm](https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_decoder.wasm) · [Wrapper Wasm](https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_wasm_wrapper.js) · [Decoder JavaScript](https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_decoder.js)
 
 ### Retirar a mídia
 
