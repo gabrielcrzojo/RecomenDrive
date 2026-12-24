@@ -13,6 +13,8 @@ Use a issue para entender o objetivo, o escopo e os critérios de aceite. No mes
 
 Mantenha uma referência principal para cada assunto e aponte para ela nos demais documentos. Ao adicionar uma página, inclua um link no [índice](./index.md). Preserve as âncoras explícitas de RF, RNF, BR e ADR mesmo quando renomear um título.
 
+Atualize campos, unidades e estados do catálogo no trecho `contrato` de `data/README.md`. O VitePress inclui esse trecho no site. Confira os links relativos e os exemplos após atualizar o texto. [Dicionário do catálogo](./dicionario-catalogo.md)
+
 Quando a mudança não exigir edição, indique no PR quais referências você conferiu e por que elas seguem corretas.
 
 ## O que verificar antes do PR
@@ -25,4 +27,4 @@ Quando a mudança não exigir edição, indique no PR quais referências você c
 
 ### Testes de navegador
 
-A CI roda a suíte Playwright com Chromium sobre a aplicação compilada. O cenário móvel verifica a busca por teclado em 320 px, incluindo a correção de filtros e o acesso à fonte. Use PostgreSQL 17 de teste. O processo do navegador usa a aplicação compilada, com transporte de IA simulado no servidor. [RNF-06](./requisitos.md#rnf-06) · [Guia oficial do Next.js](https://nextjs.org/docs/app/guides/testing/playwright)
+A CI roda a suíte Playwright com Chromium sobre a aplicação compilada e PostgreSQL 17 de teste. Em 320 px a suíte verifica o fluxo por teclado, da correção de filtros ao retorno do foco após abrir ficha e fonte, comparar, remover uma versão e recuperar uma busca vazia. O servidor da busca textual usa transporte de IA simulado. [Matriz da RD-15](./diario.md#revisao-movel-rd-15) · [RNF-06](./requisitos.md#rnf-06) · [Guia oficial do Next.js](https://nextjs.org/docs/app/guides/testing/playwright)

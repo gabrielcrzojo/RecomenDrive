@@ -106,6 +106,8 @@ test.describe("showroom da RD-14 com mídia interceptada", () => {
     await search();
     const gs = page.getByRole("button", { name: /Ver ficha de BYD Dolphin Mini GS/ });
     const gl = page.getByRole("button", { name: /Ver ficha de BYD Dolphin Mini GL/ });
+    const sourceUrl = (await page.getByRole("article").filter({ has: gs })
+      .getByRole("link", { name: "Consultar fonte do preço" }).getAttribute("href"))!;
     const dialog = page.getByRole("dialog");
     const close = dialog.getByRole("button", { name: "Fechar", exact: true });
     for (const trim of ["GL", "GS"]) await page.getByRole("checkbox", { name: new RegExp(`Selecionar BYD Dolphin Mini ${trim}`) }).check();
@@ -129,7 +131,18 @@ test.describe("showroom da RD-14 com mídia interceptada", () => {
     await page.keyboard.press("Enter");
     await expect(retry).toBeFocused();
     expect(requests).toEqual([modelUrl]);
-    await retry.click();
+    const source = dialog.getByRole("link", { name: /^Consultar fonte do preço de BYD Dolphin Mini GS/ });
+    await expect(source).toHaveAttribute("href", sourceUrl);
+    await page.context().route(sourceUrl.split("#")[0], route => route.fulfill({ body: "Fonte de teste", contentType: "text/plain" }));
+    await tabTo(page, source);
+    const sourcePopup = page.waitForEvent("popup");
+    await page.keyboard.press("Enter");
+    const sourcePage = await sourcePopup;
+    await expect(sourcePage).toHaveURL(sourceUrl);
+    await sourcePage.close();
+    await expect(source).toBeFocused();
+    await tabTo(page, retry);
+    await page.keyboard.press("Enter");
     await expect(retry).toBeVisible();
     if (localGlb && draco) expect(wasmRequests).toBe(1);
     await expect(dialog.locator("model-viewer")).toHaveCount(0);
@@ -460,9 +473,8 @@ test.describe("fichas e comparação com a RD-11", () => {
     await expect(dialog.getByRole("rowheader", { name: "Carga útil (kg)", exact: true })).toHaveCount(1);
   }
 
-  async function inspectComparisonPrices(dialog: Locator, name: string) {
-    await dialog.getByRole("rowheader", { name: "Preço de tabela", exact: true })
-      .evaluate(cell => cell.scrollIntoView({ block: "start" }));
+  async function inspectComparisonPrices(page: Page, dialog: Locator, name: string) {
+    await tabTo(page, dialog.getByRole("link", { name: /^Consultar fonte do preço de / }).first());
     await expect(dialog.getByRole("button", { name: "Fechar", exact: true })).toBeInViewport({ ratio: 1 });
     if (evidence) await dialog.screenshot({ path: join(evidence, name) });
   }
@@ -477,7 +489,9 @@ test.describe("fichas e comparação com a RD-11", () => {
     const cards = page.getByRole("article");
     const compare = page.getByRole("button", { name: "Comparar", exact: true });
     const dialog = page.getByRole("dialog");
+    const close = dialog.getByRole("button", { name: "Fechar", exact: true });
     const checks = page.getByRole("checkbox", { name: /^Selecionar .* para comparar$/ });
+    const selectedChecks = checks.and(page.getByRole("checkbox", { checked: true }));
 
     await tabTo(page, manual);
     await page.keyboard.press("Enter");
@@ -501,6 +515,7 @@ test.describe("fichas e comparação com a RD-11", () => {
     await tabTo(page, profile);
     await page.keyboard.press("Enter");
     await expect(dialog.getByRole("heading", { name: "Ficha da versão" })).toBeVisible();
+    await expect(close).toBeFocused();
     const panelLink = dialog.getByRole("link", { name: /^Consultar fonte do preço de / });
     await expect(panelLink).toHaveAttribute("href", source!);
     await expect(dialog.getByText("R$ 121.190,00")).toBeVisible();
@@ -520,7 +535,10 @@ test.describe("fichas e comparação com a RD-11", () => {
     await sourcePage.close();
     await expect(dialog).toBeVisible();
     await expect(panelLink).toBeFocused();
-    await page.keyboard.press("Escape");
+    await page.keyboard.press("Shift+Tab");
+    await expect(close).toBeFocused();
+    await expect(close).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Enter");
     await expect(profile).toBeFocused();
     await expect(price).toHaveValue("121.190,00");
 
@@ -554,7 +572,7 @@ test.describe("fichas e comparação com a RD-11", () => {
     expect(await priceCells.nth(1).evaluate(cell => (cell.getAttribute("headers") ?? "").split(" ")
       .map(id => document.getElementById(id)?.getAttribute("scope")))).toEqual(["row", "col"]);
     await narrowPanel(dialog);
-    await inspectComparisonPrices(dialog, "comparacao-2-320.png");
+    await inspectComparisonPrices(page, dialog, "comparacao-2-320.png");
     await tabTo(page, remove.last());
     await page.keyboard.press("Enter");
     await expect(dialog).toHaveCount(0);
@@ -575,7 +593,7 @@ test.describe("fichas e comparação com a RD-11", () => {
     await tabTo(page, submit);
     await page.keyboard.press("Enter");
     await expect(cards).toHaveCount(3);
-    await expect(page.locator("input[type=checkbox][aria-label^=Selecionar]:checked")).toHaveCount(0);
+    await expect(selectedChecks).toHaveCount(0);
     for (let i = 0; i < 3; i++) {
       await tabTo(page, checks.nth(i));
       await page.keyboard.press("Space");
@@ -586,12 +604,36 @@ test.describe("fichas e comparação com a RD-11", () => {
     await expect(dialog.getByRole("button", { name: /Remover .*(Mobi|Argo|HB20)/ })).toHaveCount(3);
     await expect(dialog.getByRole("link", { name: /^Consultar fonte do preço de / })).toHaveCount(3);
     await narrowPanel(dialog);
-    await inspectComparisonPrices(dialog, "comparacao-3-320.png");
-    await page.keyboard.press("Escape");
+    await inspectComparisonPrices(page, dialog, "comparacao-3-320.png");
+
+    const hatchSources = cards.getByRole("link", { name: "Consultar fonte do preço" });
+    const [mobiSource, hb20Source] = await Promise.all([
+      hatchSources.nth(0).getAttribute("href"),
+      hatchSources.nth(2).getAttribute("href"),
+    ]);
+    await tabTo(page, dialog.getByRole("button", { name: /^Remover .*Argo/ }));
+    const remainingRequest = page.waitForRequest(request => new URL(request.url()).pathname === versionsEndpoint);
+    await page.keyboard.press("Space");
+    const params = new URL((await remainingRequest).url()).searchParams;
+    expect(params.get("revision")).toBe(revision);
+    expect(params.getAll("versionId")).toEqual(["fiat-mobi-g1-2026-10-m5-like", "hyundai-hb20-g2-2027-10-m5-comfort"]);
+    await expect(dialog.getByRole("heading", { name: "Comparação de 2 versões" })).toBeVisible();
+    await expect(close).toBeFocused();
+    await expect(close).toHaveCSS("outline-style", "solid");
+    await expect(priceSources).toHaveCount(2);
+    await expect(priceSources.nth(0)).toHaveAccessibleName(/Mobi/);
+    await expect(priceSources.nth(0)).toHaveAttribute("href", mobiSource!);
+    await expect(priceSources.nth(1)).toHaveAccessibleName(/HB20/);
+    await expect(priceSources.nth(1)).toHaveAttribute("href", hb20Source!);
+    await page.keyboard.press("Enter");
     await expect(compare).toBeFocused();
+    await expect(checks.nth(0)).toBeChecked();
+    await expect(checks.nth(1)).not.toBeChecked();
+    await expect(checks.nth(2)).toBeChecked();
     await tabTo(page, submit);
     await page.keyboard.press("Enter");
     await expect(cards).toHaveCount(3);
+    await expect(selectedChecks).toHaveCount(0);
     await expect(compare).toBeDisabled(); // Nova busca, mesma revisão e mesmos IDs.
     await tabTo(page, price);
     await page.keyboard.press("ControlOrMeta+a");
@@ -599,20 +641,40 @@ test.describe("fichas e comparação com a RD-11", () => {
     await tabTo(page, submit);
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { name: "Nenhuma versão confirmada" })).toBeVisible();
+    await expect(page.getByText(/Ajuste os filtros e busque novamente/)).toBeVisible();
     await expect(checks).toHaveCount(0);
     await expect(dialog).toHaveCount(0);
+    await fits(page);
+
+    await tabTo(page, price);
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.insertText("100.000,00");
+    await tabTo(page, submit);
+    await page.keyboard.press("Space");
+    await expect(cards).toHaveCount(3);
+    await expect(selectedChecks).toHaveCount(0);
+    await expect(compare).toBeDisabled();
+    await expect(page.getByText(`Revisão ${revision}`, { exact: true })).toBeVisible();
     await fits(page);
   });
 
   test("exibe consumo urbano e rodoviário em grupos distintos com o motivo", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Abrir busca manual" }).click();
-    await page.getByRole("combobox", { name: "Carroceria", exact: true }).selectOption("sedan");
-    await page.getByRole("button", { name: "Buscar com estes filtros" }).click();
+    await tabTo(page, page.getByRole("button", { name: "Abrir busca manual" }));
+    await page.keyboard.press("Enter");
+    const body = page.getByRole("combobox", { name: "Carroceria", exact: true });
+    await tabTo(page, body);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(body).toHaveValue("sedan");
+    await tabTo(page, page.getByRole("button", { name: "Buscar com estes filtros" }));
+    await page.keyboard.press("Enter");
     const checks = page.getByRole("checkbox", { name: /^Selecionar .* para comparar$/ });
     await expect(checks).toHaveCount(2);
-    await checks.nth(0).check();
-    await checks.nth(1).check();
+    for (const check of await checks.all()) {
+      await tabTo(page, check);
+      await page.keyboard.press("Space");
+    }
     await page.route(`**${versionsEndpoint}?*`, async route => {
       const response = await route.fetch();
       const parsed = versionResponse.parse({ http: response.status(), body: await response.json() });
@@ -626,13 +688,14 @@ test.describe("fichas e comparação com a RD-11", () => {
       }
       await route.fulfill({ response, json: parsed.body });
     });
-    await page.getByRole("button", { name: "Comparar", exact: true }).click();
+    await tabTo(page, page.getByRole("button", { name: "Comparar", exact: true }));
+    await page.keyboard.press("Enter");
     const economy = page.getByRole("table", { name: "Economia" });
     for (const [cycle, value] of [["Urbano", "12 km/L"], ["Rodoviário", "14 km/L"]]) {
       const row = economy.getByRole("row").filter({ has: page.getByRole("rowheader", { name: new RegExp(`Consumo .*${cycle}`) }) });
       await expect(row).toContainText(value);
       await expect(row).toContainText("Comparação direta suspensa por diferença de ciclo");
-      await expect(row.getByRole("link", { name: new RegExp(`^Fonte de Consumo · Gasolina · ${cycle}`) })).toBeVisible();
+      await tabTo(page, row.getByRole("link", { name: new RegExp(`^Fonte de Consumo · Gasolina · ${cycle}`) }));
     }
   });
 

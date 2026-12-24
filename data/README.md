@@ -1,12 +1,14 @@
 # Lote do catálogo
 
-O importador recebe um arquivo JSON UTF-8. Uma sequência de bytes inválida gera erro com a linha correspondente antes do acesso ao banco. O objeto raiz tem `schemaVersion: 1` e as listas `models`, `versions`, `sources`, `evidence` e `media`. Listas omitidas equivalem a listas vazias. Cada registro enviado deve estar completo conforme as tabelas abaixo. Campos desconhecidos geram erro.
-
 - [Fixture sintética](fixtures/catalogo-sintetico.json).
 - [Exemplo de revisão exportada da fixture](examples/catalogo-sintetico-exportado.json).
 - [Lote curado de seis versões brasileiras](curadoria/amostra-br-2026-2027.json) e [relatório de cobertura e validação](../docs/amostra-catalogo.md).
 - [Lote incremental da RD-11](curadoria/ampliacao-rd-11.json) e [relatório de curadoria](../docs/ampliacao-rd-11.md).
 - [Comandos de migração, importação e exportação](../README.md#manutenção-do-catálogo).
+
+<!-- #region contrato -->
+
+O importador recebe um arquivo JSON UTF-8. Uma sequência de bytes inválida gera erro com a linha correspondente antes do acesso ao banco. O objeto raiz tem `schemaVersion: 1` e as listas `models`, `versions`, `sources`, `evidence` e `media`. Listas omitidas equivalem a listas vazias. Cada registro enviado deve estar completo conforme as tabelas abaixo. Campos desconhecidos geram erro.
 
 ## Chaves e referências
 
@@ -30,7 +32,7 @@ Cada registro de `evidence` descreve uma observação de um campo de uma versão
 | Campo | Tipo e significado |
 | --- | --- |
 | `versionId`, `sourceId` | Chaves de `versions` e `sources`. |
-| `field` | Campo do [dicionário](#dicionário-de-campos). |
+| `field` | Campo do [dicionário][campos]. |
 | `location`, `variant` | Página, título de seção, linha ou posição na fonte e identificação da variante que a fonte descreve. |
 | `market`, `modelYear` | `BR` e ano-modelo igual ao da versão vinculada. |
 | `referenceDate`, `collectedDate` | Datas no formato `AAAA-MM-DD`. A coleta é obrigatória. A referência é opcional, exceto para preço. |
@@ -76,3 +78,7 @@ A aplicação combina o lote com a revisão atual por chave estável e grava uma
 Os leitores usam a revisão no ponteiro de publicação, versões ativas e evidências verificadas e selecionadas. Na busca brasileira, o preço de orçamento vem de uma observação `list` com valor conhecido. A busca prefere a região `BR` quando há valor e recorre ao preço sem região quando falta esse valor. Evidências pendentes, rejeitadas ou concorrentes permanecem disponíveis para auditoria na exportação administrativa.
 
 A revisão tem um ID escolhido pelo operador e um hash do lote validado. Reimportar o mesmo conteúdo com o mesmo ID preserva os dados e o ponteiro atual. A ordem dos registros e a formatação do JSON podem variar. O mesmo ID com conteúdo diferente gera erro. A exportação leva o ID, a revisão anterior e o horário de publicação, além dos registros e suas fontes. Para usar a exportação como base de um lote, copie `schemaVersion` e as listas necessárias.
+
+<!-- #endregion contrato -->
+
+[campos]: #dicionário-de-campos
