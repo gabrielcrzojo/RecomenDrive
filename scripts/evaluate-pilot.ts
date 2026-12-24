@@ -14,6 +14,7 @@ import { catalogSearch } from "../src/server/catalog/search.ts";
 import { createGroqInterpreter, defaultGroqModel } from "../src/server/groq/interpreter.ts";
 import { createHybridInterpreter, interpretByRules } from "../src/server/interpretation-rules.ts";
 import { logPilotRun, mlflowConfig } from "../src/server/mlflow.ts";
+import { assessManualQuery } from "./pilot-report.ts";
 
 const base = { text: textQuery, filters, rationale: z.string().min(1) };
 const rd10 = { ...base, id: z.string().regex(/^RD10-\d{2}$/) };
@@ -181,7 +182,7 @@ async function evaluateMode(variant: Exclude<typeof mode, "compare">) {
       if (!differences.length) exact++;
     }
     let catalog = "sem consulta";
-    let manualResult;
+    let manualResult: ReturnType<typeof assessManualQuery> | null = null;
     if (catalogEvaluation && "expectedIds" in row) {
       textCatalogCases++;
       // Use a resposta já medida para exercitar a busca textual uma única vez.
@@ -202,20 +203,13 @@ async function evaluateMode(variant: Exclude<typeof mode, "compare">) {
       preserved += required.filter(([key, value]) => answer.status === "interpreted" && equal(Reflect.get(actual, key), value)).length;
       const request = Buffer.from(JSON.stringify({ mode: "manual", filters: row.filters }));
       const { body } = await evaluate(request, interpret, catalogEvaluation.search);
-      if (body.status === "ok" || body.status === "empty") {
-        const ids = body.results.map(result => result.versionId);
-        returned += ids.length;
-        const invalid = ids.filter(id => !row.eligible.includes(id));
-        violations += invalid.length;
-        manualResult = { revision: body.revision, ids, coverage: body.coverage.code, invalid };
-        if (equal(ids, row.ids) && body.revision === row.revision && body.coverage.code === row.coverage && !invalid.length) {
-          manual++;
-          catalog = "confere";
-        } else catalog = JSON.stringify(manualResult);
-      } else {
-        manualResult = { status: body.status, ...(body.status === "error" && { code: body.code }) };
-        catalog = JSON.stringify(body);
+      manualResult = assessManualQuery(row, body);
+      if ("ids" in manualResult.observed) {
+        returned += manualResult.observed.ids.length;
+        violations += manualResult.observed.invalid.length;
       }
+      if (manualResult.result === "confere") manual++;
+      catalog = manualResult.result === "confere" ? "confere" : JSON.stringify(manualResult.observed);
     }
     if (reportPath) {
       const error = answer.status === "error" ? answer.code : null;
@@ -224,12 +218,8 @@ async function evaluateMode(variant: Exclude<typeof mode, "compare">) {
         expected: { filters: row.filters, question: expectedQuestion ?? null },
         observed: error ? null : { filters: actual, question: actualQuestion ?? null },
         interpretation: error ? null : differences.length ? "divergente" : "confere",
-        operationalError: error,
-        manual: "revision" in row ? {
-          expected: { revision: row.revision, ids: row.ids, coverage: row.coverage, eligible: row.eligible },
-          observed: manualResult,
-          result: catalog === "confere" ? "confere" : "divergente",
-        } : null,
+        operationalError: error ?? manualResult?.operationalError ?? null,
+        manual: manualResult,
       });
     }
     if ("category" in row) {

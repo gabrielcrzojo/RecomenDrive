@@ -386,3 +386,13 @@ O reenvio de EXT-04 pela interface confirmou HTTP 200 da Groq em 460 ms no servi
 Os oito casos manuais da RD-11 confirmaram revisão, IDs, ordem, cobertura e preços da curadoria na Preview. O teto de 12.119.000 centavos incluiu o Onix Plus Turbo AT e o de 12.118.999 centavos retornou vazio. [Tempos, rotas e consultas por caso](/rd-16/preview-489b0a9.json) · [Matriz da RD-11](./ampliacao-rd-11.md#busca-manual-e-casos-para-comparacao)
 
 A repetição local passou na instalação congelada, lint, tipos, build da documentação, build da aplicação em contêiner Node 24, 72 testes Node e 18 cenários Playwright com PostgreSQL 17 descartável. O mock confirmou 20/20 consultas manuais e sinalizou 19 pedidos fora do repertório. Os dois conjuntos de alternativas passaram em 6/6 cada. Os ensaios físicos no iPhone seguem na RD-19.
+
+### Timeout do servidor na Preview e classificação das falhas {#timeout-preview-rd-16}
+
+Em 24/12/2026, às 18:57 BRT, o ensaio usou um deploy de Preview do SHA `0af5993` em `gru1`. O comando de build desse deploy substituiu o transporte da Groq apenas para o pedido sintético `RD16delay` por uma espera de 6 s que respeita o sinal de cancelamento. O navegador enviou o pedido ao backend sem interceptar a resposta. O teste preservou os prazos de 4 s do adaptador e 4,5 s da rota. [Deploy do ensaio](https://vercel.com/gabrieldacruzteixeiraojo-6507/recomendrive/2Qqgo6pTGMeGjjYajTPMxFrpfCYi) · [Contrato de busca](./contrato-busca.md#saida-estruturada-da-groq-na-rd-08)
+
+O evento `groq.interpretation` registrou `ai_unavailable` em **4.002 ms**, sem resposta do provedor. O Chromium leu o HTTP 503 em **4.233 ms** e exibiu a opção manual em **4.247 ms** desde o envio. O cliente recebeu a resposta completa antes do limite de 5 s. A correlação usou o ID da requisição. Os tempos do cliente e do servidor vêm de relógios independentes. [RNF-01](./requisitos.md#rnf-01)
+
+Antes e depois do timeout, o formulário manual consultou o teto de R$ 130 mil na revisão `rd-14-preview-2`. A recuperação levou 161 ms e devolveu os mesmos IDs e preços na ordem Mobi Like, Argo Drive e HB20 Comfort. O ensaio ficou fora da série de 30 buscas.
+
+O avaliador passou a separar a falha operacional do catálogo da divergência de uma resposta válida. O teste de regressão confirmou que `catalog_unavailable` deixa `manual.result` nulo e que uma revisão diferente recebe `divergente`. A execução de `pnpm --silent pilot:evaluate rules` confirmou 24/24 interpretações, 30/30 obrigatórios preservados, 20/20 consultas conformes e 0/23 versões inelegíveis. [Campos do relatório](./api-recomendacoes.md#validacao-rd-16)

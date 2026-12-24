@@ -98,7 +98,9 @@ Com a chave autorizada no ambiente do avaliador e o PostgreSQL 17 descartável e
 RD16_REPORT=/tmp/rd16-corpus.json pnpm --silent pilot:evaluate hybrid
 ```
 
-O JSON registra a data, o modelo, o hash do corpus e as contagens. Em cada caso, `expected` e `observed` mostram os filtros na ordem das prioridades e o código de esclarecimento. `interpretation` indica a divergência de conteúdo e `operationalError` identifica falhas de execução, que permanecem no denominador. Em `manual`, a consulta independente usa os filtros esperados e compara a revisão, os IDs ordenados e a cobertura. A lista `invalid` indica as versões fora do conjunto elegível. Nos quatro esclarecimentos, `manual` fica nulo. [Relatório de 24/12/2026](/rd-16/corpus-hibrido.json) · [Rótulos originais](/rd-10/corpus.json)
+O JSON registra a data, o modelo, o hash do corpus e as contagens. Em cada caso, `expected` e `observed` mostram os filtros na ordem das prioridades e o código de esclarecimento. `interpretation` indica a conformidade do conteúdo e fica nulo quando a interpretação falha. `operationalError` registra o primeiro erro de execução do caso. O denominador inclui os 24 pedidos.
+
+A consulta independente em `manual` usa os filtros esperados e compara a revisão, os IDs ordenados e a cobertura. A lista `invalid` indica as versões fora do conjunto elegível. Se o catálogo estiver indisponível, `manual.operationalError` registra `catalog_unavailable` e `manual.result` fica nulo. Uma resposta válida que diverge do rótulo recebe `divergente`. Nos quatro esclarecimentos, `manual` fica nulo. [Relatório de 24/12/2026](/rd-16/corpus-hibrido.json) · [Rótulos originais](/rd-10/corpus.json)
 
 ### Latência e recuperação na Preview
 
@@ -116,7 +118,7 @@ O Chromium envia os 30 pedidos em sequência, com um segundo de pausa entre eles
 
 Associe cada `requestId` e horário aos logs do deploy. `expectedRoute` indica a previsão local. Confirme a rota no servidor e registre, por ID, as chamadas à Groq com duração, modelo, status e HTTP do provedor. Use o evento `groq.interpretation` para confirmar o sucesso de EXT-04. Quando a confirmação faltar, registre a pendência. Anexe apenas os dados sanitizados.
 
-No Chromium, o coletor reenvia EXT-04 pelo formulário manual e compara filtros, revisão, IDs em ordem e preços em centavos. Em seguida, intercepta uma busca textual com HTTP 503 após 4 s e mede a exibição da opção manual e a recuperação no catálogo. Confira também a duração do backend em um ensaio controlado de indisponibilidade do provedor. A UI deve oferecer o manual em até 5 s e o backend deve encerrar antes de 5 s. Se o p95 exceder 3 s, registre a métrica fora da meta e encaminhe a decisão ao mantenedor antes da promoção. [RNF-01](./requisitos.md#rnf-01) · [Registro da RD-16](./diario.md#validacao-rd-16)
+No Chromium, o coletor reenvia EXT-04 pelo formulário manual e compara filtros, revisão, IDs em ordem e preços em centavos. Em seguida, intercepta uma busca textual com HTTP 503 após 4 s e mede a exibição da opção manual e a recuperação no catálogo. Confira também a duração do backend em um ensaio controlado de indisponibilidade do provedor. A UI deve oferecer o manual em até 5 s e o backend deve encerrar antes de 5 s. Se o p95 exceder 3 s, registre a métrica fora da meta e encaminhe a decisão ao mantenedor antes da promoção. [RNF-01](./requisitos.md#rnf-01) · [Timeout do servidor na Preview](./diario.md#timeout-preview-rd-16)
 
 ## Reproduzir a avaliação
 
