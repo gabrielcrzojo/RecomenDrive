@@ -58,7 +58,7 @@ test("escopos incertos, alternativas entre campos e trechos desconhecidos passam
     "Prefiro porta-malas grande e uma picape.",
     "Prefiro menor preço e uma picape até R$ 100 mil.",
     "Prefiro menor preço; uma picape até R$ 100 mil ou um SUV até R$ 120 mil.",
-    "Viajo com crianças",
+    "Viajo com crianças pequenas e quero um carro seguro",
     "Quero um SUV de pelo menos 500 kg",
     "Picape e pelo menos 500 kg",
     "Quero um sedã com câmbio manual. E teto solar",
@@ -71,6 +71,19 @@ test("escopos incertos, alternativas entre campos e trechos desconhecidos passam
     status: "interpreted", filters: { bodyType: "suv", transmission: "manual", maxPriceCents: 9_500_000 },
   });
   assert.deepEqual(requests, unknown);
+});
+
+test("contexto de viagem com crianças mantém apenas os requisitos explícitos", async () => {
+  const interpret = createHybridInterpreter(async () => { throw new Error("Chamada inesperada à Groq"); });
+  for (const phrase of ["Viajo com crianças", "Viajamos com as crianças.", "Vou viajar com crianças!"]) {
+    assert.deepEqual(await interpret(phrase), { status: "interpreted", filters: {} });
+  }
+  assert.deepEqual(await interpret("Viajo com crianças e preciso de ISOFIX de série."), {
+    status: "interpreted", filters: { requiresIsofix: true },
+  });
+  assert.deepEqual(await interpret("Vamos viajar com crianças. Quero um SUV e no mínimo cinco lugares."), {
+    status: "interpreted", filters: { bodyType: "suv", minSeats: 5 },
+  });
 });
 
 

@@ -95,3 +95,18 @@ test("indisponibilidade, falha de rede e JSON malformado geram erro sanitizado",
   const events = JSON.stringify(log.mock.calls.map(call => call.arguments));
   for (const value of [query, config().key, "informação privada"]) assert.ok(!events.includes(value));
 });
+
+test("HTTP 400 registra a falha de validação sem expor a geração rejeitada ou repetir o pedido", async t => {
+  const log = t.mock.method(console, "info", () => {});
+  const transport = t.mock.fn<typeof fetch>(async () => Response.json({
+    error: { code: "json_validate_failed", failed_generation: "dados privados", message: query },
+  }, { status: 400 }));
+  const interpret = createGroqInterpreter(config, transport);
+  assert.deepEqual(await interpret(query), unavailable);
+  assert.equal(transport.mock.callCount(), 1);
+  const [event] = log.mock.calls[0].arguments;
+  assert.deepEqual(event, {
+    event: "groq.interpretation", status: "ai_unavailable", model: "openai/gpt-oss-20b",
+    providerStatus: 400, providerErrorCode: "json_validate_failed", revision: undefined, durationMs: event.durationMs,
+  });
+});

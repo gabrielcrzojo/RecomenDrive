@@ -42,11 +42,13 @@ export function createGroqInterpreter(
     const now = Date.now();
     const { enabled, key, model = defaultGroqModel } = settings();
     let providerStatus: number | undefined;
+    let providerErrorCode: "json_validate_failed" | undefined;
     let revision: string | undefined;
     function finish(answer: Answer) {
       console.info({
         event: "groq.interpretation", status: answer.status === "error" ? answer.code : answer.status,
         durationMs: Math.round(performance.now() - started), model, providerStatus, revision,
+        ...(providerErrorCode && { providerErrorCode }),
       });
       return answer;
     }
@@ -78,6 +80,11 @@ export function createGroqInterpreter(
       });
       providerStatus = response.status;
       if (!response.ok) {
+        if (response.status === 400) {
+          // O corpo pode conter o pedido e a geração rejeitada. Registre só o código conhecido.
+          const failure = await response.json();
+          if (failure?.error?.code === "json_validate_failed") providerErrorCode = "json_validate_failed";
+        }
         controller.abort();
         return finish(response.status === 429 ? limited : unavailable);
       }
