@@ -43,6 +43,8 @@ Para cobertura parcial, a API retorna os confirmados e conta versões indetermin
 
 Envie `GET /api/v1/versions` com a `revision` da resposta da busca e repita `versionId` uma a três vezes. Use identificadores de até 96 caracteres com letras minúsculas, algarismos e hífens entre segmentos. O catálogo retorna as versões ativas na ordem dos IDs pedidos, com identidade, preço de tabela nacional elegível e marcadores selecionados e verificados na mesma revisão. O preço tem o mesmo formato da busca e usa a mesma seleção de valor, data e fonte. O campo `priceLocation` identifica onde encontrar o valor na fonte, como a página e a linha de uma tabela usada por várias versões.
 
+Para as tabelas Toyota de abril e maio de 2026 da RD-11, `referenceDate` traz o primeiro dia do mês como data normalizada. Os motivos da busca indicam ano e mês. Cartões, fichas e comparação mostram mês e ano. [Curadoria da RD-11](./ampliacao-rd-11.md#selecao-e-concorrencia-de-fontes)
+
 ```sh
 curl -sS -i --get 'http://localhost:3000/api/v1/versions' \
   --data-urlencode 'revision=rd-11-br-1' \
@@ -60,9 +62,9 @@ curl -sS -i --get 'http://localhost:3000/api/v1/versions' \
 
 Erros têm `status: "error"`, `code` e `message`. A rota valida a publicação e lê todas as fichas numa única instrução SQL. A resposta de erro é integral e todas as respostas usam `Cache-Control: no-store`.
 
-Cada observação em `markers` inclui `id`, `field`, `state`, `value`, `unit`, `condition`, `method`, `fuel`, `cycle`, `protocol`, `location` e `source`. A fonte informa ID, URL, título e publicador. A interface mostra a localização da observação junto do link da fonte. Campos sem observação selecionada ficam ausentes da lista e aparecem como **Indisponível** na interface. Estados comprovados aparecem como **Opcional**, **Não ofertado** ou **Não aplicável**. Valores conhecidos preservam números e booleanos, inclusive zero e `false` quando válidos.
+Cada observação em `markers` inclui `id`, `field`, `state`, `value`, `unit`, `condition`, `method`, `fuel`, `cycle`, `protocol`, `location` e `source`. A fonte informa ID, URL, título e publicador. A interface mostra a localização da observação junto do link da fonte. Campos sem observação selecionada ficam ausentes da lista e aparecem como **Indisponível** na interface. Estados comprovados aparecem como **Opcional**, **Não ofertado** ou **Não aplicável**. Zero é preservado em medidas válidas. ISOFIX de série usa `known` com `true`. A ausência comprovada usa `absent` com valor nulo.
 
-Consumo e autonomia agrupam medições por combustível, ciclo, unidade e protocolo. A comparação usa a mesma normalização NFC e de maiúsculas do ranking da busca. A API preserva a grafia do protocolo em cada observação. Uma linha admite comparação direta quando duas ou mais versões têm medições no mesmo grupo. Grupos incompatíveis mantêm suas medidas e mostram a diferença ou a falta de uma segunda medição. Porta-malas em litros e carga útil em quilogramas ocupam linhas distintas. Velocidade máxima é informativa. [RF-05](./requisitos.md#rf-05) · [BR-05](./requisitos.md#br-05) · [BR-09](./requisitos.md#br-09)
+Consumo e autonomia agrupam medições por combustível, ciclo, unidade e protocolo. A comparação usa a mesma normalização NFC e de maiúsculas do ranking da busca. A API preserva a grafia do protocolo em cada observação. Uma linha admite comparação direta quando duas ou mais versões têm medições no mesmo grupo. Para explicar uma incompatibilidade, a ficha indica as diferenças comuns às medições das outras versões com menos critérios divergentes. Porta-malas em litros e carga útil em quilogramas ocupam linhas distintas. Velocidade máxima é informativa. [RF-05](./requisitos.md#rf-05) · [BR-05](./requisitos.md#br-05) · [BR-09](./requisitos.md#br-09)
 
 No navegador, a seleção segue a ordem dos cartões e é reiniciada ao enviar outra busca, mesmo na mesma revisão. Ao fechar a ficha, o foco volta ao cartão. As fontes podem ser consultadas em nova aba sem perder o painel. Se a revisão mudar, **Refazer busca** reenvia os filtros do resultado exibido e preserva as edições em andamento no formulário.
 

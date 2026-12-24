@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { automaticSingleSpeedPowertrains, automaticTypes, type Filters } from "../../recommendations/contract.ts";
 import type { SearchCatalog } from "../../recommendations/evaluate.ts";
+import { formatPriceReference } from "../../recommendations/price-reference.ts";
 import { type Candidate, type CityMeasurement, type Fact, rankCandidates } from "./ranking.ts";
 import { nationalPrices } from "./prices.ts";
 
@@ -55,9 +56,10 @@ type Row = Record<string, unknown> & {
 function candidate(row: Row, f: Filters): Candidate {
   const price = row.facts.price;
   const bodyBudget = f.bodyBudgets?.find(option => option.bodyType === row.facts.body_style.value);
+  const priceReference = formatPriceReference(price.date, price.source.id);
   const reasons: Candidate["result"]["reasons"] = [{
     code: f.maxPriceCents !== undefined || bodyBudget ? "requirement_met" : "catalog_fact",
-    text: `Preço de tabela nacional de ${price.value} centavos em ${price.date}.` +
+    text: `Preço de tabela nacional de ${price.value} centavos em ${priceReference.dateTime}.` +
       (bodyBudget ? ` Teto para esta carroceria: ${bodyBudget.maxPriceCents} centavos.` : ""),
     source: price.source,
   }];

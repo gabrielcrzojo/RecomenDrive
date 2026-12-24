@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { RecommendationResponse } from "../recommendations/contract";
+import { formatPriceReference } from "../recommendations/price-reference";
 import { brl, describe } from "./filter-fields";
 import { VersionPanel, type Result } from "./version-panel";
 
@@ -26,32 +27,35 @@ export function Results({ answer, onSearchAgain }: { answer: CatalogAnswer; onSe
     {answer.coverage.code === "no_eligible" && <p>Nenhuma versão atende a todos os critérios. Ajuste os filtros e busque novamente.</p>}
     {answer.coverage.unverifiedVersions > 0 && <p>Faltam dados para confirmar {answer.coverage.unverifiedVersions} versão(ões). Você pode flexibilizar um critério e buscar novamente.</p>}
     {answer.comparisonNotes?.map(note => <p key={note}>{note}</p>)}
-    <div className="cards">{answer.results.map(r => <article key={r.versionId}>
-      <p className="muted">Ano-modelo {r.modelYear}</p>
-      <h3>{r.name}</h3>
-      <p className="price">{brl.format(r.price.amountCents / 100)}</p>
-      <p>Preço de tabela · Brasil · <time dateTime={r.price.referenceDate}>{r.price.referenceDate.split("-").reverse().join("/")}</time></p>
-      <a href={r.price.source.url}>Consultar fonte do preço</a>
-      <h4>Por que apareceu</h4>
-      <ul>{r.reasons.map((reason, i) => <li key={i}>{reason.text} <a href={reason.source.url}>Fonte</a></li>)}</ul>
-      <div className="actions">
-        <button type="button" className="secondary" aria-haspopup="dialog" aria-label={`Ver ficha de ${r.name} · ano-modelo ${r.modelYear}`}
-          onClick={event => {
-            opener.current = event.currentTarget;
-            setPanel([r]);
-          }}>Ver ficha</button>
-      </div>
-      {answer.results.length > 1 && <label className="check compare-check">
-        <input type="checkbox" ref={element => {
-          if (element) checkboxes.current.set(r.versionId, element);
-          else checkboxes.current.delete(r.versionId);
-        }} checked={selectedIds.includes(r.versionId)} aria-label={`Selecionar ${r.name} · ano-modelo ${r.modelYear} para comparar`}
-          onChange={event => {
-            const checked = event.currentTarget.checked;
-            setSelectedIds(ids => checked ? [...ids, r.versionId] : ids.filter(id => id !== r.versionId));
-          }} /> Selecionar para comparar
-      </label>}
-    </article>)}</div>
+    <div className="cards">{answer.results.map(r => {
+      const priceReference = formatPriceReference(r.price.referenceDate, r.price.source.id);
+      return <article key={r.versionId}>
+        <p className="muted">Ano-modelo {r.modelYear}</p>
+        <h3>{r.name}</h3>
+        <p className="price">{brl.format(r.price.amountCents / 100)}</p>
+        <p>Preço de tabela · Brasil · <time dateTime={priceReference.dateTime}>{priceReference.label}</time></p>
+        <a href={r.price.source.url}>Consultar fonte do preço</a>
+        <h4>Por que apareceu</h4>
+        <ul>{r.reasons.map((reason, i) => <li key={i}>{reason.text} <a href={reason.source.url}>Fonte</a></li>)}</ul>
+        <div className="actions">
+          <button type="button" className="secondary" aria-haspopup="dialog" aria-label={`Ver ficha de ${r.name} · ano-modelo ${r.modelYear}`}
+            onClick={event => {
+              opener.current = event.currentTarget;
+              setPanel([r]);
+            }}>Ver ficha</button>
+        </div>
+        {answer.results.length > 1 && <label className="check compare-check">
+          <input type="checkbox" ref={element => {
+            if (element) checkboxes.current.set(r.versionId, element);
+            else checkboxes.current.delete(r.versionId);
+          }} checked={selectedIds.includes(r.versionId)} aria-label={`Selecionar ${r.name} · ano-modelo ${r.modelYear} para comparar`}
+            onChange={event => {
+              const checked = event.currentTarget.checked;
+              setSelectedIds(ids => checked ? [...ids, r.versionId] : ids.filter(id => id !== r.versionId));
+            }} /> Selecionar para comparar
+        </label>}
+      </article>;
+    })}</div>
     {answer.results.length > 1 && <div className="actions compare-actions">
       <button type="button" disabled={selected.length < 2} aria-haspopup="dialog" onClick={event => {
         opener.current = event.currentTarget;

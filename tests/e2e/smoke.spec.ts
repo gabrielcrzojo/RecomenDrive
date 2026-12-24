@@ -76,7 +76,7 @@ test.describe("showroom da RD-14 com mídia interceptada", () => {
     await page.route(modelUrl, async route => {
       transfer++;
       const headers = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
-      if (transfer === 1) await route.fulfill({ status: 404, headers });
+      if (transfer === 1) await route.abort("blockedbyclient");
       else if (transfer === 2 && !(localGlb && draco)) {
         await route.fulfill({ body: "GLB inválido", contentType: "model/gltf-binary", headers });
       }
@@ -128,8 +128,10 @@ test.describe("showroom da RD-14 com mídia interceptada", () => {
     await expect(dialog.locator("model-viewer")).toHaveCount(0);
     if (evidence) await dialog.locator(".version-media").screenshot({ path: join(evidence, "rd14-poster-320.png") });
 
+    const blocked = page.waitForEvent("requestfailed", { predicate: request => request.url() === modelUrl });
     await page.keyboard.press("Enter");
     await expect(retry).toBeFocused();
+    expect((await blocked).failure()?.errorText).toMatch(/^net::ERR_BLOCKED_BY_CLIENT(?:\.Inspector)?$/);
     expect(requests).toEqual([modelUrl]);
     const source = dialog.getByRole("link", { name: /^Consultar fonte do preço de BYD Dolphin Mini GS/ });
     await expect(source).toHaveAttribute("href", sourceUrl);
@@ -519,6 +521,7 @@ test.describe("fichas e comparação com a RD-11", () => {
     const panelLink = dialog.getByRole("link", { name: /^Consultar fonte do preço de / });
     await expect(panelLink).toHaveAttribute("href", source!);
     await expect(dialog.getByText("R$ 121.190,00")).toBeVisible();
+    await expect(dialog.locator("time")).toHaveText("01/01/2026");
     await expect(dialog.getByText("p. 10, PREÇO NACIONAL, linha 5A69HT R8B")).toBeVisible();
     await expect(dialog.getByRole("row", { name: "Autonomia Indisponível", exact: true })).toBeVisible();
     await narrowPanel(dialog);
@@ -656,6 +659,28 @@ test.describe("fichas e comparação com a RD-11", () => {
     await expect(compare).toBeDisabled();
     await expect(page.getByText(`Revisão ${revision}`, { exact: true })).toBeVisible();
     await fits(page);
+  });
+
+  test("preserva a referência mensal dos Yaris Cross nos cartões, ficha e comparação", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Abrir busca manual" }).click();
+    await page.getByRole("combobox", { name: "Carroceria", exact: true }).selectOption("suv");
+    await page.getByRole("combobox", { name: "Câmbio", exact: true }).selectOption("cvt");
+    await page.getByRole("button", { name: "Buscar com estes filtros" }).click();
+
+    const cards = page.getByRole("article");
+    await expect(cards).toHaveCount(2);
+    await expect(cards.locator("time")).toHaveText(["05/2026", "05/2026"]);
+    await expect(cards.locator("time").first()).toHaveAttribute("datetime", "2026-05");
+    await expect(cards.first().getByText(/centavos em 2026-05\./)).toBeVisible();
+    await cards.first().getByRole("button", { name: /^Ver ficha de Toyota Yaris Cross/ }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.locator("time")).toHaveText("05/2026");
+    await dialog.getByRole("button", { name: "Fechar", exact: true }).click();
+
+    for (const card of await cards.all()) await card.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Comparar", exact: true }).click();
+    await expect(dialog.locator("time")).toHaveText(["05/2026", "05/2026"]);
   });
 
   test("exibe consumo urbano e rodoviário em grupos distintos com o motivo", async ({ page }) => {

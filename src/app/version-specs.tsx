@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { formatPriceReference } from "../recommendations/price-reference";
 import { energyGroups } from "../versions/comparison";
 import type { MarkerField, VersionDetails, VersionMarker } from "../versions/contract";
 import { brl } from "./filter-fields";
@@ -23,7 +24,7 @@ function markersCell(markers: VersionMarker[], version: VersionDetails, fallback
   return markers.map(marker => {
     const value = marker.state !== "known" ? states[marker.state]
       : typeof marker.value === "number" ? [number.format(marker.value), marker.unit].filter(Boolean).join(" ")
-      : marker.value ? "Sim" : "Não";
+      : "Sim";
     const energy = marker.fuel && marker.cycle
       ? `${fuels[marker.fuel]} · ${cycles[marker.cycle]} · ${marker.unit} · ${marker.protocol}` : undefined;
     const subject = [markerLabels[marker.field], energy].filter(Boolean).join(" · ");
@@ -111,13 +112,16 @@ export function VersionSpecs({ versions }: { versions: VersionDetails[] }) {
         <strong>{v.make} {v.model} {v.trim}</strong>
         <p className="muted">Ano-modelo {v.modelYear} · Geração {v.generation} · {v.engine} · {v.transmission}</p>
       </>) },
-      { key: "price", title: "Preço de tabela", cells: versions.map(({ price, priceLocation, name, modelYear }) => <>
-        <strong>{brl.format(price.amountCents / 100)}</strong>
-        <p className="muted">Brasil · <time dateTime={price.referenceDate}>{price.referenceDate.split("-").reverse().join("/")}</time></p>
-        <a href={price.source.url} target="_blank" rel="noreferrer"
-          aria-label={`Consultar fonte do preço de ${name} · ano-modelo ${modelYear} (abre em nova aba)`}>Consultar fonte do preço</a>
-        <p className="muted">{priceLocation}</p>
-      </>) },
+      { key: "price", title: "Preço de tabela", cells: versions.map(({ price, priceLocation, name, modelYear }) => {
+        const reference = formatPriceReference(price.referenceDate, price.source.id);
+        return <>
+          <strong>{brl.format(price.amountCents / 100)}</strong>
+          <p className="muted">Brasil · <time dateTime={reference.dateTime}>{reference.label}</time></p>
+          <a href={price.source.url} target="_blank" rel="noreferrer"
+            aria-label={`Consultar fonte do preço de ${name} · ano-modelo ${modelYear} (abre em nova aba)`}>Consultar fonte do preço</a>
+          <p className="muted">{priceLocation}</p>
+        </>;
+      }) },
     ]} />
     {!multiple && <VehicleViewer key={versions[0].versionId} name={`${versions[0].make} ${versions[0].model} ${versions[0].trim} ${versions[0].modelYear}`}
       media={versions[0].media} />}
