@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { isDeepStrictEqual as equal } from "node:util";
 import { setTimeout as wait } from "node:timers/promises";
 import { Pool } from "pg";
@@ -62,6 +62,8 @@ for (const row of corpus) {
 }
 const modes = z.enum(["mock", "rules", "groq", "hybrid", "compare"]);
 const mode = modes.parse(process.argv[2] ?? "mock");
+const reportPath = process.env.RD16_REPORT;
+if (reportPath) assert.ok(dataset === "rd10" && mode !== "compare", "Use um único modo com o corpus RD-10.");
 if (dataset !== "rd10") assert.notEqual(mode, "mock", "Use rules, groq, hybrid ou compare no conjunto externo.");
 const model = process.env.GROQ_MODEL?.trim() || defaultGroqModel;
 const key = process.env.GROQ_API_KEY?.trim();
@@ -105,6 +107,7 @@ let comparisonCalls = 0;
 
 async function evaluateMode(variant: Exclude<typeof mode, "compare">) {
   const startTime = Date.now();
+  const cases = [];
   let exact = 0, preserved = 0, mandatory = 0, returned = 0, violations = 0, manual = 0, clear = 0;
   let textCatalogCases = 0, textCatalogConformant = 0, interpretationErrors = 0;
   let calls = 0, rulesResolved = 0, callsWithUsage = 0;
@@ -160,6 +163,7 @@ async function evaluateMode(variant: Exclude<typeof mode, "compare">) {
     const actual = answer.status === "error" ? {} : comparableFilters(answer.filters);
     const expectedFilters = comparableFilters(row.filters);
     const expectedQuestion = "question" in row ? row.question : undefined;
+    const actualQuestion = answer.status === "clarification" ? answer.question.code : undefined;
     const differences: string[] = [];
     function compare(field: string, expected: unknown, observed: unknown) {
       if (!equal(expected, observed)) {
@@ -173,10 +177,11 @@ async function evaluateMode(variant: Exclude<typeof mode, "compare">) {
       for (const key of new Set([...Object.keys(expectedFilters), ...Object.keys(actual)])) {
         compare(key, Reflect.get(expectedFilters, key), Reflect.get(actual, key));
       }
-      compare("questionCode", expectedQuestion, answer.status === "clarification" ? answer.question.code : undefined);
+      compare("questionCode", expectedQuestion, actualQuestion);
       if (!differences.length) exact++;
     }
     let catalog = "sem consulta";
+    let manualResult;
     if (catalogEvaluation && "expectedIds" in row) {
       textCatalogCases++;
       // Use a resposta já medida para exercitar a busca textual uma única vez.
@@ -202,11 +207,30 @@ async function evaluateMode(variant: Exclude<typeof mode, "compare">) {
         returned += ids.length;
         const invalid = ids.filter(id => !row.eligible.includes(id));
         violations += invalid.length;
+        manualResult = { revision: body.revision, ids, coverage: body.coverage.code, invalid };
         if (equal(ids, row.ids) && body.revision === row.revision && body.coverage.code === row.coverage && !invalid.length) {
           manual++;
           catalog = "confere";
-        } else catalog = JSON.stringify({ ids, revision: body.revision, coverage: body.coverage.code, invalid });
-      } else catalog = JSON.stringify(body);
+        } else catalog = JSON.stringify(manualResult);
+      } else {
+        manualResult = { status: body.status, ...(body.status === "error" && { code: body.code }) };
+        catalog = JSON.stringify(body);
+      }
+    }
+    if (reportPath) {
+      const error = answer.status === "error" ? answer.code : null;
+      cases.push({
+        id: row.id, route,
+        expected: { filters: row.filters, question: expectedQuestion ?? null },
+        observed: error ? null : { filters: actual, question: actualQuestion ?? null },
+        interpretation: error ? null : differences.length ? "divergente" : "confere",
+        operationalError: error,
+        manual: "revision" in row ? {
+          expected: { revision: row.revision, ids: row.ids, coverage: row.coverage, eligible: row.eligible },
+          observed: manualResult,
+          result: catalog === "confere" ? "confere" : "divergente",
+        } : null,
+      });
     }
     if ("category" in row) {
       const after = snapshot();
@@ -226,6 +250,14 @@ async function evaluateMode(variant: Exclude<typeof mode, "compare">) {
     ? exact === corpus.length && textCatalogConformant === textCatalogCases
     : !catalogEvaluation || (manual === clear && violations === 0 && (variant === "mock" || (exact >= 22 && preserved === mandatory)));
   const passed = catalogPassed && (variant === "mock" || !interpretationErrors);
+  if (reportPath) {
+    const report = {
+      startedAt: new Date(startTime).toISOString(), mode: variant, interpreter: interpreterName, corpusHash,
+      totals: { exact, cases: corpus.length, preserved, mandatory, interpretationErrors, manual, clear, violations, returned },
+      cases,
+    };
+    await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
+  }
   const realMetrics: Record<string, number> = {};
   if (variant !== "mock") {
     Object.assign(realMetrics, {

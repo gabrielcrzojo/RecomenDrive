@@ -161,7 +161,7 @@ Passaram a instalação congelada, lint, tipos, os dois builds, 69 testes Node e
 
 ## 22/12/2026 · Publicação do showroom na Preview {#publicacao-rd-14}
 
-O Blob público `recomendrive-rd14-preview`, em São Paulo, recebeu o GLB r04 e o pôster em caminhos com SHA-256. A branch `rd-14-showroom-preview` nasceu da Preview do Neon. A curadoria da RD-11 foi aplicada sobre `rd-04-amostra-br-2`, que já estava publicada nessa base. A Vercel usa o papel de leitura `rd14_showroom_reader` e a origem desse Blob somente nos deploys de Preview da branch Git `feat/rd-14-showroom-3d`. O smoke usou o commit `474dcf9`. [Deploy testado](https://recomendrive-ogmcm4s54-gabrieldacruzteixeiraojo-6507.vercel.app) · [Issue #27](https://github.com/gabrielcrzojo/RecomenDrive/issues/27)
+O Blob público `recomendrive-rd14-preview`, em São Paulo, recebeu o GLB r04 e o pôster em caminhos com SHA-256. A branch `rd-14-showroom-preview` nasceu da Preview do Neon. A curadoria da RD-11 foi aplicada sobre `rd-04-amostra-br-2`, que já estava publicada nessa base. Na RD-14, a Vercel usou o papel de leitura `rd14_showroom_reader` e a origem desse Blob nos deploys de Preview da branch Git `feat/rd-14-showroom-3d`. O smoke usou o commit `474dcf9`. [Deploy testado](https://recomendrive-ogmcm4s54-gabrieldacruzteixeiraojo-6507.vercel.app) · [Issue #27](https://github.com/gabrielcrzojo/RecomenDrive/issues/27)
 
 Os dois downloads passaram na verificação a partir da origem do deploy antes da importação. O GLB retornou HTTP 200, `model/gltf-binary`, CORS `*` e 1.167.412 bytes. O pôster retornou HTTP 200, `image/jpeg`, CORS `*` e 86.760 bytes. Os SHA-256 coincidiram com o manifesto no terminal e no Chromium. O dry-run, a exportação e a reimportação idempotente passaram para `rd-14-preview-1` e `rd-14-preview-2`. Entre elas, `rd-14-retirada-1` removeu o controle 3D da ficha e preservou o pôster, os créditos e os dois objetos no Blob. [Rede sanitizada, hashes e revisões](/rd-14/rede-preview.json)
 
@@ -258,3 +258,131 @@ O catálogo `rd-11-br-1` mantém campos sem observação selecionada como **Indi
 Em 23/12/2026, a instalação congelada, lint, tipos e build da documentação passaram. O Chromium abriu o planejamento da Sprint 4 e o tutorial a partir do índice estático. O ambiente local impediu o Turbopack de abrir uma porta interna. A aplicação foi compilada com `pnpm build --webpack` para as suítes.
 
 Com PostgreSQL 17 descartável, passaram 70 testes Node e 18 cenários Playwright. O cenário do showroom também passou separadamente com os bytes conferidos do GLB r04, o pôster e o decoder Draco 1.5.7 interceptados. O avaliador confirmou 20/20 consultas manuais no mock, com 19 interpretações fora do repertório, e 6/6 interpretações e consultas em cada cenário de regras locais. O mantenedor deve capturar a rede com cache frio e testar o bloqueio e a recuperação no iPhone antes da publicação da demo na RD-19. [Verificações do projeto](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/README.md#verificações) · [Reteste no iPhone](#capturar-rede-no-iphone)
+
+## Validação do candidato à release da RD-16 {#validacao-rd-16}
+
+Em 24/12/2026, a validação começou pelo SHA `d9b2c0ea8365caefaff9511e9689879e067e59b0` da `main`. A CI passou com PostgreSQL 17 descartável, inclusive o Playwright. O candidato usa o modo híbrido e o modelo `openai/gpt-oss-20b`. [Issue #35](https://github.com/gabrielcrzojo/RecomenDrive/issues/35) · [Execução da CI](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51494195025) · [Roteiro de validação](./api-recomendacoes.md#validacao-rd-16)
+
+### Série histórica e consultas
+
+Uma execução local de `RD16_REPORT=docs/public/rd-16/corpus-hibrido.json node --env-file=.env scripts/evaluate-pilot.ts hybrid` usou a chave no processo do avaliador e um banco descartável com `rd-04-amostra-br-2`. Os 24 rótulos mantiveram os resultados da rodada híbrida final da RD-10. [Relatório por ID](/rd-16/corpus-hibrido.json) · [Resultado anterior](/rd-10/resultados-hibrido.txt)
+
+| Medida | RD-10 | RD-16 |
+| --- | ---: | ---: |
+| Interpretações e esclarecimentos exatos | 24/24 | 24/24 |
+| Obrigatórios preservados nos casos claros | 30/30 | 30/30 |
+| Consultas manuais conformes | 20/20 | 20/20 |
+| Versões inelegíveis entre as retornadas | 0/23 | 0/23 |
+
+As regras resolveram 23 pedidos. A chamada de RD10-02 recebeu HTTP 200 da Groq em 991 ms, com 1.313 tokens reportados. O resultado preservou os filtros vazios do rótulo. Houve zero falhas operacionais e zero divergências de consulta. A execução manual usou os filtros originais em cada caso claro.
+
+### Verificações locais
+
+| Comando | Resultado |
+| --- | --- |
+| `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm docs:build` | Passaram com Node 24.24.0 e pnpm 10.28.2. |
+| `pnpm build` | O host bloqueou a porta interna do Turbopack. O Webpack falhou ao ler a configuração do TypeScript. O build padrão passou na CI e com `node node_modules/next/dist/bin/next build` em contêiner Node 24.23.0 isolado. |
+| `pnpm test` | 70 testes passaram com PostgreSQL 17.12. Os oito casos da RD-11 confirmaram revisão, ordem, cobertura e preços. O Onix Plus Turbo AT entrou com 12.119.000 centavos e saiu com 12.118.999. |
+| `pnpm exec playwright install chromium`, `pnpm test:e2e` | 18 cenários passaram, incluindo texto simulado, manual, vazio, esclarecimento, comparação de duas e três versões e recuperação do showroom. |
+| `pnpm pilot:evaluate mock` | 5/24 interpretações exatas, 19 fora do repertório, 20/20 consultas conformes e 0/23 versões inelegíveis. |
+| `pnpm pilot:evaluate rules tetos-combinados` e `pnpm pilot:evaluate rules cambios-por-carroceria` | 6/6 interpretações e consultas conformes em cada conjunto. |
+
+### Ensaio do coletor
+
+Em uma cópia local com transporte simulado, o PostgreSQL descartável recebeu a ampliação e um lote de teste do showroom com o ID `rd-14-preview-2`. O coletor manteve 30 observações, inclusive HTTP 429 em EXT-06 e HTTP 503 em EXT-08. A 29ª duração conferiu com a ordenação independente. O teste encurtou os intervalos e registrou a primeira chamada e o par em campos separados. Em EXT-04, os modos devolveram a mesma revisão, filtros, IDs ordenados e preços. Após um HTTP 503 interceptado, a interface ofereceu o manual em 4.388 ms e recuperou os mesmos resultados.
+
+Em um teste local separado com atraso de 6 s no transporte do provedor, o servidor encerrou a interpretação em 4.006 ms. O cliente leu o HTTP 503 com `ai_unavailable` em 4.338 ms. O Chromium mostrou a opção manual em 4.356 ms. O teto de R$ 130 mil recuperou Mobi Like, Argo Drive e HB20 Comfort na revisão de teste.
+
+### Preview da RD-16 em 24/12/2026 {#preview-rd-16}
+
+A Vercel publicou o SHA `d9b2c0ea8365caefaff9511e9689879e067e59b0` em `gru1` na branch `chore/rd-16-validacao-release`. A configuração de Preview dessa branch usa `AI_ENABLED=true`, `AI_INTERPRETER=hybrid` e `GROQ_MODEL=openai/gpt-oss-20b`, com a chave sensível de Preview no servidor. A conexão com pool usa o papel de leitura `rd14_showroom_reader` na branch Neon `rd-14-showroom-preview`. [Deploy na Vercel](https://vercel.com/gabrieldacruzteixeiraojo-6507/recomendrive/nDYy7C61dKMmUAJvsDCRQUp5xLaa) · [Preview protegida](https://recomendrive-dahy2qmbw-gabrieldacruzteixeiraojo-6507.vercel.app) · [Procedimento da RD-16](./api-recomendacoes.md#validacao-rd-16)
+
+O health respondeu HTTP 200. A busca pelos elétricos devolveu GL e GS na revisão `rd-14-preview-2`. A ficha do GS confirmou a mesma revisão, o pôster e o GLB r04 com Draco. A conferência dos arquivos públicos coincidiu com os hashes do manifesto e os tamanhos de 86.760 e 1.167.412 bytes, respectivamente. O catálogo continha 16 versões ativas. [Mídia aprovada](./producao-3d.md#showroom-na-preview)
+
+No Chromium, entre 12:20:48 e 12:21:22 BRT, o **p95 foi de 686 ms em 30 buscas**, dentro da meta de 3 s. A 29ª duração foi a do RD10-02, que recebeu HTTP 503. A série preservou essa falha e incluiu 20 respostas com versões, cinco vazias e quatro esclarecimentos. Nenhum pedido atingiu o timeout do cliente. A maior duração foi 729 ms. [RNF-01](./requisitos.md#rnf-01)
+
+O servidor registrou cinco eventos `groq.interpretation` associados aos IDs de requisição do Chromium. Nos demais 25 pedidos, a aplicação respondeu HTTP 200 e as regras do SHA publicado resolveram os textos integralmente. A verificação cruzou a execução dessas regras com a ausência de evento da Groq para os respectivos IDs. [Contrato do intérprete](./contrato-busca.md#saida-estruturada-da-groq-na-rd-08)
+
+| Pedido | Cliente (ms) | Interpretação no servidor (ms) | HTTP da Groq | Resposta da aplicação |
+| --- | ---: | ---: | ---: | --- |
+| RD10-02 | 686 | 595 | 400 | 503 · `ai_unavailable` |
+| EXT-02 | 584 | 494 | 200 | 200 · `empty` |
+| EXT-04 | 532 | 440 | 200 | 200 · `ok` |
+| EXT-06 | 594 | 426 | 200 | 200 · `ok` |
+| EXT-08 | 729 | 536 | 200 | 200 · `ok` |
+
+O HTTP 400 do provedor interrompeu a interpretação de RD10-02 antes da consulta. O log registrou o código e a duração. A causa específica da rejeição ficou indeterminada. Os dois retestes do mesmo pedido no mesmo deploy retornaram HTTP 200 com a revisão esperada. A falha original permanece na série. [Dados por requisição, inclusive os retestes](/rd-16/preview.json)
+
+#### Medições fora do p95
+
+| Observação | Pedido | Cliente (ms) | Interpretação no servidor (ms) | HTTP da Groq e da aplicação |
+| --- | --- | ---: | ---: | --- |
+| Primeira busca após 300.061 ms sem buscas do coletor | RD10-02 | 1.461 | 542 | 200 |
+| Par simultâneo, início às 12:26:25.512 BRT | RD10-02 | 608 | 404 | 200 |
+| Par simultâneo, início às 12:26:25.513 BRT | EXT-04 | 608 | 430 | 200 |
+
+#### Equivalência e recuperação
+
+No Chromium a 320 px, o envio de EXT-04 pelo formulário acionou a Groq real. O servidor registrou `interpreted`, HTTP 200 e 437 ms para `openai/gpt-oss-20b`. O formulário exibiu câmbio automático e as prioridades de menor preço e maior porta-malas, nessa ordem. O reenvio manual manteve os filtros, a revisão `rd-14-preview-2`, os IDs e os preços em centavos.
+
+| Ordem | ID | Preço em centavos |
+| ---: | --- | ---: |
+| 1 | `chevrolet-onix-plus-g2-2026-10t-a6-turbo-at` | 12.119.000 |
+| 2 | `vw-tera-g1-2026-170-tsi-a6-comfort` | 12.699.000 |
+| 3 | `byd-dolphin-mini-g1-2027-gl-30-08-kwh` | 11.899.000 |
+
+O teste de recuperação interceptou uma busca textual no navegador e devolveu HTTP 503 com `ai_unavailable` após 4 s. A interface exibiu a opção manual em **4.411 ms** desde o envio. O formulário consultou o catálogo da Preview e recuperou as três versões com os mesmos preços. O encerramento do servidor em atraso de transporte foi medido no ensaio local. Na Preview, o erro real de RD10-02 chegou ao cliente em 686 ms. [Tempos e resultados dos três envios](/rd-16/preview.json)
+
+Os oito casos manuais da RD-11 passaram na mesma Preview, com a revisão, os IDs ordenados, a cobertura e os preços da curadoria. O teto de 12.119.000 centavos incluiu o Onix Plus Turbo AT. Com 12.118.999 centavos, a busca retornou `empty` e `no_eligible`. [Matriz de referência](./ampliacao-rd-11.md#busca-manual-e-casos-para-comparacao) · [Resultados por caso](/rd-16/preview.json)
+
+### Investigação e reteste de RD10-02 em 24/12/2026 {#reteste-rd10-02}
+
+O log da Preview original, às 12:20:49 BRT, registrou HTTP 400 da Groq em 595 ms. O adaptador encerrava a resposta antes de ler o código de erro. A consulta ao catálogo só começaria após uma interpretação válida. [Registro original](/rd-16/preview.json)
+
+O adaptador do SHA `d9b2c0e` enviou “Viajo com crianças” à Groq em duas rodadas locais de diagnóstico, com `openai/gpt-oss-20b`, esquema estrito, esforço baixo e limite de 450 tokens. O corpo permaneceu idêntico nas sete chamadas. A Groq devolveu HTTP 400 na quarta chamada da primeira rodada e na terceira da segunda. Nos dois casos, o código foi `json_validate_failed`. Na segunda reprodução, o JSON gerado omitiu `excludeIsofix`. O esquema exige esse campo com valor `null` quando a pessoa não expressa o critério. Essa omissão explica a segunda reprodução. O registro da Preview original permite confirmar apenas o HTTP 400. [Esquema estrito da Groq](https://console.groq.com/docs/structured-outputs) · [Rótulo RD10-02](/rd-10/corpus.json)
+
+Das cinco respostas HTTP 200, três coincidiram com os filtros vazios do rótulo. A correção em `489b0a9` trata o contexto de viagem com crianças pelas regras locais do híbrido e mantém exigências explícitas. O adaptador passou a registrar o código `json_validate_failed` quando a Groq o devolve. O log exclui a geração rejeitada e o texto do pedido. [BR-04](./requisitos.md#br-04) · [Contrato de busca](./contrato-busca.md#saida-estruturada-da-groq-na-rd-08)
+
+Na nova Preview, entre 12:34:02 e 12:34:10 BRT, o Chromium fez seis buscas na revisão `rd-14-preview-2`. A aplicação respondeu HTTP 200 em todas. O único evento `groq.interpretation` correspondeu ao controle EXT-04, com HTTP 200 da Groq em 455 ms. [Deploy corrigido](https://vercel.com/gabrieldacruzteixeiraojo-6507/recomendrive/6SqhQEahXWpEog5kAvXt1o1sdbu2) · [Dados do reteste](/rd-16/reteste-rd10-02.json)
+
+| Caso | Tempo do cliente (ms) | Resultado |
+| --- | ---: | --- |
+| RD10-02, três envios | 1.400, 95 e 89 | Filtros vazios pelas regras locais |
+| Manual com filtros vazios | 89 | Mesma revisão, IDs ordenados e preços |
+| Viagem com crianças e ISOFIX de série | 93 | `requiresIsofix: true` |
+| EXT-04 | 611 | Groq, câmbio automático e prioridades de menor preço e maior porta-malas |
+
+As três buscas RD10-02 e a manual devolveram Mobi Like, Argo Drive e HB20 Comfort, nessa ordem, por 7.906.000, 9.299.000 e 9.614.000 centavos. O reteste foi pontual. O p95 de 686 ms corresponde à série original de 30 buscas do SHA `d9b2c0e`.
+
+Na validação local da correção, `pnpm pilot:evaluate rules` acertou 24/24 pedidos, preservou 30/30 obrigatórios, confirmou 20/20 consultas e retornou 0/23 versões inelegíveis. A instalação congelada, o lint, os tipos, o build em contêiner Node 24 e o build da documentação passaram. O PostgreSQL 17 descartável sustentou 72 testes Node e 18 cenários Playwright. O mock confirmou as 20 consultas manuais e os dois conjuntos de alternativas passaram em 6/6 cada.
+
+### Validação completa do candidato corrigido {#validacao-corrigida-rd-16}
+
+Em 24/12/2026, a rodada completa usou o SHA `489b0a9275d535200bde577178a639c68822e606`. A Preview em São Paulo usou o modo híbrido, `openai/gpt-oss-20b` e o catálogo de leitura da branch Neon `rd-14-showroom-preview`. O health respondeu HTTP 200. A aplicação devolveu `rd-14-preview-2` na busca e na ficha do Dolphin Mini GS, com o pôster e o GLB r04 do manifesto. [Deploy corrigido](https://vercel.com/gabrieldacruzteixeiraojo-6507/recomendrive/6SqhQEahXWpEog5kAvXt1o1sdbu2) · [Roteiro da RD-16](./api-recomendacoes.md#validacao-rd-16)
+
+No banco histórico descartável, uma execução de `pilot:evaluate hybrid` usou os mesmos 24 rótulos e a revisão `rd-04-amostra-br-2`. O híbrido acertou **24/24**, preservou **30/30** obrigatórios e confirmou **20/20** consultas manuais, com **0/23** versões inelegíveis. As regras locais resolveram os 24 casos, inclusive RD10-02. A rodada anterior encaminhou esse pedido à Groq. [Corpus do candidato corrigido](/rd-16/corpus-hibrido-489b0a9.json) · [Rodada anterior](/rd-16/corpus-hibrido.json)
+
+O Chromium enviou 30 buscas sequenciais entre 13:46:02 e 13:46:36 BRT. Foram 21 respostas com versões, cinco vazias e quatro esclarecimentos, sem falhas ou timeouts. O **p95 foi de 635 ms**, a 29ª duração em ordem crescente, abaixo do alvo de 3 s. O máximo foi 819 ms. A série original de 686 ms permanece registrada para comparação. [RNF-01](./requisitos.md#rnf-01)
+
+Os logs confirmaram quatro chamadas à Groq por ID de requisição. As regras locais resolveram as outras 26 buscas, conforme a execução no mesmo SHA e a ausência de eventos do provedor para esses IDs.
+
+| Pedido | Cliente (ms) | Interpretação no servidor (ms) | HTTP da Groq |
+| --- | ---: | ---: | ---: |
+| EXT-02 | 819 | 727 | 200 |
+| EXT-04 | 574 | 410 | 200 |
+| EXT-06 | 634 | 428 | 200 |
+| EXT-08 | 635 | 469 | 200 |
+
+As três medições adicionais retornaram HTTP 200 com a revisão `rd-14-preview-2` e ficaram fora do cálculo do p95.
+
+| Observação | Pedido | Rota | Cliente (ms) |
+| --- | --- | --- | ---: |
+| Primeira busca após 300.100 ms de ociosidade | RD10-02 | Regras | 822 |
+| Par simultâneo, início às 13:51:38.447 BRT | RD10-02 | Regras | 200 |
+| Par simultâneo, início às 13:51:38.448 BRT | EXT-04 | Groq | 609 |
+
+O reenvio de EXT-04 pela interface confirmou HTTP 200 da Groq em 460 ms no servidor. O formulário manual preservou o câmbio automático, a ordem das prioridades, a revisão, os três IDs ordenados e os preços. Após um HTTP 503 simulado no navegador com atraso de 4 s, a interface ofereceu a busca manual em **4.407 ms** e recuperou as mesmas versões e preços. O ensaio de atraso no transporte do servidor foi local.
+
+Os oito casos manuais da RD-11 confirmaram revisão, IDs, ordem, cobertura e preços da curadoria na Preview. O teto de 12.119.000 centavos incluiu o Onix Plus Turbo AT e o de 12.118.999 centavos retornou vazio. [Tempos, rotas e consultas por caso](/rd-16/preview-489b0a9.json) · [Matriz da RD-11](./ampliacao-rd-11.md#busca-manual-e-casos-para-comparacao)
+
+A repetição local passou na instalação congelada, lint, tipos, build da documentação, build da aplicação em contêiner Node 24, 72 testes Node e 18 cenários Playwright com PostgreSQL 17 descartável. O mock confirmou 20/20 consultas manuais e sinalizou 19 pedidos fora do repertório. Os dois conjuntos de alternativas passaram em 6/6 cada. Os ensaios físicos no iPhone seguem na RD-19.

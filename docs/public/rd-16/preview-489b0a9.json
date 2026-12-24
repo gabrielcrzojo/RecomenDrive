@@ -1,0 +1,738 @@
+{
+  "origin": "https://recomendrive-5ew8i3d12-gabrieldacruzteixeiraojo-6507.vercel.app",
+  "sha": "489b0a9275d535200bde577178a639c68822e606",
+  "deploymentId": "dpl_6SqhQEahXWpEog5kAvXt1o1sdbu2",
+  "branch": "chore/rd-16-validacao-release",
+  "region": "gru1",
+  "catalog": {
+    "branch": "rd-14-showroom-preview",
+    "revision": "rd-14-preview-2",
+    "activeVersions": 16,
+    "showroom": "r04"
+  },
+  "mode": "hybrid",
+  "model": "openai/gpt-oss-20b",
+  "client": "Chromium",
+  "startedAt": "2026-12-24T16:46:01.976Z",
+  "routeEvidence": {
+    "groq": "groq.interpretation por ID de requisição",
+    "rules": "Execução das regras do SHA, HTTP 200 e ausência de evento groq.interpretation para o ID"
+  },
+  "series": [
+    {
+      "id": "RD10-01",
+      "startedAt": "2026-12-24T16:46:02.025Z",
+      "ms": 113,
+      "http": 200,
+      "requestId": "gru1::gru1::dmfzc-1798130761110-6c6d95852074",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-02",
+      "startedAt": "2026-12-24T16:46:03.159Z",
+      "ms": 115,
+      "http": 200,
+      "requestId": "gru1::gru1::rcfw8-1798130762248-cc8b04134be9",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-03",
+      "startedAt": "2026-12-24T16:46:04.286Z",
+      "ms": 230,
+      "http": 200,
+      "requestId": "gru1::gru1::kmdts-1798130763374-f6020300fefb",
+      "expectedRoute": "rules",
+      "status": "clarification",
+      "failure": null,
+      "revision": null,
+      "route": "rules"
+    },
+    {
+      "id": "RD10-04",
+      "startedAt": "2026-12-24T16:46:05.526Z",
+      "ms": 98,
+      "http": 200,
+      "requestId": "gru1::gru1::bc4km-1798130764630-3f6e334f915b",
+      "expectedRoute": "rules",
+      "status": "clarification",
+      "failure": null,
+      "revision": null,
+      "route": "rules"
+    },
+    {
+      "id": "RD10-05",
+      "startedAt": "2026-12-24T16:46:06.631Z",
+      "ms": 78,
+      "http": 200,
+      "requestId": "gru1::gru1::lph4v-1798130765717-e43a6b2dc395",
+      "expectedRoute": "rules",
+      "status": "clarification",
+      "failure": null,
+      "revision": null,
+      "route": "rules"
+    },
+    {
+      "id": "RD10-06",
+      "startedAt": "2026-12-24T16:46:07.719Z",
+      "ms": 96,
+      "http": 200,
+      "requestId": "gru1::gru1::qntjr-1798130766805-b4cd11e013f1",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-07",
+      "startedAt": "2026-12-24T16:46:08.823Z",
+      "ms": 99,
+      "http": 200,
+      "requestId": "gru1::gru1::rcfw8-1798130767908-a87a989c14e3",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-08",
+      "startedAt": "2026-12-24T16:46:09.931Z",
+      "ms": 93,
+      "http": 200,
+      "requestId": "gru1::gru1::rbctr-1798130769019-26ea45ae9311",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-09",
+      "startedAt": "2026-12-24T16:46:11.037Z",
+      "ms": 97,
+      "http": 200,
+      "requestId": "gru1::gru1::xfkzd-1798130770123-11b7685ce8c8",
+      "expectedRoute": "rules",
+      "status": "empty",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-10",
+      "startedAt": "2026-12-24T16:46:12.147Z",
+      "ms": 97,
+      "http": 200,
+      "requestId": "gru1::gru1::kmdts-1798130771234-bb1aea55bb78",
+      "expectedRoute": "rules",
+      "status": "empty",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-11",
+      "startedAt": "2026-12-24T16:46:13.248Z",
+      "ms": 95,
+      "http": 200,
+      "requestId": "gru1::gru1::jdslh-1798130772335-7bad862a98b2",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-12",
+      "startedAt": "2026-12-24T16:46:14.348Z",
+      "ms": 109,
+      "http": 200,
+      "requestId": "gru1::gru1::x5rqx-1798130773433-0088b46582b3",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-13",
+      "startedAt": "2026-12-24T16:46:15.461Z",
+      "ms": 98,
+      "http": 200,
+      "requestId": "gru1::gru1::bn7n7-1798130774546-41db83ba06cb",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-14",
+      "startedAt": "2026-12-24T16:46:16.563Z",
+      "ms": 98,
+      "http": 200,
+      "requestId": "gru1::gru1::bn7n7-1798130775655-640248028a8d",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-15",
+      "startedAt": "2026-12-24T16:46:17.668Z",
+      "ms": 95,
+      "http": 200,
+      "requestId": "gru1::gru1::mw7qg-1798130776759-f53281913f73",
+      "expectedRoute": "rules",
+      "status": "empty",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-16",
+      "startedAt": "2026-12-24T16:46:18.771Z",
+      "ms": 94,
+      "http": 200,
+      "requestId": "gru1::gru1::8cz5s-1798130777859-b3d506f6e1b3",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-17",
+      "startedAt": "2026-12-24T16:46:19.872Z",
+      "ms": 94,
+      "http": 200,
+      "requestId": "gru1::gru1::mw7qg-1798130778962-e4936804e53e",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-18",
+      "startedAt": "2026-12-24T16:46:20.974Z",
+      "ms": 100,
+      "http": 200,
+      "requestId": "gru1::gru1::5dlcl-1798130780066-cc5e35327912",
+      "expectedRoute": "rules",
+      "status": "empty",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-19",
+      "startedAt": "2026-12-24T16:46:22.082Z",
+      "ms": 91,
+      "http": 200,
+      "requestId": "gru1::gru1::97xwv-1798130781168-99a0e8d3c46a",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-20",
+      "startedAt": "2026-12-24T16:46:23.180Z",
+      "ms": 89,
+      "http": 200,
+      "requestId": "gru1::gru1::x5rqx-1798130782268-c00e360cb482",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-21",
+      "startedAt": "2026-12-24T16:46:24.276Z",
+      "ms": 88,
+      "http": 200,
+      "requestId": "gru1::gru1::8cz5s-1798130783363-1c096b2a53d8",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-22",
+      "startedAt": "2026-12-24T16:46:25.370Z",
+      "ms": 86,
+      "http": 200,
+      "requestId": "gru1::gru1::5dlcl-1798130784457-91a73875305b",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-23",
+      "startedAt": "2026-12-24T16:46:26.465Z",
+      "ms": 90,
+      "http": 200,
+      "requestId": "gru1::gru1::5hdn9-1798130785552-694458fa3e43",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "RD10-24",
+      "startedAt": "2026-12-24T16:46:27.562Z",
+      "ms": 75,
+      "http": 200,
+      "requestId": "gru1::gru1::2hcjv-1798130786648-e22abf3446ee",
+      "expectedRoute": "rules",
+      "status": "clarification",
+      "failure": null,
+      "revision": null,
+      "route": "rules"
+    },
+    {
+      "id": "EXT-02",
+      "startedAt": "2026-12-24T16:46:28.640Z",
+      "ms": 819,
+      "http": 200,
+      "requestId": "gru1::gru1::x5rqx-1798130787725-e7d84379bd62",
+      "expectedRoute": "groq",
+      "status": "empty",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "groq",
+      "provider": {
+        "model": "openai/gpt-oss-20b",
+        "status": "interpreted",
+        "serverMs": 727,
+        "providerStatus": 200,
+        "timestamp": "2026-12-24T16:46:28.481Z"
+      }
+    },
+    {
+      "id": "EXT-04",
+      "startedAt": "2026-12-24T16:46:30.464Z",
+      "ms": 574,
+      "http": 200,
+      "requestId": "gru1::gru1::ml86t-1798130789548-3df2abdd1ce6",
+      "expectedRoute": "groq",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "groq",
+      "provider": {
+        "model": "openai/gpt-oss-20b",
+        "status": "interpreted",
+        "serverMs": 410,
+        "providerStatus": 200,
+        "timestamp": "2026-12-24T16:46:29.996Z"
+      }
+    },
+    {
+      "id": "EXT-06",
+      "startedAt": "2026-12-24T16:46:32.042Z",
+      "ms": 634,
+      "http": 200,
+      "requestId": "gru1::gru1::pprqc-1798130791126-bbc19bca4e09",
+      "expectedRoute": "groq",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "groq",
+      "provider": {
+        "model": "openai/gpt-oss-20b",
+        "status": "interpreted",
+        "serverMs": 428,
+        "providerStatus": 200,
+        "timestamp": "2026-12-24T16:46:31.597Z"
+      }
+    },
+    {
+      "id": "EXT-08",
+      "startedAt": "2026-12-24T16:46:33.680Z",
+      "ms": 635,
+      "http": 200,
+      "requestId": "gru1::gru1::5dlcl-1798130792767-2254073bac0b",
+      "expectedRoute": "groq",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "groq",
+      "provider": {
+        "model": "openai/gpt-oss-20b",
+        "status": "interpreted",
+        "serverMs": 469,
+        "providerStatus": 200,
+        "timestamp": "2026-12-24T16:46:33.262Z"
+      }
+    },
+    {
+      "id": "UNI-01",
+      "startedAt": "2026-12-24T16:46:35.322Z",
+      "ms": 88,
+      "http": 200,
+      "requestId": "gru1::gru1::xfkzd-1798130794407-dc3e514ce922",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "UNI-06",
+      "startedAt": "2026-12-24T16:46:36.415Z",
+      "ms": 99,
+      "http": 200,
+      "requestId": "gru1::gru1::jdslh-1798130795502-7bff57feb665",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    }
+  ],
+  "p95": {
+    "position": 29,
+    "ms": 635,
+    "withinTarget": true,
+    "n": 30,
+    "targetMs": 3000
+  },
+  "idle": {
+    "intervalMs": 300100,
+    "observation": {
+      "id": "RD10-02",
+      "startedAt": "2026-12-24T16:51:37.620Z",
+      "ms": 822,
+      "http": 200,
+      "requestId": "gru1::gru1::k6gj2-1798131096821-297505bc2b65",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    }
+  },
+  "pair": [
+    {
+      "id": "RD10-02",
+      "startedAt": "2026-12-24T16:51:38.447Z",
+      "ms": 200,
+      "http": 200,
+      "requestId": "gru1::gru1::qmpjk-1798131097532-07e4ef8e18e5",
+      "expectedRoute": "rules",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "rules"
+    },
+    {
+      "id": "EXT-04",
+      "startedAt": "2026-12-24T16:51:38.448Z",
+      "ms": 609,
+      "http": 200,
+      "requestId": "gru1::gru1::hhgqq-1798131097533-fccbfb8ed6f9",
+      "expectedRoute": "groq",
+      "status": "ok",
+      "failure": null,
+      "revision": "rd-14-preview-2",
+      "route": "groq",
+      "provider": {
+        "model": "openai/gpt-oss-20b",
+        "status": "interpreted",
+        "serverMs": 428,
+        "providerStatus": 200,
+        "timestamp": "2026-12-24T16:51:37.996Z"
+      }
+    }
+  ],
+  "controls": {
+    "id": "EXT-04",
+    "text": {
+      "requestId": "gru1::gru1::gknbv-1798131098227-45694623759b",
+      "revision": "rd-14-preview-2",
+      "filters": {
+        "transmission": "automatic",
+        "priorities": [
+          "lower_price",
+          "luggage_space"
+        ]
+      },
+      "results": [
+        {
+          "versionId": "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at",
+          "cents": 12119000
+        },
+        {
+          "versionId": "vw-tera-g1-2026-170-tsi-a6-comfort",
+          "cents": 12699000
+        },
+        {
+          "versionId": "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+          "cents": 11899000
+        }
+      ],
+      "route": "groq",
+      "provider": {
+        "model": "openai/gpt-oss-20b",
+        "status": "interpreted",
+        "serverMs": 460,
+        "providerStatus": 200,
+        "timestamp": "2026-12-24T16:51:38.701Z"
+      }
+    },
+    "manual": {
+      "requestId": "gru1::gru1::tpwxf-1798131098938-d9fee3b52785",
+      "revision": "rd-14-preview-2",
+      "filters": {
+        "transmission": "automatic",
+        "priorities": [
+          "lower_price",
+          "luggage_space"
+        ]
+      },
+      "results": [
+        {
+          "versionId": "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at",
+          "cents": 12119000
+        },
+        {
+          "versionId": "vw-tera-g1-2026-170-tsi-a6-comfort",
+          "cents": 12699000
+        },
+        {
+          "versionId": "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+          "cents": 11899000
+        }
+      ]
+    },
+    "recovered": {
+      "requestId": "gru1::gru1::qk229-1798131103577-735889740e30",
+      "revision": "rd-14-preview-2",
+      "filters": {
+        "transmission": "automatic",
+        "priorities": [
+          "lower_price",
+          "luggage_space"
+        ]
+      },
+      "results": [
+        {
+          "versionId": "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at",
+          "cents": 12119000
+        },
+        {
+          "versionId": "vw-tera-g1-2026-170-tsi-a6-comfort",
+          "cents": 12699000
+        },
+        {
+          "versionId": "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+          "cents": 11899000
+        }
+      ]
+    },
+    "matches": true,
+    "simulatedDelayMs": 4000,
+    "fallbackMs": 4407
+  },
+  "manualRd11": [
+    {
+      "name": "hatch",
+      "startedAt": "2026-12-24T16:51:54.028Z",
+      "requestId": "gru1::gru1::24k77-1798131113135-3a253afc162e",
+      "filters": {
+        "bodyType": "hatchback",
+        "transmission": "manual",
+        "maxPriceCents": 10000000,
+        "minSeats": 5
+      },
+      "http": 200,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "coverage": "complete",
+      "results": [
+        {
+          "versionId": "fiat-mobi-g1-2026-10-m5-like",
+          "cents": 7906000
+        },
+        {
+          "versionId": "fiat-argo-g1-2026-10-m5-drive",
+          "cents": 9299000
+        },
+        {
+          "versionId": "hyundai-hb20-g2-2027-10-m5-comfort",
+          "cents": 9614000
+        }
+      ],
+      "matches": true
+    },
+    {
+      "name": "SUV",
+      "startedAt": "2026-12-24T16:51:54.725Z",
+      "requestId": "gru1::gru1::xhpxs-1798131113915-80ddaf377e82",
+      "filters": {
+        "bodyType": "suv",
+        "transmission": "automatic",
+        "maxPriceCents": 13000000
+      },
+      "http": 200,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "coverage": "complete",
+      "results": [
+        {
+          "versionId": "vw-t-cross-g1-2027-200-tsi-a8-sense",
+          "cents": 11999000
+        },
+        {
+          "versionId": "vw-tera-g1-2026-170-tsi-a6-comfort",
+          "cents": 12699000
+        }
+      ],
+      "matches": true
+    },
+    {
+      "name": "sedã",
+      "startedAt": "2026-12-24T16:51:55.503Z",
+      "requestId": "gru1::gru1::nbvkt-1798131114638-4735e2b835ba",
+      "filters": {
+        "bodyType": "sedan",
+        "maxPriceCents": 12500000,
+        "minSeats": 5
+      },
+      "http": 200,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "coverage": "complete",
+      "results": [
+        {
+          "versionId": "chevrolet-onix-plus-g2-2026-10-m6-mt",
+          "cents": 10899000
+        },
+        {
+          "versionId": "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at",
+          "cents": 12119000
+        }
+      ],
+      "matches": true
+    },
+    {
+      "name": "elétrico",
+      "startedAt": "2026-12-24T16:51:56.141Z",
+      "requestId": "gru1::gru1::69j2p-1798131115278-fca531175994",
+      "filters": {
+        "powertrain": "battery_electric",
+        "transmission": "automatic",
+        "maxPriceCents": 12000000
+      },
+      "http": 200,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "coverage": "complete",
+      "results": [
+        {
+          "versionId": "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+          "cents": 11899000
+        },
+        {
+          "versionId": "byd-dolphin-mini-g1-2027-gs-38-88-kwh",
+          "cents": 11999000
+        }
+      ],
+      "matches": true
+    },
+    {
+      "name": "picape",
+      "startedAt": "2026-12-24T16:51:56.776Z",
+      "requestId": "gru1::gru1::zcgdn-1798131115881-16cd24874c05",
+      "filters": {
+        "bodyType": "pickup",
+        "transmission": "manual",
+        "minPayloadKg": 700,
+        "maxPriceCents": 12000000
+      },
+      "http": 200,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "coverage": "complete",
+      "results": [
+        {
+          "versionId": "fiat-strada-g2-2027-13-m5-endurance-cabine-plus",
+          "cents": 11699000
+        }
+      ],
+      "matches": true
+    },
+    {
+      "name": "teto exato",
+      "startedAt": "2026-12-24T16:51:57.374Z",
+      "requestId": "gru1::gru1::24k77-1798131116468-05f634228dbd",
+      "filters": {
+        "bodyType": "sedan",
+        "transmission": "automatic",
+        "minSeats": 5,
+        "maxPriceCents": 12119000
+      },
+      "http": 200,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "coverage": "complete",
+      "results": [
+        {
+          "versionId": "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at",
+          "cents": 12119000
+        }
+      ],
+      "matches": true
+    },
+    {
+      "name": "um centavo abaixo",
+      "startedAt": "2026-12-24T16:51:57.966Z",
+      "requestId": "gru1::gru1::n2cjn-1798131117054-cad75a508bac",
+      "filters": {
+        "bodyType": "sedan",
+        "transmission": "automatic",
+        "minSeats": 5,
+        "maxPriceCents": 12118999
+      },
+      "http": 200,
+      "status": "empty",
+      "revision": "rd-14-preview-2",
+      "coverage": "no_eligible",
+      "results": [],
+      "matches": true
+    },
+    {
+      "name": "vazio",
+      "startedAt": "2026-12-24T16:51:58.551Z",
+      "requestId": "gru1::gru1::rsrwm-1798131117639-c8587c36ae2e",
+      "filters": {
+        "bodyType": "sedan",
+        "transmission": "cvt"
+      },
+      "http": 200,
+      "status": "empty",
+      "revision": "rd-14-preview-2",
+      "coverage": "no_eligible",
+      "results": [],
+      "matches": true
+    }
+  ]
+}
