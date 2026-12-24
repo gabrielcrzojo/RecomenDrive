@@ -139,15 +139,15 @@ try {
   const save = (flag = "w") => writeFile(output, JSON.stringify(report, null, 2) + "\n", { flag });
   await save("wx");
   for (const row of series) {
+    if (report.series.length) await wait(1_000);
     report.series.push(await measure(page, row));
     await save();
-    await wait(1_000);
   }
   const times = report.series.map(row => row.ms).sort((a, b) => a - b);
   const position = Math.ceil(0.95 * times.length);
   report.p95 = { position, ms: times[position - 1], withinTarget: times[position - 1] <= 3_000 };
-  await save();
   const idleStart = performance.now();
+  await save();
   await wait(300_000);
   report.idle = { intervalMs: Math.round(performance.now() - idleStart), observation: await measure(page, firstAfterIdle) };
   await save();

@@ -396,3 +396,9 @@ O evento `groq.interpretation` registrou `ai_unavailable` em **4.002 ms**, sem r
 Antes e depois do timeout, o formulário manual consultou o teto de R$ 130 mil na revisão `rd-14-preview-2`. A recuperação levou 161 ms e devolveu os mesmos IDs e preços na ordem Mobi Like, Argo Drive e HB20 Comfort. O ensaio ficou fora da série de 30 buscas.
 
 O avaliador passou a separar a falha operacional do catálogo da divergência de uma resposta válida. O teste de regressão confirmou que `catalog_unavailable` deixa `manual.result` nulo e que uma revisão diferente recebe `divergente`. A execução de `pnpm --silent pilot:evaluate rules` confirmou 24/24 interpretações, 30/30 obrigatórios preservados, 20/20 consultas conformes e 0/23 versões inelegíveis. [Campos do relatório](./api-recomendacoes.md#validacao-rd-16)
+
+### Conferência das evidências da RD-16
+
+O código da aplicação em `src/` tem a mesma árvore Git nos commits `489b0a9` (série de latência), `0af5993` (ensaio de timeout) e `29c7a9d` (CI com a correção do relatório). A comparação também confirmou igualdade de `package.json`, `pnpm-lock.yaml`, `vercel.json`, `tsconfig.json` e `postcss.config.mjs`. A Preview de timeout acrescentou a espera controlada no transporte durante o build. [CI com Playwright](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51674288519)
+
+Nas duas séries publicadas, o coletor aguardou 1 s após a 30ª resposta antes de cronometrar os cinco minutos de ociosidade. Na série corrigida, os 300.100 ms registrados correspondem a cerca de 301 s desde a última resposta. O coletor agora aplica a pausa de 1 s apenas entre buscas da série. O p95 continua baseado nos 30 tempos do cliente. Os relógios do Chromium e da Vercel apresentaram diferenças nas marcas de horário, por isso a correlação usou o ID da requisição. [Série corrigida](/rd-16/preview-489b0a9.json)

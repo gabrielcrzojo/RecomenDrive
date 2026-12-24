@@ -179,8 +179,9 @@ async function evaluateMode(variant: Exclude<typeof mode, "compare">) {
         compare(key, Reflect.get(expectedFilters, key), Reflect.get(actual, key));
       }
       compare("questionCode", expectedQuestion, actualQuestion);
-      if (!differences.length) exact++;
     }
+    const interpretation = answer.status === "error" ? null : differences.length ? "divergente" : "confere";
+    if (interpretation === "confere") exact++;
     let catalog = "sem consulta";
     let manualResult: ReturnType<typeof assessManualQuery> | null = null;
     if (catalogEvaluation && "expectedIds" in row) {
@@ -217,7 +218,7 @@ async function evaluateMode(variant: Exclude<typeof mode, "compare">) {
         id: row.id, route,
         expected: { filters: row.filters, question: expectedQuestion ?? null },
         observed: error ? null : { filters: actual, question: actualQuestion ?? null },
-        interpretation: error ? null : differences.length ? "divergente" : "confere",
+        interpretation,
         operationalError: error ?? manualResult?.operationalError ?? null,
         manual: manualResult,
       });
