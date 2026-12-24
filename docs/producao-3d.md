@@ -45,18 +45,22 @@ pnpm showroom:stage "$GLB" "$POSTER" --check-local
 ### Publicar e ativar os vínculos
 
 1. Use uma branch Neon isolada, com `rd-11-br-1` publicada, para a Preview da RD-14. Configure a credencial de leitura e `RD14_BLOB_ORIGIN` somente nessa Preview. No terminal de manutenção, configure a URL direta da branch em `DATABASE_URL_UNPOOLED`, a origem pública do Blob em `RD14_BLOB_ORIGIN` e a origem HTTPS do deploy em `RD14_PREVIEW_ORIGIN`. Mantenha `BLOB_READ_WRITE_TOKEN` no terminal de manutenção. [Vercel Blob](https://vercel.com/docs/vercel-blob/using-blob-sdk)
-2. Antes de ativar a mídia, rode o ensaio local do visualizador com o GLB aprovado e o decoder Draco descrito abaixo. Execute então os comandos, usando um caminho de trabalho em `LOTE`. O primeiro confere os bytes locais, reutiliza objetos idênticos e sobe somente os que faltam. O upload recusa sobrescrita. A verificação envia o `Origin` da Preview e exige HTTP 200, o MIME esperado, CORS, tamanho e SHA-256 dos dois downloads. O JSON na saída padrão fica disponível após as duas verificações. Para repetir apenas a conferência remota, use `--verify-only`. Se um objeto falhar, corrija a causa e repita esta etapa. O ponteiro do catálogo continua na revisão anterior enquanto o lote não for importado.
+2. Antes de ativar a mídia, rode o ensaio local do visualizador com o GLB aprovado e o decoder Draco descrito abaixo. Prepare o lote com o comando a seguir, usando um caminho de trabalho em `LOTE`. O comando confere os bytes locais, reutiliza objetos idênticos e sobe somente os que faltam. O upload recusa sobrescrita. A verificação envia o `Origin` da Preview e exige HTTP 200, o MIME esperado, CORS, tamanho e SHA-256 dos dois downloads. O JSON na saída padrão fica disponível após as duas verificações. Para repetir apenas a conferência remota, use `--verify-only`. Se um objeto falhar, corrija a causa e repita esta etapa. O ponteiro do catálogo continua na revisão anterior enquanto o lote não for importado.
 
    ```sh
    pnpm --silent showroom:stage "$GLB" "$POSTER" > "$LOTE"
+   ```
+
+3. Confira a revisão atual e inclua no lote eventuais vínculos substituídos de outro ID com `active: false` antes do dry-run. Atualizações dos mesmos IDs substituem os registros na nova revisão. Após a importação, confira no export os IDs, URLs, estados e a revisão anterior. A reexecução com o mesmo lote e ID deve retornar `unchanged`. [Contrato do lote](./dicionario-catalogo.md#trabalho-e-publicacao)
+
+   ```sh
    pnpm catalog:import "$LOTE" --revision rd-14-preview-1 --dry-run
    pnpm catalog:import "$LOTE" --revision rd-14-preview-1
    pnpm --silent catalog:export --revision rd-14-preview-1 > "$EXPORTACAO"
    pnpm catalog:import "$LOTE" --revision rd-14-preview-1
    ```
 
-3. Antes do dry-run, confira a revisão atual e inclua no lote eventuais vínculos substituídos de outro ID com `active: false`. Atualizações dos mesmos IDs substituem os registros na nova revisão. Após a importação, confira no export os IDs, URLs, estados e a revisão anterior. A reexecução com o mesmo lote e ID deve retornar `unchanged`. [Contrato do lote](./dicionario-catalogo.md#trabalho-e-publicacao)
-4. Na Preview, abra Chromium ou Safari em um celular e capture a rede desde a busca, com cache desativado. Compare GL e GS, abra as duas fichas, role e foque **Ver em 3D**. Confirme zero requisições de GLB até acionar o controle por toque ou Enter. Confirme a primeira transferência, a decodificação Draco 1.5.7, uma volta de 360°, os créditos e o retorno à imagem. Registre commit, revisão, dispositivo e navegador, rede sanitizada, MIME, CORS, hashes e vídeo curto ou capturas da rotação. [Carregamento Draco no model-viewer](https://modelviewer.dev/examples/loading/index.html#draco-support)
+4. Na Preview, abra Chromium ou Safari em um celular e capture a rede desde a busca, com cache desativado. Compare GL e GS, abra as duas fichas, role e foque **Ver em 3D**. Confirme zero requisições de GLB até acionar o controle por toque ou Enter. Confirme a primeira transferência, a decodificação Draco 1.5.7, uma volta de 360°, os créditos e o retorno à imagem. Registre commit, revisão, dispositivo e navegador, rede sanitizada, MIME, CORS, hashes e vídeo curto ou capturas da rotação. [Tutorial no iPhone](./diario.md#capturar-rede-no-iphone) · [Carregamento Draco no model-viewer](https://modelviewer.dev/examples/loading/index.html#draco-support)
 
 O prazo do 3D é de 15 segundos para obter o componente, baixar o GLB e decodificar o modelo. O navegador confere os hashes do decoder Draco 1.5.7 antes de inicializá-lo. Em erro ou timeout, a ficha volta à imagem e oferece nova tentativa. Fechar a ficha ou sair do 3D aborta o download em andamento, remove o visualizador e libera modelos decodificados. Se a imagem falhar, a ficha tenta a próxima URL distinta, priorizando capas. Os créditos acompanham a imagem aprovada quando ela está visível e identificam o modelo quando a ficha mostra uma foto alternativa.
 

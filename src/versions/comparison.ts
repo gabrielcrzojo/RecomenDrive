@@ -21,12 +21,14 @@ export function energyGroups(versions: VersionDetails[], field: "consumption" | 
     groups.set(key, group);
   }
   return Array.from(groups.values(), ({ reference, byVersion }) => {
-    const outside = measurements.filter(item => !byVersion.has(item.versionId));
+    const alternatives = measurements.filter(item => !byVersion.has(item.versionId)).map(({ marker }) =>
+      matchingFields.filter(criterion => matchingValue(marker, criterion) !== matchingValue(reference, criterion)));
+    const distance = Math.min(...alternatives.map(fields => fields.length));
+    const nearest = alternatives.filter(fields => fields.length === distance);
     return {
       reference, byVersion,
       comparable: byVersion.size >= 2,
-      differences: matchingFields.filter(criterion => outside.some(({ marker }) =>
-        matchingValue(marker, criterion) !== matchingValue(reference, criterion)))
+      differences: matchingFields.filter(criterion => nearest.length > 0 && nearest.every(fields => fields.includes(criterion)))
         .map(criterion => criteria[criterion]),
     };
   });

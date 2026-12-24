@@ -65,20 +65,36 @@ test("normaliza grafias do protocolo sem perder a grafia de cada medição", () 
   assert.equal(groups[0].byVersion.get("segunda")?.[0].protocol, decomposed);
 });
 
-test("valida unidades e estado sem confundir false, zero e ausência", () => {
+test("explica a incompatibilidade pelas medições mais próximas", () => {
+  const reference = { ...measurement, fuel: "ethanol" as const };
+  const groups = energyGroups([
+    profile("primeira", [reference]),
+    profile("segunda", [
+      { ...reference, protocol: "PBEV 2025" },
+      { ...reference, id: "rodovia", cycle: "highway", protocol: "PBEV 2025" },
+      { ...reference, id: "gasolina", fuel: "gasoline", protocol: "PBEV 2025" },
+    ]),
+  ], "consumption");
+  assert.equal(groups[0].comparable, false);
+  assert.deepEqual(groups[0].differences, ["protocolo"]);
+});
+
+test("valida unidades e distingue ISOFIX de série, ausência e zero", () => {
   const isofix: VersionMarker = { ...measurement, id: "isofix", field: "isofix", state: "known",
-    value: false, unit: null, fuel: null, cycle: null, protocol: null };
+    value: true, unit: null, fuel: null, cycle: null, protocol: null };
   const trunk: VersionMarker = { ...isofix, id: "porta-malas", field: "trunk", value: 0, unit: "L" };
   const optional: VersionMarker = { ...isofix, state: "optional", value: null };
+  const absent: VersionMarker = { ...isofix, state: "absent", value: null };
   const parse = (markers: VersionMarker[]) => versionDetails.safeParse({
     status: "ok", revision: "rd-11-br-1", versions: [profile("primeira", markers)],
   });
-  for (const markers of [[isofix, trunk], [optional], [{ ...trunk, state: "unknown", value: null }]] as VersionMarker[][]) {
+  for (const markers of [[isofix, trunk], [optional], [absent], [{ ...trunk, state: "unknown", value: null }]] as VersionMarker[][]) {
     const result = parse(markers);
     assert.ok(result.success);
     assert.deepEqual(result.data.versions[0].markers.map(marker => marker.value), markers.map(marker => marker.value));
   }
-  for (const marker of [{ ...optional, value: false }, { ...trunk, unit: "kg" }, { ...measurement, cycle: null },
+  for (const marker of [{ ...isofix, value: false }, { ...optional, value: false },
+    { ...trunk, unit: "kg" }, { ...measurement, cycle: null },
     { ...measurement, state: "unknown", value: 0 }, { ...measurement, source: { ...source, url: "javascript:alert(0)" } },
   ] as VersionMarker[]) assert.equal(parse([marker]).success, false);
 });

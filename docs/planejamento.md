@@ -38,4 +38,16 @@ No início da RD-13, confira a disponibilidade do teste gratuito do Rodin para a
 
 # Sprint 4
 
-Por decisão do mantenedor no aceite funcional da RD-15, o reteste na Preview em aparelho físico inclui a captura de rede com cache frio antes e depois da ativação do GS e o bloqueio controlado da transferência do GLB seguido de recuperação. O mantenedor deve anexar o registro sanitizado ao diário. [Roteiro de reteste](./diario.md#reteste-e-evidencias-pendentes) · [RD-15](https://github.com/gabrielcrzojo/RecomenDrive/issues/28)
+O plano v1.2 reserva 24 horas de trabalho e 6 horas de revisão e imprevistos para avaliar, publicar e documentar a demo.
+
+## Entrada na Sprint 4 {#entrada-sprint-4}
+
+As cinco entregas da Sprint 3 estão na `main`. A RD-15 recebeu aceite funcional com duas verificações transferidas para a Sprint 4. O mantenedor deve anexar, antes da publicação da demo na RD-19, o registro de rede sanitizado em aparelho físico com cache frio e a evidência de bloqueio e recuperação do GLB. A preparação local da RD-16 pode começar com o catálogo e o corpus publicados. [Revisão técnica](./diario.md#preparacao-sprint-4) · [Tutorial no iPhone](./diario.md#capturar-rede-no-iphone) · [PR da RD-15](https://github.com/gabrielcrzojo/RecomenDrive/pull/33)
+
+| Entrega | Depende de | Critérios e evidências |
+| --- | --- | --- |
+| **RD-16 · Suíte de release e avaliação real** | RD-10 a RD-15 | CI e E2E verdes. Corpus com pelo menos 22/24 interpretações corretas, todos os obrigatórios suportados preservados nos casos claros e zero violações na consulta. Medir p95 em pelo menos 30 buscas representativas na Preview, com alvo de 3 s e registro separado da primeira chamada e de duas simultâneas. [Avaliação e corpus](./api-recomendacoes.md#reproduzir-a-avaliacao) · [RNF-01](./requisitos.md#rnf-01) · [RNF-02](./requisitos.md#rnf-02) |
+| **RD-17 · Testes com usuários e correções** | RD-16 | Observar duas a três pessoas quando disponíveis nas tarefas de preço, comparação e 3D. Registrar a amostra real e os problemas por gravidade e corrigir bloqueios. [RF-04](./requisitos.md#rf-04) · [RF-05](./requisitos.md#rf-05) · [RF-06](./requisitos.md#rf-06) |
+| **RD-18 · Proteção e operação da demo** | RD-14 e RD-16 | Configurar limite de chamadas, observar cotas e latência e demonstrar resposta 429 e modo manual com IA desligada. Conferir a ausência de credenciais e texto bruto nos logs e registrar o procedimento de operação. [RF-08](./requisitos.md#rf-08) · [RNF-05](./requisitos.md#rnf-05) |
+| **RD-19 · Deploy e smoke** | RD-16 a RD-18 | Concluir o reteste físico da RD-15 antes de publicar a demo. Exportar o catálogo, ensaiar a recuperação em Preview, aplicar migração compatível e validar health, texto, manual, comparação e GLB na URL pública. Registrar URL, commit e revisão. [Recuperação do catálogo](./catalogo.md#recuperacao) · [RNF-07](./requisitos.md#rnf-07) |
+| **RD-20 · Documentação e portfólio** | RD-15 e RD-19 | Finalizar README, histórico, ADRs e evidências. Validar build e links em clone limpo e registrar a tag e a URL ou o artefato estático conforme a visibilidade permitida. [Guia de contribuição](./contribuicao.md) · [RNF-08](./requisitos.md#rnf-08) |

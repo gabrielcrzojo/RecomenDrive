@@ -51,7 +51,7 @@ const marker = z.strictObject({
   if (item.state !== "known") {
     return item.value === null && (item.field === "isofix" || (item.state !== "optional" && item.state !== "absent"));
   }
-  if (item.field === "isofix") return typeof item.value === "boolean";
+  if (item.field === "isofix") return item.value === true;
   if (typeof item.value !== "number") return false;
   if (item.field === "trunk" || item.field === "payload") return item.value >= 0;
   if (item.field === "seats" && !Number.isInteger(item.value)) return false;
