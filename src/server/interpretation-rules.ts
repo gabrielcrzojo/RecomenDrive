@@ -11,7 +11,7 @@ const minimum = "(?:pelo menos|no minimo|a partir de)";
 const decimal = "(?:[1-9]\\d{0,2}(?:\\.\\d{3})+|\\d+)(?:,\\d{1,2})?";
 const amount = `(?:r\\$\\s*(${decimal})(?:\\s+(mil))?|(${decimal})\\s+(mil|reais))(?:\\s+reais)?`;
 const weight = "(\\d+(?:,\\d{1,2})?)\\s*kg";
-const ceilingWords = "por ate|de ate|ate|no maximo|meu teto e|meu orcamento e|orcamento de ate|orcamento de|meu limite e|nao quero gastar mais de|nao quero passar de|nao passo de|sem passar de|sem ultrapassar|abaixo de|menos de";
+const ceilingWords = "por ate|de ate|ate|no maximo|meu teto e|meu orcamento e|orcamento de ate|orcamento de|meu limite e|nao quero gastar mais de|nao quero passar de|nao passo de|sem passar de|sem ultrapassar|abaixo de|menos de|com orcamento de ate|com orcamento de|com preco ate|com teto de|teto de";
 const ceiling = `(?:${ceilingWords})`;
 const carBody: Record<string, NonNullable<Filters["bodyType"]>> = {
   suv: "suv", suvs: "suv", "utilitario esportivo": "suv", seda: "sedan", sedan: "sedan", sedas: "sedan",
@@ -68,7 +68,7 @@ const requirementRules: Rule[] = [
   ...choiceRules(carBody, excludedBodyTypes => ({ excludedBodyTypes })),
   ...choiceRules(motor, excludedPowertrains => ({ excludedPowertrains })),
   [/^(?:nao (?:preciso de|exijo|faco questao de) isofix|isofix dispensavel)(?: de serie)?\b/, () => ({ negated: true })],
-  [new RegExp(`^${exclusion} isofix\\b`), () => ({ filters: { excludeIsofix: true }, negated: true })],
+  [new RegExp(`^${exclusion} isofix(?: de serie)?\\b`), () => ({ filters: { excludeIsofix: true }, negated: true })],
   [new RegExp(`^(?:parcelas? de|prestacoes de|meu limite mensal e|meu orcamento mensal e) ${amount}(?: por mes| mensais?)?\\b`),
     () => ({ question: "monthly_budget" })],
   [new RegExp(`^(?:${ceiling}\\s+)?${amount}\\s+(?:por mes|mensais?)\\b`), () => ({ question: "monthly_budget" })],
@@ -186,7 +186,11 @@ function interpretOrdinaryRules(query: string, vehicles?: readonly Vehicle[]): E
     let rest = normalizeName(parts[index]);
     if (!rest) return;
     if (negated && /^(?:e(?: depois)?|,\s*(?:e)?)$/.test(parts[index - 1]?.trim() ?? "") &&
-      !/^(?:quero|procuro|busco|preciso|exijo|nao|sem|exceto|exclua|descarte|prefiro) /.test(rest)) return;
+      !/^(?:quero|procuro|busco|preciso|exijo|nao|sem|exceto|exclua|descarte|prefiro) /.test(rest)) {
+      if (!vehicles) return;
+      question ??= "unrecognized_query";
+      continue;
+    }
     negated = false;
     if (rest.startsWith("prefiro ")) {
       preference = true;
@@ -200,9 +204,16 @@ function interpretOrdinaryRules(query: string, vehicles?: readonly Vehicle[]): E
 
     while (rest) {
       rest = rest.replace(/^com (?=(?:cambio|transmissao|isofix|porta[- ]malas|carga util|(?:\d+|\w+) (?:lugares|assentos)|pelo menos|no minimo|a partir de|bancos de couro|teto solar|ar condicionado)\b)/, "");
-      const vehicle = vehicles && !preference && matchVehicle(rest, vehicles);
+      const excludedVehicle = vehicles && rest.match(new RegExp(`^${exclusion} (?:(?:um|uma|o|a) )?`));
+      const vehicle = vehicles && !preference && matchVehicle(rest.slice(excludedVehicle?.[0].length ?? 0), vehicles);
       if (vehicle) {
-        if ("ambiguous" in vehicle || (criteria.vehicle && criteria.vehicle !== vehicle.label)) {
+        if (excludedVehicle) {
+          question = "unsupported_requirement";
+          if ("label" in vehicle && criteria.vehicle === vehicle.label) {
+            question = "conflicting_requirements";
+            delete criteria.vehicle;
+          }
+        } else if ("ambiguous" in vehicle || (criteria.vehicle && criteria.vehicle !== vehicle.label)) {
           question = "ambiguous_vehicle";
           delete criteria.vehicle;
         } else if (question !== "ambiguous_vehicle" && !question) criteria.vehicle = vehicle.label;
@@ -236,10 +247,20 @@ function interpretOrdinaryRules(query: string, vehicles?: readonly Vehicle[]): E
             continue;
           }
           if (Object.hasOwn(criteria, key) && criteria[key] !== mandatory[key]) {
-            if (key !== "transmission" && key !== "bodyType" && key !== "powertrain") return;
+            if (key !== "transmission" && key !== "bodyType" && key !== "powertrain") {
+              if (!vehicles) return;
+              conflicted.set(key, new Set([criteria[key], mandatory[key]]));
+              delete criteria[key];
+              continue;
+            }
             // Automático genérico pode incluir o tipo específico. A Groq interpreta a composição.
             if (key === "transmission" && [criteria[key], mandatory[key]].includes("automatic") &&
-              [criteria[key], mandatory[key]].some(value => value !== "manual" && value !== "automated" && value !== "automatic")) return;
+              [criteria[key], mandatory[key]].some(value => value !== "manual" && value !== "automated" && value !== "automatic")) {
+              if (!vehicles) return;
+              question = "unsupported_requirement";
+              delete criteria[key];
+              continue;
+            }
             conflicted.set(key, new Set([criteria[key], mandatory[key]]));
             delete criteria[key];
           } else {
@@ -249,8 +270,9 @@ function interpretOrdinaryRules(query: string, vehicles?: readonly Vehicle[]): E
         negated ||= result.negated === true;
         if (priorities) criteria.priorities = [...(criteria.priorities ?? []), ...priorities];
         if (result.question) {
-          if (question && question !== "unrecognized_query" && question !== result.question) return;
-          question = result.question;
+          if (question && question !== "unrecognized_query" && question !== result.question) {
+            if (!vehicles) return;
+          } else question = result.question;
         }
         rest = remainder.trimStart();
         matched = true;
@@ -265,7 +287,7 @@ function interpretOrdinaryRules(query: string, vehicles?: readonly Vehicle[]): E
     }
   }
 
-  if (question === "monthly_budget" && criteria.maxPriceCents !== undefined) return;
+  if (!vehicles && question === "monthly_budget" && criteria.maxPriceCents !== undefined) return;
   const choiceExclusions = [
     ["transmission", "excludedTransmissions"], ["bodyType", "excludedBodyTypes"], ["powertrain", "excludedPowertrains"],
   ] as const;

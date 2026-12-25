@@ -91,8 +91,14 @@ test("RD-18: duas instâncias compartilham os tetos e preservam a busca manual",
     const reduced = await post(app.origin, JSON.stringify({ mode: "text", query: "Polo até R$ 90 mil" }), ip);
     assert.ok(reduced.body.status === "empty");
     assert.equal(reduced.body.coverage.code, "no_eligible");
+    assert.deepEqual(reduced.body.emptyReason, { code: "above_budget", minimumPrice: nominal.body.results[0].price });
     assert.deepEqual(await post(app.origin, polo, ip), limited);
     await recover(app.origin);
+  }
+  for (const [index, query] of ["Polo manual até R$ 90 mil e até R$ 100 mil", "Polo e não quero Polo",
+    "Polo e ISOFIX, mas só se for manual e automático", "Prefiro Polo"].entries()) {
+    const answer = await post(first.origin, JSON.stringify({ mode: "text", query }), `192.0.2.${30 + index}`);
+    assert.equal(answer.body.status, "clarification", query);
   }
   assert.equal(await attempts(), 3);
 

@@ -35,7 +35,7 @@ O status HTTP segue fora do corpo. Em 200, ok e empty exigem filters, revision, 
 | --- | --- | --- |
 | Automático até R$ 130 mil e porta-malas grande | 13.000.000 centavos, automatic, primeira prioridade luggage_space | 200 ok, complete |
 | Viajo com crianças | `unrecognized_query`, sem filtros | 200 clarification |
-| Volkswagen Polo até R$ 90 mil | `vehicle: "Volkswagen Polo"`, `maxPriceCents: 9000000` | 200 empty, no_eligible na RD-11 |
+| Volkswagen Polo até R$ 90 mil | `vehicle: "Volkswagen Polo"`, `maxPriceCents: 9000000` | 200 empty, no_eligible e `above_budget` na RD-11 |
 | Até R$ 1.500 por mês | monthly_budget | 200 clarification |
 | Preciso que seja manual e automático | conflicting_requirements | 200 clarification |
 | Preciso de pelo menos 400 L de porta-malas | unsupported_requirement | 200 clarification |
@@ -65,13 +65,15 @@ A função classifyCandidate em `src/recommendations/eligibility.ts` exemplifica
 
 ## Nomes e esclarecimentos na RD-17 {#nomes-rd-17}
 
-A busca por modelo ou versão normaliza caixa, acentos e espaços. O catálogo fornece marca, nome e acabamento das versões ativas. O alias VW identifica Volkswagen. A correspondência usa palavras inteiras e prefere o nome mais longo. “Onix Plus” seleciona a família Plus e “Onix Plus Turbo AT” seleciona o acabamento. Um nome compartilhado por modelos ou versões distintos pede `ambiguous_vehicle` na descrição. Um nome ausente ou ambíguo no campo manual retorna vazio. O formulário permite editar ou remover o nome.
+A busca por modelo ou versão normaliza caixa, acentos e espaços. O catálogo fornece marca, nome e acabamento das versões ativas. O alias VW identifica Volkswagen. A correspondência usa palavras inteiras e prefere o nome mais longo. “Onix Plus” seleciona a família Plus e “Onix Plus Turbo AT” seleciona o acabamento. Um nome compartilhado por modelos ou versões distintos pede `ambiguous_vehicle` na descrição. Um nome ausente ou ambíguo no campo manual retorna vazio com `emptyReason.code` igual a `vehicle_not_found` ou `ambiguous_vehicle`. O formulário permite editar ou remover o nome.
 
 A busca textual resolve nomes localmente, inclusive no modo direto. A consulta fixa a revisão da leitura dos nomes, filtra pelo ID do modelo ou da versão com parâmetros SQL e aplica os demais critérios. Exemplo de pedido manual equivalente a “Polo manual até R$ 100 mil”
 
 ```json
 {"mode":"manual","filters":{"vehicle":"Volkswagen Polo","transmission":"manual","maxPriceCents":10000000}}
 ```
+
+Com modelo e teto global, o vazio pode incluir `emptyReason.code = "above_budget"` e `minimumPrice` com valor em centavos, data, região e fonte. O servidor considera apenas versões ativas e disponíveis com evidência completa que atendem aos demais requisitos na mesma revisão. Se nenhuma dessas versões existir ou houver candidatos indeterminados dentro do teto, omite essa explicação. Os resultados continuam vazios. Em “Volkswagen Polo até R$ 90 mil”, a RD-11 informa R$ 96.690,00. Com câmbio automático, o Polo fica fora pelo câmbio e a tela orienta a revisar os filtros. **Editar orçamento** abre o formulário e leva o foco ao teto sem mudar o modelo. [Referência do Polo](./amostra-catalogo.md)
 
 A frase sem critério útil recebe HTTP 200 com `clarification` e `unrecognized_query`, sem resultados. Conforto e esportividade sem medida verificável pedem `unsupported_requirement`. Uma busca válida sem versões elegíveis recebe `empty`. O formulário manual vazio continua consultando todos os elegíveis. [Reteste da RD-17](./diario.md#busca-textual-rd-17)
 

@@ -114,6 +114,25 @@ test("rejeita justificativa com código desconhecido e resultado vazio em ok", (
   assert.equal(response.safeParse({ http: 200, body: { ...body, results: [{ ...item, reasons }] } }).success, false);
 });
 
+test("o contrato aceita a referência de preço somente para vazio nominal comprovado acima do teto", () => {
+  const { body } = fixtures[0].expected;
+  assert.ok(body.status === "ok");
+  const empty = {
+    status: "empty", revision: body.revision, results: [], filters: { vehicle: "Tera", maxPriceCents: 9_000_000 },
+    coverage: { code: "no_eligible", unverifiedVersions: 0 },
+    emptyReason: { code: "above_budget", minimumPrice: body.results[0].price },
+  };
+  assert.ok(response.safeParse({ http: 200, body: empty }).success);
+  for (const invalid of [
+    { ...empty, filters: { maxPriceCents: 9_000_000 } },
+    { ...empty, filters: { vehicle: "Tera" } },
+    { ...empty, filters: { vehicle: "Tera", maxPriceCents: 12_699_000 } },
+    { ...empty, coverage: { code: "insufficient_coverage", unverifiedVersions: 1 } },
+    { ...empty, results: body.results },
+    { ...empty, emptyReason: { code: "above_budget", minimumPrice: { ...body.results[0].price, source: null } } },
+  ]) assert.equal(response.safeParse({ http: 200, body: invalid }).success, false);
+});
+
 test("automático inclui Tera e Dolphin e exclui manual e automatizado simples", () => {
   assert.deepEqual([...automaticTypes], ["automatic", "cvt", "dual_clutch", "single_speed"]);
 });

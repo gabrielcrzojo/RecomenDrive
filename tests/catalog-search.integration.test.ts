@@ -244,7 +244,33 @@ test("RD-11: ampliação isolada, preços nacionais e buscas manuais", async t =
     const answer = await search({ vehicle });
     assert.equal(answer.status, "empty", vehicle);
     assert.deepEqual(answer.results, []);
+    assert.deepEqual(answer.emptyReason, { code: "vehicle_not_found" });
   }
+  const polo = await search({ vehicle: "Volkswagen Polo" });
+  const limitedPolo = await search({ vehicle: "Polo", maxPriceCents: 9_000_000 });
+  assert.ok(limitedPolo.status === "empty");
+  assert.deepEqual(limitedPolo.emptyReason, { code: "above_budget", minimumPrice: polo.results[0].price });
+  assert.equal(limitedPolo.revision, polo.revision);
+  assert.deepEqual(limitedPolo.results, []);
+  const withOtherFilter = await search({ vehicle: "Polo", maxPriceCents: 9_000_000, transmission: "automatic" });
+  assert.ok(withOtherFilter.status === "empty");
+  assert.equal(withOtherFilter.emptyReason, undefined);
+  const onixManual = await search({ vehicle: "Onix Plus", transmission: "manual" });
+  const onixAutomatic = await search({ vehicle: "Onix Plus", transmission: "automatic", maxPriceCents: 9_000_000 });
+  assert.ok(onixAutomatic.status === "empty");
+  assert.deepEqual(onixAutomatic.emptyReason, { code: "above_budget", minimumPrice: (await search({
+    vehicle: "Onix Plus", transmission: "automatic",
+  })).results[0].price });
+  assert.notEqual(onixAutomatic.emptyReason?.minimumPrice.amountCents, onixManual.results[0].price.amountCents);
+  const insufficient = await search({ vehicle: "Dolphin Mini", maxPriceCents: 12_000_000, minPayloadKg: 500 });
+  assert.ok(insufficient.status === "empty");
+  assert.equal(insufficient.coverage.code, "insufficient_coverage");
+  assert.equal(insufficient.emptyReason, undefined);
+  const ambiguous = await catalogSearch(db, { ...snapshot, vehicles: [
+    ...snapshot.vehicles, { make: "Outra", model: "Polo", trim: "Teste", modelId: "outra-polo", versionId: "outra-polo-teste" },
+  ] })({ vehicle: "Polo" });
+  assert.ok(ambiguous.status === "empty");
+  assert.equal(ambiguous.emptyReason?.code, "ambiguous_vehicle");
   const fields = new Set<string>(markerFields);
   for (const { name, filters, ids } of rd11Cases) {
     const response = await evaluate(Buffer.from(JSON.stringify({ mode: "manual", filters })), mockInterpreter, search);
@@ -416,6 +442,7 @@ test("catálogo sintético: revisão incompleta, teto inclusivo e publicação d
   const withoutCvt = await search({ transmission: "automatic", excludedTransmissions: ["cvt"] });
   assert.deepEqual(withoutCvt.coverage, { code: "insufficient_coverage", unverifiedVersions: 1 });
   const source = sources.find(s => s.id === list.sourceId)!;
+  const previousSnapshot = await readVehicles(db);
   const execute = db.execute.bind(db);
   t.mock.method(db, "execute", async (...args: Parameters<typeof execute>) => {
     const result = await execute(...args);
@@ -430,6 +457,17 @@ test("catálogo sintético: revisão incompleta, teto inclusivo e publicação d
   assert.equal(before.results[0].price.amountCents, 13_000_000);
   assert.deepEqual(before.results[0].price.source, { id: source.id, url: source.url });
   assert.ok(before.results[0].reasons.some(r => r.text === "Lugares: 5."));
+  const previousPrice = await catalogSearch(db, previousSnapshot)({
+    vehicle: `${models[0].name} ${automatic.trim}`, transmission: "automatic", minSeats: 5, maxPriceCents: 12_999_999,
+  });
+  assert.ok(previousPrice.status === "empty");
+  assert.deepEqual(previousPrice.emptyReason, { code: "above_budget", minimumPrice: before.results[0].price });
+  const uncertainPrice = await catalogSearch(db, previousSnapshot)({
+    vehicle: models[0].name, transmission: "automatic", maxPriceCents: 12_999_999,
+  });
+  assert.ok(uncertainPrice.status === "empty");
+  assert.equal(uncertainPrice.coverage.code, "insufficient_coverage");
+  assert.equal(uncertainPrice.emptyReason, undefined);
   const response = await evaluate(Buffer.from(JSON.stringify({ mode: "manual", filters })), mockInterpreter, search);
   assert.equal(response.http, 200);
   const after = response.body;

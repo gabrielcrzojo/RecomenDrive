@@ -145,12 +145,23 @@ const ok = z.strictObject({
     z.strictObject({ code: z.literal("partial_coverage"), unverifiedVersions: z.int().positive() }),
   ]),
 });
+const emptyReason = z.discriminatedUnion("code", [
+  z.strictObject({ code: z.literal("vehicle_not_found") }),
+  z.strictObject({ code: z.literal("ambiguous_vehicle") }),
+  z.strictObject({ code: z.literal("above_budget"), minimumPrice: resultPrice }),
+]);
 const empty = z.strictObject({
   status: z.literal("empty"), ...catalog, results: z.tuple([]),
+  emptyReason: emptyReason.optional(),
   coverage: z.union([
     z.strictObject({ code: z.literal("no_eligible"), unverifiedVersions: z.literal(0) }),
     z.strictObject({ code: z.literal("insufficient_coverage"), unverifiedVersions: z.int().positive() }),
   ]),
+}).refine(({ emptyReason, filters, coverage }) => {
+  if (!emptyReason) return true;
+  if (!filters.vehicle || coverage.code !== "no_eligible") return false;
+  return emptyReason.code !== "above_budget" ||
+    (filters.maxPriceCents !== undefined && emptyReason.minimumPrice.amountCents > filters.maxPriceCents);
 });
 
 export const catalogAnswer = z.discriminatedUnion("status", [ok, empty]);

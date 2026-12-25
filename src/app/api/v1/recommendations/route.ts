@@ -4,7 +4,7 @@ import { evaluate } from "../../../../recommendations/evaluate";
 import { catalogVehicles, searchCatalog } from "../../../../server/db";
 import { groqEnabled, interpretationEnabled, interpretWithGroq } from "../../../../server/groq";
 import { resolveInterpretation } from "../../../../recommendations/clarification";
-import type { VehicleSnapshot } from "../../../../server/catalog/vehicles";
+import { mentionsVehicle, type VehicleSnapshot } from "../../../../server/catalog/vehicles";
 import { withTextLimit } from "../../../../server/text-limits";
 import { createHybridInterpreter, interpretByRules } from "../../../../server/interpretation-rules";
 import { defaultGroqModel } from "../../../../server/groq/interpreter";
@@ -70,8 +70,11 @@ export async function POST(request: Request) {
     try {
       snapshot = await catalogVehicles(signal);
       const result = interpretByRules(query, snapshot.vehicles);
-      if (direct && !result?.filters.vehicle && !(result?.status === "clarification" && result.question.code === "ambiguous_vehicle")) return;
-      return result;
+      if (result?.filters.vehicle || (result?.status === "clarification" && result.question.code === "ambiguous_vehicle")) return result;
+      if (mentionsVehicle(query, snapshot.vehicles)) {
+        return result?.status === "clarification" ? result : resolveInterpretation({}, "unrecognized_query");
+      }
+      return direct ? undefined : result;
     } catch {
       return { status: "error", code: "catalog_unavailable" } as const;
     }

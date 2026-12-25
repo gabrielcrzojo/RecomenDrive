@@ -38,6 +38,8 @@ Para o terceiro pedido, o corpo completo esperado é:
 }
 ```
 
+Quando o modelo está acima do teto, a resposta vazia pode trazer o menor preço comprovado em `emptyReason.minimumPrice`. [Condições e exemplos](./contrato-busca.md#nomes-rd-17)
+
 Para cobertura parcial, a API retorna os confirmados e conta versões indeterminadas em `coverage.unverifiedVersions`. No vazio por lacuna o código é `insufficient_coverage`. As outras perguntas tratam de conflito e exigência sem filtro. Em 429 (`rate_limited`) ou 503 (`ai_unavailable`), reenvie pelo modo manual. Em 503 com `catalog_unavailable`, verifique a publicação e a conexão. [Estados, códigos e formato das respostas](./contrato-busca.md#respostas-e-exemplos-offline)
 
 ## Fichas e comparação {#fichas-e-comparacao}

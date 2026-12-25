@@ -29,6 +29,8 @@ test("frases naturais reconhecem critérios verificáveis sem inventar requisito
       { powertrain: "battery_electric", transmission: "automatic", maxPriceCents: 12_000_000 }],
     ["VW Polo manual até R$ 100 mil", { vehicle: "Volkswagen Polo", transmission: "manual", maxPriceCents: 10_000_000 }],
     ["Polo sem câmbio automático", { vehicle: "Volkswagen Polo", excludedTransmissions: ["automatic"] }],
+    ["Volkswagen Polo sem ISOFIX de série", { vehicle: "Volkswagen Polo", excludeIsofix: true }],
+    ["Polo com orçamento de até R$ 90 mil", { vehicle: "Volkswagen Polo", maxPriceCents: 9_000_000 }],
     ["Polo abaixo de R$ 96.690", { vehicle: "Volkswagen Polo", maxPriceCents: 9_668_999 }],
     ["Prefiro porta malas amplo e depois o mais barato", { priorities: ["luggage_space", "lower_price"] }],
   ] as const) assert.deepEqual(interpretByRules(query, [polo]), { status: "interpreted", filters }, query);
@@ -39,6 +41,11 @@ test("frases naturais reconhecem critérios verificáveis sem inventar requisito
     ["Polo com bancos de couro e até R$ 90 mil", { vehicle: "Volkswagen Polo", maxPriceCents: 9_000_000 }],
     ["Fusca até R$ 90 mil", { maxPriceCents: 9_000_000 }],
     ["Volkswagen Modelo Inexistente", {}],
+    ["Polo manual e automático", { vehicle: "Volkswagen Polo" }],
+    ["Polo até 90 mil e até 100 mil", { vehicle: "Volkswagen Polo" }],
+    ["Polo até R$ 90 mil e sem ISOFIX e manual", { vehicle: "Volkswagen Polo", maxPriceCents: 9_000_000, excludeIsofix: true }],
+    ["Polo e não quero Polo", {}],
+    ["Não quero Polo", {}],
   ] as const) {
     const answer = interpretByRules(query, [polo]);
     assert.ok(answer?.status === "clarification", query);
@@ -92,7 +99,6 @@ test("escopos incertos, alternativas entre campos e trechos desconhecidos passam
   });
   const unknown = [
     "Quero SUV ou manual, até R$ 95 mil",
-    "Quero um SUV sem ISOFIX de série",
     "Não aceito câmbio manual e CVT",
     "Não quero câmbio manual cvt",
     "Não aceito câmbio manual, CVT",

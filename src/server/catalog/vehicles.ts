@@ -9,7 +9,9 @@ export type Vehicle = {
   versionId: string;
 };
 
-export async function readVehicles(db: Pick<NodePgDatabase, "execute">, signal?: AbortSignal) {
+export type VehicleSnapshot = { revision: string; vehicles: Vehicle[] };
+
+export async function readVehicles(db: Pick<NodePgDatabase, "execute">, signal?: AbortSignal): Promise<VehicleSnapshot> {
   signal?.throwIfAborted();
   const { rows } = await db.execute<Vehicle & { revision: string }>(sql`
     SELECT p.revision_id AS revision, m.make, m.name AS model, v.trim,
@@ -22,8 +24,6 @@ export async function readVehicles(db: Pick<NodePgDatabase, "execute">, signal?:
   if (!rows.length) throw new Error("Catálogo sem revisão publicada");
   return { revision: rows[0].revision, vehicles: rows.filter(row => row.versionId) };
 }
-
-export type VehicleSnapshot = Awaited<ReturnType<typeof readVehicles>>;
 
 export function normalizeName(value: string) {
   return value.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/\p{M}/gu, "")
@@ -48,7 +48,7 @@ export function matchVehicle(text: string, vehicles: readonly Vehicle[]) {
         if (term.length > length) matches.clear();
         length = term.length;
         const label = [make, model, ...(specific ? [trim] : [])].join(" ");
-        matches.set(specific ? versionId : modelId, { label, modelId, ...(specific && { versionId }) });
+        matches.set(specific ? `version:${versionId}` : `model:${modelId}`, { label, modelId, ...(specific && { versionId }) });
       }
     }
   }
@@ -56,4 +56,15 @@ export function matchVehicle(text: string, vehicles: readonly Vehicle[]) {
   const rest = input.slice(length).trimStart();
   if (matches.size > 1) return { ambiguous: true, rest } as const;
   return { ...matches.values().next().value!, rest };
+}
+
+// Protege também nomes em frases que o analisador não conseguiu decompor por inteiro.
+export function mentionsVehicle(text: string, vehicles: readonly Vehicle[]) {
+  const words = normalizeName(text).replace(/[,;.!?]+/g, " ").split(/\s+/);
+  const tokens = new Set(words);
+  return vehicles.some(({ model }) => {
+    const name = normalizeName(model).split(" ");
+    if (!tokens.has(name[0])) return false;
+    return words.some((word, index) => word === name[0] && name.every((token, offset) => words[index + offset] === token));
+  });
 }

@@ -24,6 +24,7 @@ export default function Home() {
   const [message, setMessage] = useState("");
   const current = useRef<AbortController | null>(null);
   const searchStatus = useRef<HTMLParagraphElement>(null);
+  const manualForm = useRef<HTMLFormElement>(null);
   const filterEdits = useRef(0);
   useEffect(() => () => current.current?.abort(), []);
 
@@ -108,7 +109,7 @@ export default function Home() {
           setManual(true);
         }}>Carregar filtros da interpretação</button>
       </div>}
-      <form id="manual" hidden={!manual} onChange={() => { filterEdits.current += 1; }} onSubmit={event => {
+      <form ref={manualForm} id="manual" hidden={!manual} onChange={() => { filterEdits.current += 1; }} onSubmit={event => {
         event.preventDefault();
         try {
           void search({ mode: "manual", filters: readFilters(event.currentTarget) });
@@ -123,7 +124,13 @@ export default function Home() {
         <button>Buscar com estes filtros</button>
       </form>
     </section>
-    {answer && (answer.status === "ok" || answer.status === "empty") && <Results key={searchVersion} answer={answer} onSearchAgain={() => {
+    {answer && (answer.status === "ok" || answer.status === "empty") && <Results key={searchVersion} answer={answer} onEdit={field => {
+      setManual(true);
+      requestAnimationFrame(() => {
+        const input = manualForm.current?.elements.namedItem(field);
+        if (input instanceof HTMLInputElement) input.focus();
+      });
+    }} onSearchAgain={() => {
       searchStatus.current?.focus();
       void search({ mode: "manual", filters: answer.filters });
     }} />}
