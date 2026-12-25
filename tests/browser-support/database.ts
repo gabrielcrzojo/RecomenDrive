@@ -5,7 +5,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { parseBatch } from "../../src/server/catalog/contract.ts";
 import { importCatalog } from "../../src/server/catalog/repository.ts";
 
-async function setupCatalog(name: string, expansion: boolean) {
+export async function setupCatalog(name: string, expansion: boolean) {
   if (!/^rd_e2e_[a-f0-9]{32}$/.test(name)) throw new Error("Nome de banco de teste inválido.");
   const url = new URL(process.env.TEST_DATABASE_URL!);
   const admin = new Pool({ connectionString: url.href });
@@ -26,7 +26,10 @@ async function setupCatalog(name: string, expansion: boolean) {
     await migrate(db, { migrationsFolder: "drizzle" });
     const path = "data/curadoria/amostra-br-2026-2027.json";
     await importCatalog(db, path, "rd-04-amostra-br-2", parseBatch(path, JSON.parse(await readFile(path, "utf8"))), false);
-    if (expansion) {
+    if (!expansion) {
+      await pool.query(await readFile("scripts/rd18-limits.sql", "utf8"));
+      await pool.query("INSERT INTO demo_limits.policy (per_client, per_minute, per_day) VALUES (100, 100, 200)");
+    } else {
       const path = "data/curadoria/ampliacao-rd-11.json";
       await importCatalog(db, path, "rd-11-br-1", parseBatch(path, JSON.parse(await readFile(path, "utf8"))), false);
     }

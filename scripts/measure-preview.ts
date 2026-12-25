@@ -111,10 +111,9 @@ async function verifyControls(page: Page) {
   const started = performance.now();
   await page.getByRole("button", { name: "Buscar por descrição" }).click();
   await page.getByRole("status").filter({ hasText: "Continue pela busca manual" }).waitFor();
-  const button = page.getByRole("button", { name: "Abrir busca manual" });
+  const button = page.getByRole("button", { name: "Buscar com estes filtros" });
   await button.waitFor();
   const fallbackMs = Math.ceil(performance.now() - started);
-  await button.click();
   const recovered = await submit(page, "Buscar com estes filtros");
   const matches = [manual, recovered].every(row => row.revision === revision && text.revision === revision
     && isDeepStrictEqual(row.results, text.results) && isDeepStrictEqual(row.filters, text.filters));
@@ -139,7 +138,9 @@ try {
   const save = (flag = "w") => writeFile(output, JSON.stringify(report, null, 2) + "\n", { flag });
   await save("wx");
   for (const row of series) {
-    if (report.series.length) await wait(1_000);
+    const previous = report.series.at(-1);
+    // O intervalo fica fora da duração da busca e evita consumir a mesma janela global.
+    if (previous) await wait(previous.expectedRoute === "groq" ? 61_000 : 1_000);
     report.series.push(await measure(page, row));
     await save();
   }
@@ -153,6 +154,7 @@ try {
   await save();
   report.pair = await Promise.all([firstAfterIdle, controlCase].map(row => measure(page, row)));
   await save();
+  await wait(61_000);
   report.controls = await verifyControls(page);
   await save();
   if (report.series.some(row => row.failure) || report.idle.observation.failure || report.pair.some(row => row.failure)

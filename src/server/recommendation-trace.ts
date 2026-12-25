@@ -38,6 +38,9 @@ export function recommendationTrace() {
   let mode = "unknown";
 
   return {
+    startText() {
+      mode = "text";
+    },
     async stage<T>(name: string, run: () => T | Promise<T>, describe: (result: T) => Attributes, values: Attributes = {}) {
       if (name === "groq.interpret" || name === "rules.interpret") mode = "text";
       if (mode === "unknown") mode = "manual";

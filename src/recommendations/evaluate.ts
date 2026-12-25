@@ -5,7 +5,7 @@ import { catalogAnswer, interpretation, parseBody, type Filters, type Interprete
 type CatalogAnswer = z.infer<typeof catalogAnswer>;
 export type SearchCatalog = (filters: Filters, signal?: AbortSignal) => Promise<CatalogAnswer>;
 
-async function runStage<T>(run: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+export async function runStage<T>(run: () => Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!signal) return run();
   signal.throwIfAborted();
 

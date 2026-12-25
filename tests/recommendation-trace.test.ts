@@ -39,4 +39,12 @@ test("exporta os estágios locais do trace sem enviar os dados do pedido", async
     assert.equal(stage.traceId, root.traceId);
     assert.equal(stage.parentSpanId, root.spanId);
   }
+
+  const blocked = recommendationTrace()!;
+  blocked.startText();
+  await blocked.finish(429, { "recommendation.status": "error", "recommendation.error_code": "rate_limited" })();
+  const blockedTrace = JSON.parse(String(transport.mock.calls[1].arguments[1]?.body));
+  const [blockedRoot] = blockedTrace.resourceSpans[0].scopeSpans[0].spans;
+  assert.deepEqual(blockedRoot.attributes.find((field: { key: string }) => field.key === "recommendation.mode"),
+    { key: "recommendation.mode", value: { stringValue: "text" } });
 });
