@@ -1,6 +1,6 @@
 # Proteção e operação da demo · RD-18
 
-O [PR #42](https://github.com/gabrielcrzojo/RecomenDrive/pull/42) implementa a [issue #37](https://github.com/gabrielcrzojo/RecomenDrive/issues/37). Em 25/12/2026, a Preview usou o plano gratuito da Groq e a revisão `rd-14-preview-2`. A configuração candidata para a RD-19 mantém `AI_ENABLED=false` em Production até a confirmação das cotas restantes da organização.
+O [PR #42](https://github.com/gabrielcrzojo/RecomenDrive/pull/42) implementa a [issue #37](https://github.com/gabrielcrzojo/RecomenDrive/issues/37). Em 25/12/2026, a Preview usou o plano gratuito da Groq e a revisão `rd-14-preview-2`. A RD-19 recebe a política validada em Preview e os tetos candidatos para Production.
 
 ## Configuração por ambiente
 
@@ -16,20 +16,24 @@ Cada ambiente usa sua própria branch PostgreSQL. Todas as instâncias e deploys
 
 ### Cotas e margem
 
-Consulta em **25/12/2026** à [tabela pública do plano gratuito da Groq](https://console.groq.com/docs/rate-limits) para `openai/gpt-oss-20b`. O projeto pequeno usa esse plano sem gastos previstos. O uso compartilhado real é desconhecido. Os valores abaixo são o orçamento de projeto, sujeito à confirmação no [painel Limits](https://console.groq.com/settings/limits).
+Em **25/12/2026**, às 16h BRT, a consulta ao [painel da organização](https://console.groq.com/settings/limits) confirmou os quatro limites de `openai/gpt-oss-20b` do plano gratuito. O único projeto listado herda os valores da organização e [não tem limites personalizados](https://console.groq.com/settings/project/limits). A tabela registra a capacidade confirmada e o orçamento proposto para cada ambiente.
 
-| Limite | Plano gratuito | Production | Preview da RD-16 | Reserva da organização |
+| Limite | Organização | Production | Preview da RD-16 | Reserva da organização |
 | --- | ---: | ---: | ---: | ---: |
 | RPM · requisições por minuto | 10 | 1 | 1 | 9 |
 | RPD · requisições por dia | 100 | 20 | 10 | 70 |
 | TPM · tokens por minuto | 8.000 | 5.000 | 5.000 | 3.000 |
 | TPD · tokens por dia | 200.000 | 100.000 | 50.000 | 50.000 |
 
+O [painel de uso](https://console.groq.com/settings/organization/usage) com todos os projetos mostrou sete requisições do modelo em 25/12 UTC, todas atribuídas a uma única chave de Preview. O total coincide com a sondagem direta e as seis reservas externas da Preview. O painel indicou zero chamadas pelo Playground no mês. O histórico de dezembro inclui atividade em outros dias e no modelo 120B. A consulta tem atraso de até 15 minutos.
+
+O gráfico diário do 20B mostrou aproximadamente 9,6 mil tokens, com 4,1 mil de entrada em cache, 4,3 mil de entrada sem cache e 1,1 mil de saída. Os valores são arredondados. A Groq exclui o cache da cota, o que dá cerca de 5,4 mil tokens contabilizáveis no dia. O saldo de 93 requisições informado pela última chamada confere com o painel. [Regras de contabilização](https://console.groq.com/docs/rate-limits)
+
 **Use uma única origem de chamadas externas por minuto.** Os tetos de minuto são compartilhados por agendamento. Durante a série da Preview ou a avaliação direta, desligue a IA pública e aguarde 61 s desde a última chamada. Use o mesmo orçamento de Preview para o ensaio reduzido e para a série. Se houver outro consumidor na organização, confirme o saldo antes do ensaio. A reserva diária cobre outros usos e imprevistos. Recalcule a política se houver cotas separadas de entrada e saída.
 
 A API aceita até 4.096 bytes e 500 pontos de código na frase. O ensaio local com `tiktoken` 0.14.0 e `o200k_harmony` contou o JSON enviado ao transporte simulado, incluindo instruções, mensagem e schema. Com 500 caracteres de controle, foram 8.178 bytes e 3.153 tokens. Com 500 pontos de código de quatro bytes, foram 3.153 tokens na amostra mais longa. A saída permite até 450 tokens. A reserva de 5.000 deixa 1.397 tokens de folga sobre essas amostras para o formato interno do provedor e variações da entrada.
 
-Em 25/12/2026, uma sondagem real com 500 caracteres confirmou pelos cabeçalhos da API **100 RPD e 8.000 TPM**. A Groq respondeu HTTP 200 em 588 ms, com 1.287 tokens de entrada e 150 de saída. O saldo era de 99 chamadas e 6.263 tokens. Os limites de RPM e TPD seguem a referência pública até a conferência do painel. [Significado dos cabeçalhos](https://console.groq.com/docs/rate-limits#rate-limit-headers)
+Em 25/12/2026, uma sondagem real com 500 caracteres confirmou pelos cabeçalhos da API **100 RPD e 8.000 TPM**. A Groq respondeu HTTP 200 em 588 ms, com 1.287 tokens de entrada e 150 de saída. O saldo era de 99 chamadas e 6.263 tokens. [Significado dos cabeçalhos](https://console.groq.com/docs/rate-limits#rate-limit-headers)
 
 O orçamento em tokens é uma estimativa. O controle aplica os tetos de chamadas do PostgreSQL. Confira o consumo no painel e o saldo nos logs da Groq. Se o uso medido ultrapassar a reserva ou o saldo ficar insuficiente, desligue a integração e revise a política antes da próxima rodada.
 
@@ -123,4 +127,4 @@ O log de `recommendation.limit` mostrou o bloqueio global antes de qualquer cham
 
 ### Pendências para a RD-19
 
-Em 25/12/2026, o painel da Groq exigiu login. O mantenedor deve confirmar RPM, TPD e uso compartilhado com o administrador da organização antes de liberar a busca textual. A infraestrutura deve instalar a política de Production e conferir os privilégios no banco de produção na RD-19. A configuração candidata é `(2, 1, 20)` com `AI_ENABLED=false` até essa autorização. [Critérios de release](./planejamento.md#sprint-4)
+A infraestrutura deve instalar a política de Production, conferir os privilégios do papel de execução e repetir o smoke na URL pública. A configuração candidata é `(2, 1, 20)` com `AI_ENABLED=false` até a autorização de release. Antes da ativação, confira o saldo e reserve a janela de uso da organização. [Critérios de release](./planejamento.md#sprint-4)
