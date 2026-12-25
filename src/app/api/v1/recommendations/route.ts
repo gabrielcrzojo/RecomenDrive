@@ -1,8 +1,10 @@
 import { after } from "next/server";
 import { maxBodyBytes } from "../../../../recommendations/contract";
 import { evaluate } from "../../../../recommendations/evaluate";
-import { searchCatalog } from "../../../../server/db";
-import { interpretationEnabled, interpretWithGroq } from "../../../../server/groq";
+import { catalogVehicles, searchCatalog } from "../../../../server/db";
+import { groqEnabled, interpretationEnabled, interpretWithGroq } from "../../../../server/groq";
+import { resolveInterpretation } from "../../../../recommendations/clarification";
+import type { VehicleSnapshot } from "../../../../server/catalog/vehicles";
 import { withTextLimit } from "../../../../server/text-limits";
 import { createHybridInterpreter, interpretByRules } from "../../../../server/interpretation-rules";
 import { defaultGroqModel } from "../../../../server/groq/interpreter";
@@ -60,21 +62,33 @@ export async function POST(request: Request) {
         "gen_ai.request.model": process.env.GROQ_MODEL?.trim() || defaultGroqModel,
       })
     : interpretWithGroq;
-  const external = withTextLimit("global", request, groq);
-  const hybrid = process.env.AI_INTERPRETER !== "groq"
-    ? createHybridInterpreter(external, trace
-        ? query => trace.stage("rules.interpret", () => interpretByRules(query), result =>
-            result ? outcome(result) : { "recommendation.status": "fallback" })
-        : undefined)
-    : external;
+  let snapshot: VehicleSnapshot | undefined;
+  const direct = process.env.AI_INTERPRETER === "groq";
+  const resolve = async (query: string, signal?: AbortSignal) => {
+    const local = interpretByRules(query);
+    if (local) return direct ? undefined : local;
+    try {
+      snapshot = await catalogVehicles(signal);
+      const result = interpretByRules(query, snapshot.vehicles);
+      if (direct && !result?.filters.vehicle && !(result?.status === "clarification" && result.question.code === "ambiguous_vehicle")) return;
+      return result;
+    } catch {
+      return { status: "error", code: "catalog_unavailable" } as const;
+    }
+  };
+  const external = groqEnabled() ? withTextLimit("global", request, groq) : async () => resolveInterpretation({});
+  const hybrid = createHybridInterpreter(external, trace
+    ? (query, signal) => trace.stage("rules.interpret", () => resolve(query, signal), result =>
+        result ? outcome(result) : { "recommendation.status": "fallback" })
+    : resolve);
   const text: Interpreter = interpretationEnabled() ? withTextLimit("client", request, hybrid) : groq;
   const interpret: Interpreter = (query, signal) => {
     trace?.startText();
     return text(query, signal);
   };
-  const search: SearchCatalog = trace
-    ? (filters, signal) => trace.stage("catalog.search", () => searchCatalog(filters, signal), outcome)
-    : searchCatalog;
+  const search: SearchCatalog = (filters, signal) => trace
+    ? trace.stage("catalog.search", () => searchCatalog(filters, signal, snapshot), outcome)
+    : searchCatalog(filters, signal, snapshot);
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(recommendationTimeoutMs)]);
   const { http, body } = await evaluate(bytes, interpret, search, signal);
   if (trace) after(trace.finish(http, outcome(body)));

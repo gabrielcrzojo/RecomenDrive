@@ -8,6 +8,7 @@ São válidos, por exemplo, `{"mode":"text","query":"Viajo com crianças"}` e `{
 
 | Campo manual opcional | Valores |
 | --- | --- |
+| vehicle | Nome de modelo ou versão, com marca opcional, de 1 a 362 unidades UTF-16 após remover espaços externos. |
 | maxPriceCents | Inteiro de 0 a 2.147.483.647. Teto inclusivo em centavos. |
 | transmission | manual, automatic, cvt, automated, dual_clutch, single_speed. A expansão de automatic consta abaixo. |
 | bodyType | hatchback, sedan, suv, pickup, wagon, van, coupe, convertible, other |
@@ -33,7 +34,8 @@ O status HTTP segue fora do corpo. Em 200, ok e empty exigem filters, revision, 
 | Pedido ou condição controlada | Filtros, pergunta ou código | HTTP e estado |
 | --- | --- | --- |
 | Automático até R$ 130 mil e porta-malas grande | 13.000.000 centavos, automatic, primeira prioridade luggage_space | 200 ok, complete |
-| Viajo com crianças | {} | 200 ok, complete no catálogo simulado |
+| Viajo com crianças | `unrecognized_query`, sem filtros | 200 clarification |
+| Volkswagen Polo até R$ 90 mil | `vehicle: "Volkswagen Polo"`, `maxPriceCents: 9000000` | 200 empty, no_eligible na RD-11 |
 | Até R$ 1.500 por mês | monthly_budget | 200 clarification |
 | Preciso que seja manual e automático | conflicting_requirements | 200 clarification |
 | Preciso de pelo menos 400 L de porta-malas | unsupported_requirement | 200 clarification |
@@ -61,6 +63,18 @@ O mantenedor aprovou os cinco critérios em 11/12/2026. A referência inicial é
 
 A função classifyCandidate em `src/recommendations/eligibility.ts` exemplifica a aplicação das decisões a fatos já selecionados. O teste da consulta na RD-07 deverá repetir os cenários sobre os registros persistidos.
 
+## Nomes e esclarecimentos na RD-17 {#nomes-rd-17}
+
+A busca por modelo ou versão normaliza caixa, acentos e espaços. O catálogo fornece marca, nome e acabamento das versões ativas. O alias VW identifica Volkswagen. A correspondência usa palavras inteiras e prefere o nome mais longo. “Onix Plus” seleciona a família Plus e “Onix Plus Turbo AT” seleciona o acabamento. Um nome compartilhado por modelos ou versões distintos pede `ambiguous_vehicle` na descrição. Um nome ausente ou ambíguo no campo manual retorna vazio. O formulário permite editar ou remover o nome.
+
+A busca textual resolve nomes localmente, inclusive no modo direto. A consulta fixa a revisão da leitura dos nomes, filtra pelo ID do modelo ou da versão com parâmetros SQL e aplica os demais critérios. Exemplo de pedido manual equivalente a “Polo manual até R$ 100 mil”
+
+```json
+{"mode":"manual","filters":{"vehicle":"Volkswagen Polo","transmission":"manual","maxPriceCents":10000000}}
+```
+
+A frase sem critério útil recebe HTTP 200 com `clarification` e `unrecognized_query`, sem resultados. Conforto e esportividade sem medida verificável pedem `unsupported_requirement`. Uma busca válida sem versões elegíveis recebe `empty`. O formulário manual vazio continua consultando todos os elegíveis. [Reteste da RD-17](./diario.md#busca-textual-rd-17)
+
 ## Consulta e ordenação da RD-07
 
 A RD-07 exporta `searchCatalog` em `src/server/db.ts` com a conexão de execução. O teste de integração injeta o adaptador PostgreSQL em `evaluate` e compara os resultados dos modos manual e textual. A rota HTTP usa o mesmo motor nos dois modos. A resposta usa a mesma validação de URL da ingestão e preserva fontes HTTP(S) com domínio ou endereço IP. O serviço lê o ponteiro de publicação uma vez e usa o ID imutável para consultar versões, evidências selecionadas e fontes. Versões com incompatibilidade comprovada ficam fora da contagem de cobertura mesmo quando outro obrigatório está desconhecido. Falha de leitura ou ausência de publicação chega ao contrato como `catalog_unavailable`.
@@ -81,13 +95,13 @@ Na revisão `rd-04-amostra-br-2`, a busca por automático até 13.000.000 centav
 
 ## Saída estruturada da Groq na RD-08
 
-O schema enviado à Groq exige todos os campos de filtro e `questionCode`. O valor `null` representa um critério ausente ou a ausência de pergunta. O servidor valida a resposta com Zod, omite os filtros nulos e converte o código de esclarecimento em uma pergunta em português. Uma recusa, uma resposta truncada, JSON inválido ou um valor fora do domínio produz `ai_unavailable`. A suíte offline exercita essa conversão com `node --test tests/groq.test.ts`. [Saída estruturada da Groq](https://console.groq.com/docs/structured-outputs)
+O schema enviado à Groq exige os campos de filtro, exceto `vehicle`, e `questionCode`. O servidor resolve a identidade do veículo pelo catálogo. O valor `null` representa um critério ausente ou a ausência de pergunta. O servidor valida a resposta com Zod, omite os filtros nulos e converte o código de esclarecimento em uma pergunta em português. Uma recusa, uma resposta truncada, JSON inválido ou um valor fora do domínio produz `ai_unavailable`. A suíte offline exercita essa conversão com `node --test tests/groq.test.ts`. [Saída estruturada da Groq](https://console.groq.com/docs/structured-outputs)
 
 O módulo de servidor `src/server/groq/index.ts` exporta `interpretWithGroq` com a assinatura `Interpreter`. Ele envia uma chamada Chat Completions com o pedido serializado em uma mensagem de usuário, instruções fixas, limite de 450 tokens e JSON Schema estrito. O transporte usa fetch sem retries ou redirecionamentos. O temporizador de 4 s cancela inclusive a leitura do corpo da Groq. Depois de receber o JSON do cliente, a rota aplica um prazo total de 4,5 s à interpretação e à consulta. Se o prazo expirar, retorna HTTP 503 com o código da etapa em andamento, `ai_unavailable` ou `catalog_unavailable`. [RNF-01](./requisitos.md#rnf-01)
 
 Após validar o corpo, a API contabiliza cada busca textual habilitada por cliente em janelas fixas de 60 segundos. A interpretação por regras usa apenas esse limite. Antes de chamar a Groq, a API reserva uma tentativa global nas janelas móveis de 60 segundos e 24 horas. Todas as instâncias consultam a mesma política no PostgreSQL. Pedidos inválidos, modo manual e configuração inativa ficam fora da contagem. Limite atingido ou HTTP 429 da Groq produzem `rate_limited` (HTTP 429). Controle indisponível, falha de transporte, prazo excedido ou resposta inválida produzem `ai_unavailable` (HTTP 503). [Política e logs da RD-18](./operacao-demo.md)
 
-No modo híbrido, as regras locais reconhecem uma frase de contexto como “Viajo com crianças” e retornam filtros vazios. Quando há requisitos explícitos em outra parte do pedido, a busca os conserva. Por exemplo, “Viajo com crianças e preciso de ISOFIX” exige ISOFIX. Uma frase com trecho desconhecido segue inteira para a Groq. [BR-04](./requisitos.md#br-04)
+O modo híbrido reconhece critérios locais e consulta os nomes publicados quando necessário. “Viajo com crianças” pede esclarecimento. “Viajo com crianças e preciso de ISOFIX” exige apenas ISOFIX. O servidor conserva critérios independentes quando uma exigência pede esclarecimento. Um pedido que ainda exige interpretação externa segue inteiro para a Groq quando há chave. Uma saída sem critério útil, inclusive com apenas `false` ou listas vazias, recebe `unrecognized_query` antes da busca. [BR-04](./requisitos.md#br-04)
 
 Se a Groq devolver HTTP 400 com `json_validate_failed`, o evento `groq.interpretation` inclui `providerErrorCode` com esse código. A aplicação responde HTTP 503 com `ai_unavailable` e mantém o limite de uma tentativa. O log exclui a mensagem e a geração rejeitada. [Códigos da Groq](https://console.groq.com/docs/errors)
 

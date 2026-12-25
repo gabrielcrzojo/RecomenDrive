@@ -33,6 +33,9 @@ export default defineConfig({
   }, {
     command: "node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3102",
     url: "http://127.0.0.1:3102",
-    env: { DATABASE_URL: expansionUrl, AI_ENABLED: "false", GROQ_API_KEY: "", NEXT_TELEMETRY_DISABLED: "1" },
+    env: {
+      DATABASE_URL: expansionUrl, AI_ENABLED: "true", AI_INTERPRETER: "hybrid", GROQ_API_KEY: "",
+      AI_LIMIT_SECRET: "segredo-ficticio-para-testes-locais-rd18", NEXT_TELEMETRY_DISABLED: "1",
+    },
   }],
 });

@@ -69,7 +69,7 @@ As funções da Vercel executam em São Paulo (`gru1`), na mesma região dos ban
 | Preview autorizada | `true` na branch em teste | segredo próprio, por exemplo `chave-ficticia-preview` | padrão |
 | Production | `false` até liberação | segredo próprio após autorização | padrão |
 
-Somente o valor literal `true` habilita o adaptador. A busca textual exige também a chave Groq, o segredo de pelo menos 32 bytes em `AI_LIMIT_SECRET` e a política compartilhada no PostgreSQL. Sem essas condições, a API devolve `ai_unavailable`. O padrão `AI_INTERPRETER=hybrid` tenta as regras locais antes da Groq. Use `AI_INTERPRETER=groq` para encaminhar todo pedido textual válido ao modelo. O modo manual consulta diretamente o catálogo. [Configuração e recuperação da demo](docs/operacao-demo.md)
+A busca textual exige `AI_ENABLED=true`, `AI_LIMIT_SECRET` de pelo menos 32 bytes e a política compartilhada no PostgreSQL. O modo padrão `AI_INTERPRETER=hybrid` resolve nomes e critérios reconhecidos localmente. A chave Groq é necessária apenas para a chamada externa. Sem chave, uma frase sem interpretação local pede esclarecimento. O modo `AI_INTERPRETER=groq` encaminha os demais pedidos ao provedor e mantém a resolução nominal no catálogo. O modo manual consulta diretamente o catálogo. [Configuração e recuperação da demo](docs/operacao-demo.md)
 
 Na Vercel, use **Settings → Environment Variables** para configurar `DATABASE_URL` como variável sensível do ambiente correspondente. Depois de criar ou atualizar a variável de Preview, gere um novo deploy de Preview e consulte `/api/health` na URL do deploy.
 
@@ -146,7 +146,7 @@ A CI usa um serviço PostgreSQL 17 descartável em cada execução. Cada suíte 
 - `pnpm test:catalog` testa o importador em um banco vazio com nome aleatório que a suíte remove ao final. Pode rodar antes do build da aplicação. [Cenários do catálogo](docs/catalogo.md#verificação)
 - `node --test tests/ranking.test.ts tests/catalog-search.integration.test.ts` verifica ordenação, razões, cobertura e leitura durante uma publicação. A integração cria bancos separados para a amostra, a [ampliação brasileira](docs/ampliacao-rd-11.md) e a fixture sintética. `node --test tests/versions.test.ts` cobre a validação de fichas e a comparabilidade das medições.
 
-Para testar no navegador, instale o Chromium e execute a suíte após o build. Defina `TEST_DATABASE_URL` como na suíte de integração. O Playwright cria dois bancos descartáveis. A porta 3100 serve a amostra brasileira com transporte Groq simulado e a porta 3102 serve a ampliação `rd-11-br-1` para fichas e comparação. A porta 3101 verifica as falhas sem chave e sem banco.
+Para testar no navegador, instale o Chromium e execute a suíte após o build. Defina `TEST_DATABASE_URL` como na suíte de integração. O Playwright cria dois bancos descartáveis. A porta 3100 serve a amostra brasileira com transporte Groq simulado e a porta 3102 serve a ampliação `rd-11-br-1` para a busca local sem chave da Groq, fichas e comparação. A porta 3101 verifica as falhas sem chave e sem banco.
 
 ```sh
 pnpm exec playwright install chromium
@@ -158,11 +158,11 @@ Em 320 px, o Chromium exercita a busca por teclado, a equivalência dos modos, a
 
 O teste do showroom intercepta a mídia da ficha, verifica abertura explícita, retorno à imagem e recuperação de falhas. O comando `pnpm showroom:stage` confere e prepara os objetos do piloto para a Preview. [Comandos e smoke real da RD-14](docs/producao-3d.md#showroom-na-preview)
 
-A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de teste. A CI também roda `pnpm pilot:evaluate rules tetos-combinados` e `pnpm pilot:evaluate rules cambios-por-carroceria` para verificar as consultas por alternativa sem Groq. [API, corpus e modo Groq](docs/api-recomendacoes.md)
+A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de teste. A CI roda `pnpm pilot:evaluate rules rd17` para conferir a política atual. Os comandos `pnpm pilot:evaluate rules tetos-combinados` e `pnpm pilot:evaluate rules cambios-por-carroceria` verificam as alternativas sem Groq. [API, corpus e modo Groq](docs/api-recomendacoes.md)
 
 ### Validação do candidato à release
 
-Com `TEST_DATABASE_URL` e a chave da Groq no ambiente do avaliador, use `RD16_REPORT=/tmp/rd16-corpus.json pnpm --silent pilot:evaluate hybrid` para registrar os 24 casos. Para medir a Preview, configure o deploy, a revisão e o acesso do Chromium conforme o roteiro e execute `node scripts/measure-preview.ts`. Use novos caminhos de saída a cada rodada. [Procedimento da RD-16](docs/api-recomendacoes.md#validacao-rd-16)
+Para reproduzir a avaliação histórica da RD-16, use o SHA documentado. Com `TEST_DATABASE_URL` e a chave da Groq no ambiente do avaliador, use `RD16_REPORT=/tmp/rd16-corpus.json pnpm --silent pilot:evaluate hybrid` para registrar os 24 casos. Para medir a Preview, configure o deploy, a revisão e o acesso do Chromium conforme o roteiro e execute `node scripts/measure-preview.ts`. Use novos caminhos de saída a cada rodada. [Procedimento da RD-16](docs/api-recomendacoes.md#validacao-rd-16)
 
 ## Estrutura
 

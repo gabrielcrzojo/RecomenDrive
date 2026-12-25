@@ -8,6 +8,8 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { parseBatch, type CatalogRecords } from "../src/server/catalog/contract.ts";
 import { exportCatalog, importCatalog } from "../src/server/catalog/repository.ts";
 import { catalogSearch } from "../src/server/catalog/search.ts";
+import { readVehicles } from "../src/server/catalog/vehicles.ts";
+import { interpretByRules } from "../src/server/interpretation-rules.ts";
 import { catalogVersionDetails } from "../src/server/catalog/versions.ts";
 import { dolphinMini, showroomBatch, showroomPath } from "../src/server/catalog/showroom-manifest.ts";
 import type { Filters } from "../src/recommendations/contract.ts";
@@ -210,6 +212,39 @@ test("RD-11: ampliação isolada, preços nacionais e buscas manuais", async t =
   assert.deepEqual(await exportCatalog(db), published);
   assert.deepEqual(await exportCatalog(db, baseline), original);
 
+  const snapshot = await readVehicles(db);
+  const named = catalogSearch(db, snapshot);
+  for (const [query, ids] of [
+    ["Volkswagen Polo", ["vw-polo-g6-2026-mpi-m5-track"]],
+    ["VW Polo manual até R$ 100 mil", ["vw-polo-g6-2026-mpi-m5-track"]],
+    ["Polo até R$ 90 mil", []],
+    ["Polo automático", []],
+    ["Polo sem manual", []],
+    ["BYD Dolphin Mini", rd11Cases[3].ids],
+    ["Dolphin Mini GS", [dolphinMini.versionId]],
+    ["Onix Plus", rd11Cases[2].ids],
+    ["Chevrolet Onix Plus Turbo AT", [sedanAutomatic]],
+    ["Onix", ["chevrolet-onix-g2-2026-10-m6-mt"]],
+  ] as const) {
+    const text = await evaluate(Buffer.from(JSON.stringify({ mode: "text", query })), async input => {
+      const answer = interpretByRules(input, snapshot.vehicles);
+      assert.ok(answer, input);
+      return answer;
+    }, named);
+    assert.ok(text.body.status === "ok" || text.body.status === "empty", query);
+    assert.equal(text.body.revision, revision);
+    assert.deepEqual(text.body.results.map(row => row.versionId), ids, query);
+    assert.deepEqual(text.body, await search(text.body.filters));
+    for (const result of text.body.results) {
+      assert.equal(result.price.amountCents, national.find(item => item.versionId === result.versionId)!.amountCents);
+      assert.ok(result.reasons.some(reason => reason.text.startsWith("Modelo: ") && reason.source.url));
+    }
+  }
+  for (const vehicle of ["PoloX", "Polo%_", "Polo' OR 1=1 --", "Volkswagen", "Onix Plus Inexistente"]) {
+    const answer = await search({ vehicle });
+    assert.equal(answer.status, "empty", vehicle);
+    assert.deepEqual(answer.results, []);
+  }
   const fields = new Set<string>(markerFields);
   for (const { name, filters, ids } of rd11Cases) {
     const response = await evaluate(Buffer.from(JSON.stringify({ mode: "manual", filters })), mockInterpreter, search);
@@ -388,7 +423,7 @@ test("catálogo sintético: revisão incompleta, teto inclusivo e publicação d
       evidence: [{ ...list, selected: false }, { ...list, id: "preco-novo", sourceId: "fonte-nova", amountCents: 12_000_000 }, { ...facts.find(e => e.versionId === automatic.id && e.field === "seats"), rawValue: "4", normalizedValue: 4 }] });
     return result;
   }, { times: 1 });
-  const before = await search({ ...filters, minSeats: 5 });
+  const before = await search({ ...filters, minSeats: 5, vehicle: models[0].name });
   assert.equal(before.revision, "completa");
   assert.deepEqual(before.results.map(r => r.versionId), [automatic.id]);
   assert.equal(before.coverage.unverifiedVersions, 1);

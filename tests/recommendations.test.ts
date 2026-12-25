@@ -70,6 +70,18 @@ test("falha do catálogo quando a resposta corresponde a outros filtros", async 
   assert.deepEqual(actual, { http: 503, body: { status: "error", code: "catalog_unavailable" } });
 });
 
+test("um intérprete sem critério útil não dispara consulta textual, mesmo com falso ou lista vazia", async t => {
+  const search = t.mock.fn(async () => { throw new Error("Consulta inesperada"); });
+  for (const filters of [{}, { requiresIsofix: false }, { priorities: [] }]) {
+    const result = await evaluate(text("Quero um carro"), async () => ({ status: "interpreted", filters }), search);
+    assert.ok(result.body.status === "clarification");
+    assert.equal(result.body.question.code, "unrecognized_query");
+  }
+  assert.equal(search.mock.callCount(), 0);
+  await evaluate(encode({ mode: "manual", filters: {} }), mockInterpreter, search);
+  assert.equal(search.mock.callCount(), 1);
+});
+
 test("o prazo comum interrompe a etapa em andamento e mantém a falha tipada", async t => {
   const query = text("Automático até R$ 130 mil e porta-malas grande");
   const pending = new Promise<never>(() => {});

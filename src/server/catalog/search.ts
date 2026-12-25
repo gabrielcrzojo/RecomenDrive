@@ -5,6 +5,7 @@ import type { SearchCatalog } from "../../recommendations/evaluate.ts";
 import { formatPriceReference } from "../../recommendations/price-reference.ts";
 import { type Candidate, type CityMeasurement, type Fact, rankCandidates } from "./ranking.ts";
 import { nationalPrices } from "./prices.ts";
+import { matchVehicle, readVehicles, type VehicleSnapshot } from "./vehicles.ts";
 
 const required = ["make", "model", "generation", "model_year", "engine", "transmission", "trim",
   "availability", "body_style", "transmission_type", "propulsion", "energy_carrier", "seats", "price"];
@@ -64,6 +65,7 @@ function candidate(row: Row, f: Filters): Candidate {
     source: price.source,
   }];
   const requested = [
+    [Boolean(f.vehicle), "model", "Modelo"],
     [Boolean(f.transmission || bodyBudget?.transmission || f.excludedTransmissions?.length), "transmission_type", "Tipo de câmbio"],
     [Boolean(f.bodyType || bodyBudget || f.excludedBodyTypes?.length), "body_style", "Carroceria"],
     [Boolean(f.powertrain || f.excludedPowertrains?.length), "propulsion", "Propulsão"], [f.minSeats, "seats", "Lugares"],
@@ -81,13 +83,22 @@ function candidate(row: Row, f: Filters): Candidate {
     price: { amountCents: price.value, referenceDate: price.date, region: "BR", source: price.source }, reasons } };
 }
 
-export function catalogSearch(db: Pick<NodePgDatabase, "execute">): SearchCatalog {
+export function catalogSearch(db: Pick<NodePgDatabase, "execute">, snapshot?: VehicleSnapshot): SearchCatalog {
   return async (filters, signal) => {
     signal?.throwIfAborted();
-    const { rows: [publication] } = await db.execute<{ revision_id: string }>(sql`SELECT revision_id FROM catalog_publication WHERE singleton`);
+    const names = filters.vehicle ? snapshot ?? await readVehicles(db, signal) : undefined;
+    const revision = names?.revision ?? (await db.execute<{ revision_id: string }>(
+      sql`SELECT revision_id FROM catalog_publication WHERE singleton`)).rows[0]?.revision_id;
     signal?.throwIfAborted();
-    if (!publication) throw new Error("Catálogo sem revisão publicada");
-    const revision = publication.revision_id;
+    if (!revision) throw new Error("Catálogo sem revisão publicada");
+    let identity = sql``;
+    if (filters.vehicle && names) {
+      const match = matchVehicle(filters.vehicle, names.vehicles);
+      if (!match || match.rest || "ambiguous" in match) return {
+        status: "empty", filters, revision, results: [], coverage: { code: "no_eligible", unverifiedVersions: 0 },
+      };
+      identity = match.versionId ? sql`AND v.id = ${match.versionId}` : sql`AND v.model_id = ${match.modelId}`;
+    }
     const { rows } = await db.execute<Row>(sql`
       WITH national_prices AS (${nationalPrices(sql`${revision}`)}), evidence AS (
         SELECT e.version_id, e.field, e.cycle, e.value_state,
@@ -106,7 +117,7 @@ export function catalogSearch(db: Pick<NodePgDatabase, "execute">): SearchCatalo
         SELECT v.id, v.model_year, concat_ws(' ',m.make,m.name,v.trim,v.engine,v.transmission) AS name,
           facts, coalesce(city,'[]'::jsonb) AS city, complete, (${requirements(filters)}) AS meets
         FROM catalog_versions v JOIN catalog_models m ON (m.revision_id,m.id) = (v.revision_id,v.model_id)
-        LEFT JOIN summaries ON version_id = v.id WHERE v.revision_id = ${revision} AND v.active
+        LEFT JOIN summaries ON version_id = v.id WHERE v.revision_id = ${revision} AND v.active ${identity}
       )
       SELECT *, complete AND meets AS confirmed FROM matches WHERE meets IS NOT FALSE`);
     signal?.throwIfAborted();

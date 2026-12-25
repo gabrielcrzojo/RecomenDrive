@@ -21,6 +21,7 @@ const bodyBudgets = z.array(z.strictObject({ bodyType, maxPriceCents: priceCeili
     "Use apenas um teto para cada carroceria.");
 
 const filterFields = z.strictObject({
+  vehicle: z.string().trim().min(1).max(362).refine(value => isWellFormedUnicode(value) && !value.includes("\0")).optional(),
   maxPriceCents: priceCeiling.optional(),
   bodyBudgets: bodyBudgets.optional(),
   transmission: transmission.optional(),
@@ -108,7 +109,8 @@ export function parseBody(bytes: Uint8Array) {
   return request.parse(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
 }
 
-export const questionCode = z.enum(["monthly_budget", "conflicting_requirements", "unsupported_requirement"]);
+export const questionCode = z.enum(["monthly_budget", "conflicting_requirements", "unsupported_requirement",
+  "unrecognized_query", "ambiguous_vehicle"]);
 const question = z.strictObject({ code: questionCode, text: z.string().trim().min(1) });
 const clarified = z.strictObject({ status: z.literal("clarification"), filters, question });
 const failure = <T extends string>(code: z.ZodType<T>) => z.strictObject({ status: z.literal("error"), code });
@@ -116,7 +118,7 @@ const limited = failure(z.literal("rate_limited"));
 const unavailable = failure(z.enum(["ai_unavailable", "catalog_unavailable"]));
 export const interpretation = z.union([
   z.strictObject({ status: z.literal("interpreted"), filters }),
-  clarified, limited, failure(z.literal("ai_unavailable")),
+  clarified, limited, unavailable,
 ]);
 export type Interpreter = (query: string, signal?: AbortSignal) => Promise<z.infer<typeof interpretation>>;
 export type RecommendationRequest = z.infer<typeof request>;

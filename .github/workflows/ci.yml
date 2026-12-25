@@ -39,7 +39,9 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql://recomendrive:recomendrive-test@127.0.0.1:${{ job.services.postgres.ports[5432] }}/recomendrive_test
       - name: Conferir o corpus e as consultas do piloto
-        run: pnpm pilot:evaluate mock
+        run: |
+          pnpm pilot:evaluate mock
+          pnpm pilot:evaluate rules rd17
         env:
           TEST_DATABASE_URL: postgresql://recomendrive:recomendrive-test@127.0.0.1:${{ job.services.postgres.ports[5432] }}/recomendrive_test
       - name: Testar buscas por alternativas sem Groq

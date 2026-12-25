@@ -1,6 +1,6 @@
 # API de recomendações
 
-Envie JSON UTF-8 a `POST /api/v1/recommendations`. O modo `text` recebe `query` em português e usa o intérprete híbrido quando a integração está habilitada. As regras locais devolvem filtros ou uma pergunta para pedidos que conseguem interpretar por inteiro. Os demais pedidos seguem completos para a Groq. O modo `manual` recebe `filters` e consulta diretamente a mesma revisão publicada. A resposta de sucesso inclui o ID dessa revisão, os filtros aplicados e até três versões em ordem, com preço de tabela nacional em centavos, data e fonte. Cada motivo também identifica sua fonte. [ADR-02](./requisitos.md#adr-02) · [ADR-03](./requisitos.md#adr-03) · [Fontes da revisão rd-04-amostra-br-2](./amostra-catalogo.md)
+Envie JSON UTF-8 a `POST /api/v1/recommendations`. O modo `text` recebe `query` em português e usa o intérprete híbrido quando a integração está habilitada. As regras locais resolvem nomes na revisão publicada e devolvem filtros ou uma pergunta. A Groq recebe o pedido completo quando ainda há necessidade de análise externa e a chave está disponível. O modo `manual` recebe `filters` e consulta diretamente a mesma revisão publicada. A resposta de sucesso inclui o ID dessa revisão, os filtros aplicados e até três versões em ordem, com preço de tabela nacional em centavos, data e fonte. Cada motivo também identifica sua fonte. [ADR-02](./requisitos.md#adr-02) · [ADR-03](./requisitos.md#adr-03) · [Fontes da revisão rd-04-amostra-br-2](./amostra-catalogo.md)
 
 O corpo admite até 4.096 bytes e o texto de 1 a 500 pontos de código após remover espaços das extremidades. Campos extras invalidam o pedido. O teto em centavos é inclusivo, carga útil é medida em kg e lugares em unidades. Até três prioridades distintas mantêm a ordem informada. Consulte a tabela completa de campos, limites e enumerações e as regras de comparação. [Entrada](./contrato-busca.md#entrada) · [Ordenação](./contrato-busca.md#consulta-e-ordenacao-da-rd-07)
 
@@ -13,7 +13,8 @@ Use a aplicação iniciada conforme o README, com a revisão curada publicada. O
 ```sh
 api=http://localhost:3000/api/v1/recommendations
 buscar() { curl -sS -w '\nHTTP %{http_code}\n' -H 'Content-Type: application/json' --data "$1" "$api"; }
-buscar '{"mode":"manual","filters":{"maxPriceCents":9669000}}'
+buscar '{"mode":"text","query":"Volkswagen Polo até R$ 90 mil"}'
+buscar '{"mode":"manual","filters":{"vehicle":"Volkswagen Polo","maxPriceCents":9669000}}'
 buscar '{"mode":"text","query":"Até R$ 1.500 por mês"}'
 buscar '{"mode":"manual","filters":{"maxPriceCents":9668999}}'
 buscar '{"mode":"manual","filters":{"minSeats":0}}'
@@ -112,7 +113,7 @@ RD16_PREVIEW_ORIGIN="$ORIGEM_PREVIEW" RD16_SHA="$SHA_COMPLETO" \
   node scripts/measure-preview.ts
 ```
 
-O coletor verifica a ficha do GS e os caminhos da mídia antes da série. A lista fixa segue a ordem do [corpus RD-10](/rd-10/corpus.json), seguida de EXT-02, EXT-04, EXT-06 e EXT-08 do [conjunto externo](/rd-10/fora-rd10.json) e UNI-01 e UNI-06 dos [tetos combinados](/rd-10/tetos-combinados.json). A série inclui filtros explícitos, prioridades, esclarecimentos e buscas vazias. No SHA `d9b2c0e`, cinco pedidos seguiram para a Groq. A correção de RD10-02 passou a resolver o contexto de viagem com crianças localmente. Os quatro casos EXT continuam seguindo para a Groq. [Investigação e reteste](./diario.md#reteste-rd10-02)
+O coletor verifica a ficha do GS e os caminhos da mídia antes da série. A lista fixa segue a ordem do [corpus RD-10](/rd-10/corpus.json), seguida de EXT-02, EXT-04, EXT-06 e EXT-08 do [conjunto externo](/rd-10/fora-rd10.json) e UNI-01 e UNI-06 dos [tetos combinados](/rd-10/tetos-combinados.json). A série inclui filtros explícitos, prioridades, esclarecimentos e buscas vazias. No SHA `d9b2c0e`, cinco pedidos seguiram para a Groq. A correção de RD10-02 passou a resolver o contexto de viagem com crianças localmente. Na rodada da RD-16, os quatro casos EXT seguiram para a Groq. A RD-17 ampliou as regras locais. [Investigação e reteste](./diario.md#reteste-rd10-02)
 
 O Chromium envia os 30 pedidos em sequência. Com a política da RD-18, o coletor espera 61 s depois de cada pedido previsto para a Groq e 1 s depois dos demais. O relógio da página mede do envio do POST à leitura integral do corpo e arredonda para cima em milissegundos. A série inclui falhas HTTP, erros de rede e timeouts de 10 s. O p95 usa a 29ª duração em ordem crescente. Depois de cinco minutos sem buscas, o coletor mede RD10-02 e inicia RD10-02 e EXT-04 simultaneamente. Essas três observações ficam fora do p95. O coletor espera mais 61 s antes de repetir EXT-04 no formulário. [Limites da demo](./operacao-demo.md) · [Tempos e rotas por requisição](/rd-16/preview.json)
 
@@ -167,7 +168,7 @@ Execute a comparação com Node 24, PostgreSQL 17 de teste, a chave Groq autoriz
 MLFLOW_TRACKING_URI=http://127.0.0.1:5000 node --env-file=.env scripts/evaluate-pilot.ts compare
 ```
 
-O comando executa os 24 casos com o mesmo modelo e a mesma revisão do catálogo. O modo `groq` interpreta todos os pedidos pelo provedor. O modo `hybrid` tenta extrair critérios explícitos e esclarecimentos por regras em TypeScript. As regras reconhecem exclusões explícitas e pedem esclarecimento em conflitos de filtros, alternativas entre valores no mesmo campo e parcelas sem teto total. Depois de “prefiro”, um artigo como “uma” mantém o escopo da preferência. Se o escopo ficar incerto ou a preferência não tiver uma prioridade correspondente, a Groq recebe o pedido completo. O avaliador imprime a rota usada por caso e respeita a pausa a cada dez chamadas reais, inclusive entre as duas execuções. Também é possível executar cada modo isoladamente com `pnpm pilot:evaluate groq` ou `pnpm pilot:evaluate hybrid`.
+O comando executa os 24 casos com o mesmo modelo e a mesma revisão do catálogo. Os rótulos originais permanecem históricos. O modo `groq` interpreta todos os pedidos pelo provedor. O modo `hybrid` tenta extrair critérios explícitos e esclarecimentos por regras em TypeScript. As regras reconhecem exclusões explícitas e pedem esclarecimento em conflitos de filtros, alternativas entre valores no mesmo campo e parcelas sem teto total. Depois de “prefiro”, um artigo como “uma” mantém o escopo da preferência. Se o escopo ficar incerto ou a preferência não tiver uma prioridade correspondente, a Groq recebe o pedido completo. O avaliador imprime a rota usada por caso e respeita a pausa a cada dez chamadas reais, inclusive entre as duas execuções. Também é possível executar cada modo isoladamente com `pnpm pilot:evaluate groq` ou `pnpm pilot:evaluate hybrid`.
 
 Abra os dois links do terminal ou filtre as execuções pelo mesmo parâmetro `comparison_id`. Compare `interpretation_exact` e `mandatory_preserved` para qualidade, `groq_calls` e `groq_calls_avoided` para volume, e `groq_prompt_tokens`, `groq_completion_tokens` e `groq_total_tokens` para consumo. Cada caso resolvido em código evita uma chamada e consome zero tokens do provedor. Se alguma chamada deixar de reportar uso, `groq_calls_with_usage` mostra a cobertura e o avaliador registra apenas o subtotal observado em `groq_observed_total_tokens` e omite o total da execução. Os resultados medem o corpus do piloto.
 
@@ -218,7 +219,7 @@ MLFLOW_TRACKING_URI=http://127.0.0.1:5000 node --env-file=.env scripts/evaluate-
 ```
 
 
-O modo `rules` executa apenas as regras locais e sinaliza qualquer pedido que precise de fallback. A CI usa esse modo para conferir os dois conjuntos do bônus sem chave da Groq.
+O modo `rules` executa apenas as regras locais e sinaliza qualquer pedido que precise de fallback. Para a política atual, rode `pnpm pilot:evaluate rules rd17` com PostgreSQL 17 descartável. Essa avaliação reutiliza os 24 pedidos da RD-10, com expectativa de `unrecognized_query` para RD10-02. Os 19 casos com consulta manual mantêm os rótulos originais. A CI usa esse modo para conferir os dois conjuntos de alternativas sem chave da Groq. [Comparação com a RD-16](./diario.md#busca-textual-rd-17)
 
 ```sh
 pnpm pilot:evaluate rules tetos-combinados

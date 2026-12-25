@@ -94,7 +94,7 @@ export default function Home() {
         void search({ mode: "text", query: parsed.data });
       }}>
         <label>Que carro você procura?<textarea value={query} rows={3}
-          placeholder="Ex. Automático até R$ 130 mil e porta-malas grande"
+          placeholder="Ex. Volkswagen Polo manual até R$ 100 mil"
           onChange={event => setQuery(event.target.value)} /></label>
         <div className="actions"><button>Buscar por descrição</button>
           <button type="button" className="secondary" aria-expanded={manual} aria-controls="manual"

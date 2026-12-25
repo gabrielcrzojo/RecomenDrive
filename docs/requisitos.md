@@ -2,11 +2,11 @@
 
 ## RF-01 · Busca textual. {#rf-01}
 
-Extrair requisitos e preferências de uma frase. Exibir os critérios interpretados e permitir correção antes de uma nova busca.
+Extrair nomes de veículos, requisitos e preferências de uma frase. Pedir esclarecimento quando faltar um critério útil. Exibir os critérios interpretados e permitir correção antes de uma nova busca.
 
 ## RF-02 · Busca manual. {#rf-02}
 
-Aceitar teto de preço, câmbio, carroceria, propulsão, lugares mínimos, carga útil mínima e ISOFIX de série. A edição usa o mesmo motor que atende à busca textual.
+Aceitar modelo ou versão, teto de preço, câmbio, carroceria, propulsão, lugares mínimos, carga útil mínima e ISOFIX de série. A edição usa o mesmo motor que atende à busca textual.
 
 ## RF-03 · Esclarecimento. {#rf-03}
 
@@ -52,7 +52,7 @@ Aplicar todos os filtros comuns por AND. Nas buscas com tetos por carroceria, a 
 
 ## BR-04 · Preferências. {#br-04}
 
-Ordenam elegíveis. “Porta-malas grande” permite ordenar por litros. “Pelo menos 400 L” precisa de esclarecimento no MVP, pois o contrato inicial não oferece esse filtro numérico. A menção a crianças não impõe ISOFIX.
+Ordenam elegíveis. “Porta-malas grande” permite ordenar por litros. “Pelo menos 400 L” precisa de esclarecimento no MVP, pois o contrato inicial não oferece esse filtro numérico. A menção a crianças não impõe ISOFIX nem lugares. Conforto e esportividade sem medidas verificáveis pedem esclarecimento.
 
 ## BR-05 · Comparabilidade. {#br-05}
 
@@ -116,7 +116,7 @@ IA apenas para interpretação. Zod valida, SQL filtra, regras em TypeScript ord
 
 ## ADR-03 · Inferência / Aceito e em avaliação. {#adr-03}
 
-Groq + GPT-OSS 20B é a decisão aceita para o MVP e substitui OpenAI Responses API / GPT-5.4 mini como implementação do plano anterior. A interpretação textual tenta regras em TypeScript para pedidos que reconhece por inteiro. A Groq interpreta os demais pedidos. [Avaliação dos dois modos](./api-recomendacoes.md#comparar-groq-e-regras-locais)
+Groq + GPT-OSS 20B é a decisão aceita para o MVP e substitui OpenAI Responses API / GPT-5.4 mini como implementação do plano anterior. A interpretação textual usa regras em TypeScript e resolve nomes pela revisão publicada. A Groq interpreta pedidos que ainda exigem análise externa. O servidor pede esclarecimento antes da consulta quando nenhum critério útil foi identificado. [Contrato da RD-17](./contrato-busca.md#nomes-rd-17) [Avaliação dos dois modos](./api-recomendacoes.md#comparar-groq-e-regras-locais)
 
 Oracle A1 + Ollama + Qwen é hipótese em avaliação, sem dependência no caminho crítico.
 
