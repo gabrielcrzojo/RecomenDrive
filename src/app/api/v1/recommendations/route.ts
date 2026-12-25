@@ -67,7 +67,11 @@ export async function POST(request: Request) {
             result ? outcome(result) : { "recommendation.status": "fallback" })
         : undefined)
     : external;
-  const interpret = interpretationEnabled() ? withTextLimit("client", request, hybrid) : groq;
+  const text: Interpreter = interpretationEnabled() ? withTextLimit("client", request, hybrid) : groq;
+  const interpret: Interpreter = (query, signal) => {
+    trace?.startText();
+    return text(query, signal);
+  };
   const search: SearchCatalog = trace
     ? (filters, signal) => trace.stage("catalog.search", () => searchCatalog(filters, signal), outcome)
     : searchCatalog;

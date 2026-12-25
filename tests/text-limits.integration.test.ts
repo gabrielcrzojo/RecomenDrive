@@ -11,7 +11,7 @@ const marker = "RD18-sintetico-privado";
 const key = "chave-ficticia-rd18";
 const secret = "segredo-ficticio-rd18-para-teste-de-limite";
 const client = "192.0.2.10";
-  const body = JSON.stringify({ mode: "text", query: "Viajo com crianças" });
+const body = JSON.stringify({ mode: "text", query: "Viajo com crianças" });
 const padded = body + " ".repeat(4096 - Buffer.byteLength(body));
 const manual = JSON.stringify({ mode: "manual", filters: { maxPriceCents: 9669000 } });
 
@@ -76,6 +76,7 @@ test("RD-18: duas instâncias compartilham os tetos e preservam a busca manual",
 
   const race = await Promise.all([first, second].map(app => post(app.origin, body, "192.0.2.11")));
   assert.deepEqual(race.map(result => result.http).sort(), [200, 429]);
+  await recover(race[0].http === 429 ? first.origin : second.origin);
   assert.equal(await attempts(), 3);
   assert.deepEqual(await post(first.origin, body, "192.0.2.12"), limited);
   await recover(first.origin);

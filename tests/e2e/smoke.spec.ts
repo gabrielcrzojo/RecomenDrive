@@ -265,6 +265,7 @@ test("texto, fontes e correção por teclado em 320 px usam a mesma revisão e p
 test("esclarecimento, limite e falha textual preservam o pedido e permitem recuperar pelo manual", async ({ page }) => {
   await page.goto("/");
   const query = page.getByLabel("Que carro você procura?");
+  const manual = page.getByRole("button", { name: "Buscar com estes filtros" });
   for (const [phrase, message] of [
     ["Até R$ 1.500 por mês", /Qual é o preço total/], ["Simular limite", /Limite de interpretações/],
     ["Simular indisponibilidade", /interpretação está indisponível/],
@@ -274,7 +275,19 @@ test("esclarecimento, limite e falha textual preservam o pedido e permitem recup
     await expect(page.getByRole("status")).toContainText(message, { timeout: 5000 });
     await expect(page.getByRole("article")).toHaveCount(0);
     await expect(query).toHaveValue(phrase);
-    await expect(page.getByRole("button", { name: "Buscar com estes filtros" })).toBeVisible();
+    await expect(manual).toBeVisible();
+    if (phrase === "Até R$ 1.500 por mês") continue;
+    await page.getByLabel("Teto de preço").fill("96690");
+    const recovery = page.waitForResponse(r => r.url().endsWith(endpoint));
+    await manual.click();
+    const result = await recovery;
+    expect(result.status()).toBe(200);
+    const body = await result.json();
+    expect(body.revision).toBe("rd-04-amostra-br-2");
+    expect(body.results.map((row: { versionId: string }) => row.versionId)).toEqual(["vw-polo-g6-2026-mpi-m5-track"]);
+    await expect(query).toHaveValue(phrase);
+    await expect(page.getByRole("article")).toHaveCount(1);
+    await page.getByLabel("Teto de preço").fill("");
   }
   await page.getByLabel("Carga útil mínima").fill("800");
   await page.getByRole("button", { name: "Buscar com estes filtros" }).click();

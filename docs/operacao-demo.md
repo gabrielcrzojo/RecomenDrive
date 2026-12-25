@@ -115,7 +115,7 @@ As 30 buscas terminaram sem falhas. O **p95 foi de 1.273 ms**, na 29ª posição
 
 Após 300.785 ms sem buscas, RD10-02 levou 949 ms. O par simultâneo RD10-02 e EXT-04 levou 320 e 734 ms. A Groq respondeu HTTP 200 em 439 ms para EXT-04. Essas três medições ficam fora do p95. O saldo final informado foi de 93 requisições no dia e 6.356 tokens no minuto. A Preview registrou seis reservas externas. Após o ensaio, a política voltou a dois pedidos por cliente, uma chamada externa por minuto e dez por dia.
 
-O log de `recommendation.limit` mostrou o bloqueio global antes de qualquer chamada ao provedor para aquele ID. A inspeção dos logs verificou ausência da frase marcadora, de credenciais, de endereços IP e do segredo da janela. O MLflow ficou desativado na Preview. O teste local cobre a exportação de traces.
+O log de `recommendation.limit` mostrou o bloqueio global antes de qualquer chamada ao provedor para aquele ID. A inspeção dos logs verificou ausência da frase marcadora, de credenciais, de endereços IP e do segredo da janela. O MLflow ficou desativado na Preview. O teste local cobre a exportação de traces, inclusive o registro de `recommendation.mode=text` quando o controle por cliente recusa o pedido antes da interpretação.
 
 ## Observação e recuperação {#observacao-e-recuperacao}
 
