@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { isDeepStrictEqual as equal } from "node:util";
 import { setTimeout as wait } from "node:timers/promises";
-import { Pool } from "pg";
+import { Client } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { z } from "zod";
 import setup from "../tests/browser-support/database.ts";
@@ -82,11 +82,18 @@ async function openCatalog() {
   process.env.RD_E2E_DATABASE = "rd_e2e_" + randomUUID().replaceAll("-", "");
   const cleanup = await setup();
   database.pathname = "/" + process.env.RD_E2E_DATABASE;
-  const pool = new Pool({ connectionString: database.href });
+  // Aguarde o encerramento da conexão antes de remover o banco descartável.
+  const client = new Client({ connectionString: database.href });
+  try {
+    await client.connect();
+  } catch (error) {
+    await cleanup();
+    throw error;
+  }
   return {
-    search: catalogSearch(drizzle(pool)),
+    search: catalogSearch(drizzle(client)),
     async close() {
-      try { await pool.end(); }
+      try { await client.end(); }
       finally { await cleanup(); }
     },
   };
