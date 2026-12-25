@@ -112,6 +112,7 @@ button:disabled { opacity: .55; cursor: default; filter: none; }
 .spec-table th, .spec-table td { border: 1px solid var(--line); padding: .65rem; vertical-align: top; }
 .spec-table th { background: #eef6f2; }
 .spec-note { display: block; margin-top: .3rem; color: #4f625c; font-size: .9rem; font-weight: 400; }
+.spec-value > strong { display: block; }
 .spec-value + .spec-value { margin-top: .5rem; }
 .spec-cell-context { display: none; }
 @media (max-width: 43rem) {
