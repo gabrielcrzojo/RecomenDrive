@@ -405,7 +405,7 @@ Nas duas séries publicadas, o coletor aguardou 1 s após a 30ª resposta antes 
 
 ## 25/12/2026 · Matriz da RD-17 {#matriz-rd-17}
 
-**Amostra de usuários ao iniciar a RD-17** — zero participantes. O mantenedor ainda precisa organizar as sessões. Nenhuma tarefa foi observada com pessoas. A revisão técnica local cobriu as três tarefas. [Issue #36](https://github.com/gabrielcrzojo/RecomenDrive/issues/36) · [Casos da RD-11](./ampliacao-rd-11.md#busca-manual-e-casos-para-comparacao) · [Teclado na RD-15](#revisao-movel-rd-15)
+**Amostra de usuários em 25/12/2026** — zero participantes. O mantenedor ainda precisa organizar as sessões. Nenhuma tarefa foi observada com pessoas. A revisão técnica cobriu as três tarefas localmente e na Preview. [Issue #36](https://github.com/gabrielcrzojo/RecomenDrive/issues/36) · [Casos da RD-11](./ampliacao-rd-11.md#busca-manual-e-casos-para-comparacao) · [Teclado na RD-15](#revisao-movel-rd-15)
 
 ### Revisão técnica
 
@@ -423,9 +423,21 @@ A base foi o SHA `0fd255c0857628042d95cd7d08dfe9f387555994` do merge da RD-16. O
 
 A instalação congelada, o lint, os tipos, o build da aplicação em contêiner Node 24, os 74 testes Node e os 18 cenários Playwright passaram. O mock confirmou 20/20 consultas manuais e as regras locais confirmaram 6/6 casos em cada conjunto de alternativas. Para repetir as capturas, use `RD12_EVIDENCE_DIR` e as [variáveis de mídia da RD-14](./producao-3d.md#showroom-na-preview).
 
+### Reteste na Preview {#reteste-preview-rd-17}
+
+Em 25/12/2026, o Codex repetiu o roteiro por teclado no navegador integrado do ChatGPT a 320 × 740 px. O primeiro deploy respondeu ao health, mas a busca pelo Onix retornou vazio em `rd-04-amostra-br-2`. A revisão antiga impedia testar o sedã. A configuração da branch da RD-17 passou a usar a conexão de leitura do catálogo ampliado e a origem pública do Blob do showroom, ambas restritas à Preview. O novo deploy do mesmo SHA `906541cbef9124e262005a2087ced2f28918797f` serviu `rd-14-preview-2`. [Primeiro deploy](https://recomendrive-owtcrebg8-gabrieldacruzteixeiraojo-6507.vercel.app) · [Preview corrigida](https://recomendrive-hye3myv2o-gabrieldacruzteixeiraojo-6507.vercel.app) · [PR #41](https://github.com/gabrielcrzojo/RecomenDrive/pull/41) · [CI do candidato](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51824805218)
+
+| Tarefa | Reteste técnico na Preview | Resultado |
+| --- | --- | --- |
+| Preço e ficha | O Onix Plus Turbo AT apareceu por R$ 121.190,00. O link da ficha abriu o PDF da Chevrolet. O foco voltou à fonte e depois ao botão da ficha. Com R$ 121.189,99, a busca orientou a ajustar os filtros. Restaurar o teto recuperou o Onix. | Passou |
+| Comparação | Mobi, Argo e HB20 apareceram por R$ 79.060,00, R$ 92.990,00 e R$ 96.140,00. A comparação passou de dois a três e voltou a dois após retirar o Argo. Os 400 kg ficaram separados da fonte nas duas versões Fiat. O HB20 exibiu “Indisponível”. O foco voltou a **Fechar** e depois a **Comparar**. | Passou |
+| Showroom | O GS abriu em 3D. A seta esquerda mudou a vista frontal para lateral com foco visível. **Voltar à imagem** restaurou o pôster de 1000 × 620 px, os créditos de tonielpro520, a licença CC BY 4.0 e o foco em **Ver em 3D**. A ficha GL abriu sem controle 3D e devolveu o foco ao cartão. | Passou |
+
+O reteste confirmou a correção visual do PR #41 e a recuperação dos três fluxos. Nenhum bloqueio permaneceu na Preview corrigida. As capturas da matriz anterior documentam o ensaio local. [Registro do reteste no PR](https://github.com/gabrielcrzojo/RecomenDrive/pull/41)
+
 ### Sessões e entrega à RD-19
 
-Em 25/12/2026, a [Preview da RD-16](https://recomendrive-5ew8i3d12-gabrieldacruzteixeiraojo-6507.vercel.app) redirecionou ao login da Vercel. O mantenedor deve repetir o roteiro na Preview autorizada com a revisão ampliada e o GLB r04 quando o deploy da correção estiver disponível. Use a mesma URL para duas ou três pessoas. Registre data, SHA, revisão, dispositivo, navegador e entrada por sessão anônima. Peça uma tentativa antes de oferecer ajuda e anote por tarefa se a pessoa concluiu sem ajuda, com ajuda ou falhou.
+O mantenedor deve convidar duas ou três pessoas quando disponíveis e usar a mesma [Preview autorizada](https://recomendrive-hye3myv2o-gabrieldacruzteixeiraojo-6507.vercel.app) e as mesmas tarefas para todas. Identifique cada sessão por P01, P02 ou P03. Registre data, SHA, revisão, dispositivo, navegador e método de entrada. Peça uma tentativa antes de oferecer ajuda e anote por tarefa se a pessoa concluiu sem ajuda, com ajuda ou falhou.
 
 Para cada problema, registre passos, esperado, observado, impacto, gravidade e próximo passo. Um bloqueio impede concluir a tarefa, identificar a versão ou o preço ou continuar pelo teclado ou pela alternativa ao 3D. Um desvio importante com conclusão é relevante. Uma dificuldade de leitura com tarefa compreensível é acabamento. Vincule a correção ao PR e repita a tarefa na Preview corrigida. Identifique quem fez o reteste técnico se a pessoa não puder voltar.
 

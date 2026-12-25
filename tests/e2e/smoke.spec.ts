@@ -629,11 +629,14 @@ test.describe("fichas e comparação com a RD-11", () => {
     await expect(body).toHaveValue("hatchback");
     await tabTo(page, transmission);
     await page.keyboard.press("ArrowDown");
+    await expect(transmission).toHaveValue("manual");
     await tabTo(page, price);
     await page.keyboard.press("ControlOrMeta+a");
     await page.keyboard.insertText("100.000,00");
-    await tabTo(page, page.getByLabel("Mínimo de lugares"));
+    const seats = page.getByLabel("Mínimo de lugares");
+    await tabTo(page, seats);
     await page.keyboard.insertText("5");
+    await expect(seats).toHaveValue("5");
     await tabTo(page, submit);
     await page.keyboard.press("Enter");
     await expect(cards).toHaveCount(3);
@@ -656,7 +659,21 @@ test.describe("fichas e comparação com a RD-11", () => {
     await page.keyboard.press("Enter");
     await expect(dialog.getByRole("heading", { name: "Comparação de 3 versões" })).toBeVisible();
     await expect(dialog.getByRole("button", { name: /Remover .*(Mobi|Argo|HB20)/ })).toHaveCount(3);
-    await expect(dialog.getByRole("link", { name: /^Consultar fonte do preço de / })).toHaveCount(3);
+    const hatchSources = cards.getByRole("link", { name: "Consultar fonte do preço" });
+    const hatchPrices = [
+      { name: "Mobi Like", price: "R$ 79.060,00" },
+      { name: "Argo Drive", price: "R$ 92.990,00" },
+      { name: "HB20 Comfort", price: "R$ 96.140,00" },
+    ];
+    await expect(priceSources).toHaveCount(hatchPrices.length);
+    for (const [index, { name, price }] of hatchPrices.entries()) {
+      const cell = priceCells.nth(index);
+      await expect(cell.locator(".spec-cell-context")).toBeVisible();
+      await expect(cell).toContainText(name);
+      await expect(cell).toContainText(price);
+      await expect(priceSources.nth(index)).toHaveAccessibleName(new RegExp(name));
+      await expect(priceSources.nth(index)).toHaveAttribute("href", (await hatchSources.nth(index).getAttribute("href"))!);
+    }
     const payload = dialog.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Carga útil (kg)" }) });
     const unavailable = payload.getByRole("cell").filter({ hasText: "Indisponível" });
     await expect(unavailable).toHaveCount(1);
@@ -667,7 +684,6 @@ test.describe("fichas e comparação com a RD-11", () => {
     await narrowPanel(dialog);
     await inspectComparisonPrices(page, dialog, "comparacao-3-320.png");
 
-    const hatchSources = cards.getByRole("link", { name: "Consultar fonte do preço" });
     const [mobiSource, hb20Source] = await Promise.all([
       hatchSources.nth(0).getAttribute("href"),
       hatchSources.nth(2).getAttribute("href"),
