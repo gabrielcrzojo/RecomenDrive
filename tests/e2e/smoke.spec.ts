@@ -274,6 +274,7 @@ test("esclarecimento, limite e falha textual preservam o pedido e permitem recup
     await expect(page.getByRole("status")).toContainText(message, { timeout: 5000 });
     await expect(page.getByRole("article")).toHaveCount(0);
     await expect(query).toHaveValue(phrase);
+    await expect(page.getByRole("button", { name: "Buscar com estes filtros" })).toBeVisible();
   }
   await page.getByLabel("Carga útil mínima").fill("800");
   await page.getByRole("button", { name: "Buscar com estes filtros" }).click();
@@ -319,7 +320,6 @@ test("sem chave nem banco a home abre, mantém o texto e distingue as duas falha
   await page.getByLabel("Que carro você procura?").fill(phrase);
   await page.getByRole("button", { name: "Buscar por descrição" }).click();
   await expect(page.getByRole("status")).toContainText("interpretação está indisponível", { timeout: 5000 });
-  await page.getByRole("button", { name: "Abrir busca manual" }).click();
   await page.getByRole("button", { name: "Buscar com estes filtros" }).click();
   await expect(page.getByRole("status")).toContainText("recuperação do banco");
   await expect(page.getByLabel("Que carro você procura?")).toHaveValue(phrase);

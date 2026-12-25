@@ -53,17 +53,16 @@ test("chave, flag, modo e entrada inválida preservam a cota", async t => {
   assert.equal(transport.mock.callCount(), 0);
 });
 
-test("429 do provedor e limite local respeitam janela de 60 segundos", async t => {
-  t.mock.timers.enable({ apis: ["Date"], now: 1000 });
-  const transport = t.mock.fn<typeof fetch>(async () => new Response(null, { status: 429 }));
+test("429 do provedor é recuperável e não provoca outra tentativa", async t => {
+  const log = t.mock.method(console, "info", () => {});
+  const transport = t.mock.fn<typeof fetch>(async () => new Response(null, {
+    status: 429, headers: { "x-ratelimit-remaining-requests": "42", "x-ratelimit-remaining-tokens": "0" },
+  }));
   const interpret = createGroqInterpreter(config, transport);
-  for (let n = 0; n < 10; n++) assert.deepEqual(await interpret(query), limited);
-  t.mock.timers.tick(59_999);
   assert.deepEqual(await interpret(query), limited);
-  assert.equal(transport.mock.callCount(), 10);
-  t.mock.timers.tick(1);
-  assert.deepEqual(await interpret(query), limited);
-  assert.equal(transport.mock.callCount(), 11);
+  assert.equal(transport.mock.callCount(), 1);
+  assert.equal(log.mock.calls[0].arguments[0].providerStatus, 429);
+  assert.deepEqual(log.mock.calls[0].arguments[0].remaining, { requestsToday: 42, tokensThisMinute: 0 });
 });
 
 test("cancela a única tentativa aos quatro segundos", async t => {

@@ -29,25 +29,30 @@ const usage = z.object({
 });
 type Usage = z.infer<typeof usage>;
 
+function remainingQuota(headers: Headers) {
+  const requests = headers.get("x-ratelimit-remaining-requests");
+  const tokens = headers.get("x-ratelimit-remaining-tokens");
+  if (!requests || !tokens || !/^\d{1,12}$/.test(requests) || !/^\d{1,12}$/.test(tokens)) return;
+  return { requestsToday: Number(requests), tokensThisMinute: Number(tokens) };
+}
+
 export function createGroqInterpreter(
   settings: () => Settings,
   transport: typeof fetch = fetch,
   onUsage?: (tokens: Usage) => void,
 ): Interpreter {
-  let windowStart = 0;
-  let attempts = 0;
-
   return async (query, signal) => {
     const started = performance.now();
-    const now = Date.now();
     const { enabled, key, model = defaultGroqModel } = settings();
     let providerStatus: number | undefined;
+    let remaining: ReturnType<typeof remainingQuota>;
     let providerErrorCode: "json_validate_failed" | undefined;
     let revision: string | undefined;
     function finish(answer: Answer) {
       console.info({
         event: "groq.interpretation", status: answer.status === "error" ? answer.code : answer.status,
         durationMs: Math.round(performance.now() - started), model, providerStatus, revision,
+        ...(remaining && { remaining }),
         ...(providerErrorCode && { providerErrorCode }),
       });
       return answer;
@@ -56,13 +61,6 @@ export function createGroqInterpreter(
     if (!enabled || !key || signal?.aborted) return finish(unavailable);
     const input = textQuery.safeParse(query);
     if (!input.success) return finish(unavailable);
-    if (attempts === 0 || now - windowStart >= 60_000) {
-      windowStart = now;
-      attempts = 0;
-    }
-    if (attempts >= 10) return finish(limited);
-    attempts++;
-
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4_000);
     const transportSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
@@ -79,6 +77,7 @@ export function createGroqInterpreter(
         }),
       });
       providerStatus = response.status;
+      remaining = remainingQuota(response.headers);
       if (!response.ok) {
         if (response.status === 400) {
           // O corpo pode conter o pedido e a geração rejeitada. Registre só o código conhecido.

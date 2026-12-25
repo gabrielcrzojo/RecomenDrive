@@ -9,7 +9,7 @@ const settings = () => ({
 
 export const interpretWithGroq = createGroqInterpreter(settings);
 
-export function interpretationRulesEnabled() {
+export function interpretationEnabled() {
   const { enabled, key } = settings();
-  return enabled && Boolean(key) && process.env.AI_INTERPRETER !== "groq";
+  return enabled && Boolean(key);
 }

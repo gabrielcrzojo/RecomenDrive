@@ -40,6 +40,13 @@ export async function checkDatabase() {
   await getDb().execute(sql`SELECT 1`);
 }
 
+export async function admitText(clientKey: Buffer | null, windowId: number | null) {
+  const { rows } = await getDb().execute<{ admitted: boolean }>(
+    sql`SELECT demo_limits.admit(${clientKey}, ${windowId}) AS admitted`,
+  );
+  return rows[0]?.admitted;
+}
+
 export async function readVersionDetails(lookup: VersionLookup) {
   return catalogVersionDetails(getDb(), lookup);
 }

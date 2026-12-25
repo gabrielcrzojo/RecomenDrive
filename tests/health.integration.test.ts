@@ -1,50 +1,11 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createConnection, createServer, type Socket } from "node:net";
 import { test, type TestContext } from "node:test";
 import { setImmediate } from "node:timers/promises";
-import { fileURLToPath } from "node:url";
 import { healthResponse } from "../src/app/api/health/response.ts";
 
-const next = fileURLToPath(import.meta.resolve("next/dist/bin/next"));
-
-async function startApp(context: TestContext, databaseUrl: string) {
-  const child = spawn(process.execPath, [next, "start", "--hostname", "127.0.0.1", "--port", "0"], {
-    env: { ...process.env, DATABASE_URL: databaseUrl, NEXT_TELEMETRY_DISABLED: "1", FORCE_COLOR: "0" },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  const closed = once(child, "close");
-  context.after(async () => {
-    child.kill("SIGKILL");
-    await closed.catch(() => {});
-  });
-
-  return new Promise<string>((resolve, reject) => {
-    let stdout = "";
-    let stderr = "";
-    const timeout = setTimeout(() => {
-      reject(new Error("O Next.js não iniciou em 10 segundos. Rode pnpm build antes da suíte."));
-    }, 10_000);
-
-    child.stdout.on("data", (chunk) => {
-      stdout += chunk;
-      const origin = /Local:\s+(http:\/\/127\.0\.0\.1:\d+)/.exec(stdout)?.[1];
-      if (origin && stdout.includes("Ready in")) {
-        clearTimeout(timeout);
-        resolve(origin);
-      }
-    });
-    child.stderr.on("data", (chunk) => { stderr += chunk; });
-    void closed.then(([code]) => {
-      clearTimeout(timeout);
-      reject(new Error(`O Next.js encerrou com código ${code}. Rode pnpm build antes da suíte.\n${stderr}`));
-    }, (error: Error) => {
-      clearTimeout(timeout);
-      reject(error);
-    });
-  });
-}
+import { startApp } from "./next-server.ts";
 
 async function checkHealth(origin: string, status: 200 | 503) {
   const started = performance.now();
@@ -80,7 +41,7 @@ test("health retorna 503 no prazo global de 5 s mesmo se a verificação não te
 
 test("health retorna 503 sanitizado e sem cache quando DATABASE_URL está ausente", async (context) => {
   // Uma variável vazia impede a Next de recuperar a URL do .env local.
-  const origin = await startApp(context, "");
+  const { origin } = await startApp(context, "");
   await checkHealth(origin, 503);
 });
 
@@ -142,7 +103,7 @@ test("health consulta PostgreSQL e se recupera de falhas de rede", async (contex
   proxiedUrl.host = `127.0.0.1:${address.port}`;
   proxiedUrl.searchParams.set("sslmode", "disable");
   proxiedUrl.searchParams.set("query_timeout", "90000");
-  const origin = await startApp(context, proxiedUrl.href);
+  const { origin } = await startApp(context, proxiedUrl.href);
 
   await context.test("retorna 200 com uma conexão que leva mais de 2,5 s", async () => {
     mode = "slow-connection";

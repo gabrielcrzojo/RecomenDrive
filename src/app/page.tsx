@@ -7,7 +7,7 @@ import { Results } from "./results";
 
 const messages = {
   invalid_request: "Pedido inválido. Confira os campos e envie novamente.",
-  rate_limited: "Limite de interpretações atingido. Aguarde um minuto ou use a busca manual.",
+  rate_limited: "Limite de interpretações atingido. Tente mais tarde ou use a busca manual.",
   ai_unavailable: "A interpretação está indisponível. Continue pela busca manual.",
   catalog_unavailable: "O catálogo está indisponível. A consulta depende da recuperação do banco. Tente novamente mais tarde.",
 };
@@ -57,6 +57,7 @@ export default function Home() {
       setAnswer(body);
       if (body.status === "error") {
         setMessage(messages[body.code]);
+        if (input.mode === "text") setManual(true);
       } else {
         if (input.mode === "text") {
           if (filterEdits.current === submittedFilterEdits) {
@@ -68,7 +69,10 @@ export default function Home() {
         else setMessage(body.status === "ok" ? `Busca concluída. Versões encontradas: ${body.results.length}.` : "Busca concluída sem versões confirmadas.");
       }
     } catch {
-      if (!controller.signal.aborted) setMessage("Falha na comunicação com a busca. Confira a conexão e tente novamente.");
+      if (!controller.signal.aborted) {
+        setMessage("Falha na comunicação com a busca. Confira a conexão e tente novamente.");
+        if (input.mode === "text") setManual(true);
+      }
     } finally {
       if (!controller.signal.aborted) setPending(false);
     }

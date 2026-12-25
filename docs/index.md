@@ -55,3 +55,5 @@
 - [ADR-06 · Documentação / Aceito para o plano.](./requisitos.md#adr-06)
 
 [API de recomendações e avaliação do piloto](./api-recomendacoes.md)
+
+[Proteção e operação da demo · RD-18](./operacao-demo.md)

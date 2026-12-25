@@ -22,7 +22,10 @@ export default defineConfig({
     command: "node --import ./tests/browser-support/groq.ts node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100",
     url: origin,
     reuseExistingServer: false,
-    env: { DATABASE_URL: baselineUrl, AI_ENABLED: "true", GROQ_API_KEY: "teste-local", NEXT_TELEMETRY_DISABLED: "1" },
+    env: {
+      DATABASE_URL: baselineUrl, AI_ENABLED: "true", GROQ_API_KEY: "teste-local", NEXT_TELEMETRY_DISABLED: "1",
+      AI_LIMIT_SECRET: "segredo-ficticio-para-testes-locais-rd18",
+    },
   }, {
     command: "node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3101",
     url: "http://127.0.0.1:3101",

@@ -2,7 +2,8 @@ import { after } from "next/server";
 import { maxBodyBytes } from "../../../../recommendations/contract";
 import { evaluate } from "../../../../recommendations/evaluate";
 import { searchCatalog } from "../../../../server/db";
-import { interpretationRulesEnabled, interpretWithGroq } from "../../../../server/groq";
+import { interpretationEnabled, interpretWithGroq } from "../../../../server/groq";
+import { withTextLimit } from "../../../../server/text-limits";
 import { createHybridInterpreter, interpretByRules } from "../../../../server/interpretation-rules";
 import { defaultGroqModel } from "../../../../server/groq/interpreter";
 import { recommendationTrace } from "../../../../server/recommendation-trace";
@@ -59,12 +60,14 @@ export async function POST(request: Request) {
         "gen_ai.request.model": process.env.GROQ_MODEL?.trim() || defaultGroqModel,
       })
     : interpretWithGroq;
-  const interpret = interpretationRulesEnabled()
-    ? createHybridInterpreter(groq, trace
+  const external = withTextLimit("global", request, groq);
+  const hybrid = process.env.AI_INTERPRETER !== "groq"
+    ? createHybridInterpreter(external, trace
         ? query => trace.stage("rules.interpret", () => interpretByRules(query), result =>
             result ? outcome(result) : { "recommendation.status": "fallback" })
         : undefined)
-    : groq;
+    : external;
+  const interpret = interpretationEnabled() ? withTextLimit("client", request, hybrid) : groq;
   const search: SearchCatalog = trace
     ? (filters, signal) => trace.stage("catalog.search", () => searchCatalog(filters, signal), outcome)
     : searchCatalog;
