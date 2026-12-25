@@ -402,3 +402,31 @@ O avaliador passou a separar a falha operacional do catálogo da divergência de
 O código da aplicação em `src/` tem a mesma árvore Git nos commits `489b0a9` (série de latência), `0af5993` (ensaio de timeout) e `29c7a9d` (CI com a correção do relatório). A comparação também confirmou igualdade de `package.json`, `pnpm-lock.yaml`, `vercel.json`, `tsconfig.json` e `postcss.config.mjs`. A Preview de timeout acrescentou a espera controlada no transporte durante o build. [CI com Playwright](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51674288519)
 
 Nas duas séries publicadas, o coletor aguardou 1 s após a 30ª resposta antes de cronometrar os cinco minutos de ociosidade. Na série corrigida, os 300.100 ms registrados correspondem a cerca de 301 s desde a última resposta. O coletor agora aplica a pausa de 1 s apenas entre buscas da série. O p95 continua baseado nos 30 tempos do cliente. Os relógios do Chromium e da Vercel apresentaram diferenças nas marcas de horário, por isso a correlação usou o ID da requisição. [Série corrigida](/rd-16/preview-489b0a9.json)
+
+## 25/12/2026 · Matriz da RD-17 {#matriz-rd-17}
+
+**Amostra de usuários ao iniciar a RD-17** — zero participantes. O mantenedor ainda precisa organizar as sessões. Nenhuma tarefa foi observada com pessoas. A revisão técnica local cobriu as três tarefas. [Issue #36](https://github.com/gabrielcrzojo/RecomenDrive/issues/36) · [Casos da RD-11](./ampliacao-rd-11.md#busca-manual-e-casos-para-comparacao) · [Teclado na RD-15](#revisao-movel-rd-15)
+
+### Revisão técnica
+
+O Codex executou o Playwright em Fedora 43, Chromium 160.0.8195.19 headless, viewport de 320 × 740 px. A busca manual, as fichas e a comparação usaram teclado. O cenário do showroom usou cliques para preparar a busca e simular falhas, depois teclado para abrir o GS, girar, voltar à imagem e consultar o GL.
+
+A base foi o SHA `0fd255c0857628042d95cd7d08dfe9f387555994` do merge da RD-16. O reteste incluiu a alteração em `src/app/globals.css` da branch `fix/rd-17-testes-usuarios`. O PostgreSQL 17.12 descartável serviu `rd-11-br-1`. O navegador interceptou a fonte de preço e a mídia do GS. Os hashes do pôster e do GLB r04 locais coincidiram com o manifesto. [CI da base](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51823340384) · [Manifesto](./manifesto-dolphin-mini-gs.md#aceite)
+
+| Tarefa e passos | Esperado | Observado no reteste local | Evidência |
+| --- | --- | --- | --- |
+| Preço · buscar sedã automático até R$ 121.190,00, abrir a ficha e a fonte, reduzir o teto em R$ 0,01 e restaurar | Identificar o Onix Plus Turbo AT, reconhecer o vazio e recuperar a mesma versão | O preço e o link da ficha coincidiram com o cartão. A referência apontou para a tabela nacional, p. 10, linha 5A69HT R8B. A R$ 121.189,99 a tela orientou a ajustar os filtros. O teto original recuperou o Onix com a mesma fonte. O foco voltou ao link e depois ao botão da ficha. | [Ficha](/rd-17/ficha-320.png) |
+| Comparação · buscar hatch manual com cinco lugares até R$ 100.000,00, comparar Mobi e Argo, incluir HB20 e retirar Argo | Identificar valores e ausências por versão e preservar as duas restantes | A comparação passou de duas para três versões e voltou a duas. Mobi e Argo exibiram 400 kg de carga útil. O HB20 exibiu “Indisponível”. Após a remoção, o painel manteve Mobi e HB20 com suas fontes. O foco voltou a **Fechar** e depois a **Comparar**. | [Duas versões](/rd-17/hatches-2-320.png) · [Três versões](/rd-17/comparacao-3-320.png) · [Carga útil](/rd-17/carga-util-depois.png) |
+| Showroom · buscar elétricos a bateria automáticos até R$ 120.000,00, abrir GS, acionar **Ver em 3D**, girar, voltar e abrir GL | Preservar imagem, créditos, navegação e acesso ao GL | O GLB só foi solicitado após a ativação. Tab levou ao modelo com foco visível e a seta esquerda mudou o ângulo. **Voltar à imagem** restaurou o pôster, os créditos e o foco em **Ver em 3D**. Escape devolveu o foco ao cartão. A ficha GL abriu sem botão 3D. | [Pôster e créditos](/rd-17/rd14-poster-320.png) · [Inicial](/rd-17/rd14-modelo-320.png) · [Giro](/rd-17/rd14-modelo-girado-320.png) · [Rede local](/rd-17/rd14-rede-local.json) |
+
+**Acabamento na comparação.** Em 320 px, a linha de carga útil do Mobi e do Argo juntava a unidade ao link em “400 kgFonte”. A leitura ficava mais difícil, mas era possível identificar cada versão e abrir sua fonte. A correção coloca o valor em uma linha própria. O Codex repetiu a comparação com o build limpo e confirmou a separação na captura e no Playwright. Nenhum bloqueio apareceu na revisão técnica local. [Antes](/rd-17/carga-util-antes.png) · [Depois](/rd-17/carga-util-depois.png)
+
+A instalação congelada, o lint, os tipos, o build da aplicação em contêiner Node 24, os 74 testes Node e os 18 cenários Playwright passaram. O mock confirmou 20/20 consultas manuais e as regras locais confirmaram 6/6 casos em cada conjunto de alternativas. Para repetir as capturas, use `RD12_EVIDENCE_DIR` e as [variáveis de mídia da RD-14](./producao-3d.md#showroom-na-preview).
+
+### Sessões e entrega à RD-19
+
+Em 25/12/2026, a [Preview da RD-16](https://recomendrive-5ew8i3d12-gabrieldacruzteixeiraojo-6507.vercel.app) redirecionou ao login da Vercel. O mantenedor deve repetir o roteiro na Preview autorizada com a revisão ampliada e o GLB r04 quando o deploy da correção estiver disponível. Use a mesma URL para duas ou três pessoas. Registre data, SHA, revisão, dispositivo, navegador e entrada por sessão anônima. Peça uma tentativa antes de oferecer ajuda e anote por tarefa se a pessoa concluiu sem ajuda, com ajuda ou falhou.
+
+Para cada problema, registre passos, esperado, observado, impacto, gravidade e próximo passo. Um bloqueio impede concluir a tarefa, identificar a versão ou o preço ou continuar pelo teclado ou pela alternativa ao 3D. Um desvio importante com conclusão é relevante. Uma dificuldade de leitura com tarefa compreensível é acabamento. Vincule a correção ao PR e repita a tarefa na Preview corrigida. Identifique quem fez o reteste técnico se a pessoa não puder voltar.
+
+O mantenedor deve entregar à RD-19 o SHA final, a matriz com os resultados reais, as pendências e a decisão por fluxo. Um bloqueio reproduzível impede o aceite do fluxo afetado. A RD-19 também mantém o reteste físico de rede e recuperação da RD-15.

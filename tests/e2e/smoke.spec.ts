@@ -100,8 +100,11 @@ test.describe("showroom da RD-14 com mídia interceptada", () => {
     const search = async () => {
       await page.goto("/");
       await page.getByRole("button", { name: "Abrir busca manual" }).click();
+      await page.getByLabel("Teto de preço (R$)").fill("120.000,00");
+      await page.getByRole("combobox", { name: "Câmbio", exact: true }).selectOption("automatic");
       await page.getByRole("combobox", { name: "Propulsão", exact: true }).selectOption("battery_electric");
       await page.getByRole("button", { name: "Buscar com estes filtros" }).click();
+      await expect(page.getByRole("article")).toHaveCount(2);
     };
     await search();
     const gs = page.getByRole("button", { name: /Ver ficha de BYD Dolphin Mini GS/ });
@@ -164,22 +167,39 @@ test.describe("showroom da RD-14 com mídia interceptada", () => {
     await expect(open).toHaveCount(0);
     await close.click();
 
-    await gs.click();
-    await open.click();
+    await tabTo(page, gs);
+    await page.keyboard.press("Enter");
+    await tabTo(page, open);
+    await page.keyboard.press("Enter");
     await expect(dialog.getByText(/Modelo 3D carregado/)).toBeVisible();
     if (localGlb && draco) expect(wasmRequests).toBe(2);
     const viewer = dialog.locator("model-viewer");
     const orbit = () => viewer.evaluate(el => (el as HTMLElement & { getCameraOrbit(): { theta: number } }).getCameraOrbit().theta);
     const angle = await orbit();
     if (evidence) await viewer.screenshot({ path: join(evidence, "rd14-modelo-320.png") });
-    await viewer.locator(".userInput").press("ArrowLeft");
+    await page.keyboard.press("Tab");
+    await expect(dialog.locator(".vehicle-viewer")).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("ArrowLeft");
     await expect.poll(orbit).not.toBe(angle);
     if (evidence) await viewer.screenshot({ path: join(evidence, "rd14-modelo-girado-320.png") });
-    await dialog.getByRole("button", { name: "Voltar à imagem" }).click();
+    await page.keyboard.press("Shift+Tab");
+    await expect(dialog.getByRole("button", { name: "Voltar à imagem" })).toBeFocused();
+    await page.keyboard.press("Enter");
     await expect(open).toBeFocused();
     await expect(viewer).toHaveCount(0);
+    if (process.env.RD14_LOCAL_POSTER) {
+      const image = dialog.getByRole("img", { name: /Imagem do exterior de BYD Dolphin Mini GS/ });
+      await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBe(dolphinMini.cover.width);
+    }
     await expect(dialog.getByRole("link", { name: "CC BY 4.0" })).toBeVisible();
-    await close.click();
+    await page.keyboard.press("Escape");
+    await expect(gs).toBeFocused();
+    await tabTo(page, gl);
+    await page.keyboard.press("Enter");
+    await expect(dialog.getByRole("heading", { name: "Identificação e preço" })).toBeVisible();
+    await expect(open).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(gl).toBeFocused();
     await page.getByRole("button", { name: "Comparar", exact: true }).click();
     await expect(dialog.getByRole("heading", { name: "Identificação e preço" })).toBeVisible();
     expect(requests).toEqual(Array(4).fill(modelUrl));
@@ -512,7 +532,7 @@ test.describe("fichas e comparação com a RD-11", () => {
     await expect(cards).toHaveCount(1);
 
     const profile = cards.first().getByRole("button", { name: /^Ver ficha/ });
-    await expect(profile).toHaveAccessibleName(/ano-modelo 2026/);
+    await expect(profile).toHaveAccessibleName(/Onix Plus Turbo AT .* · ano-modelo 2026/);
     const source = await cards.first().getByRole("link", { name: "Consultar fonte do preço" }).getAttribute("href");
     await tabTo(page, profile);
     await page.keyboard.press("Enter");
@@ -544,6 +564,25 @@ test.describe("fichas e comparação com a RD-11", () => {
     await page.keyboard.press("Enter");
     await expect(profile).toBeFocused();
     await expect(price).toHaveValue("121.190,00");
+
+    for (const ceiling of ["121.189,99", "121.190,00"]) {
+      await tabTo(page, price);
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.insertText(ceiling);
+      await tabTo(page, submit);
+      await page.keyboard.press("Enter");
+      await expect(page.getByText(`Revisão ${revision}`, { exact: true })).toBeVisible();
+      await expect(body).toHaveValue("sedan");
+      await expect(transmission).toHaveValue("automatic");
+      if (ceiling === "121.189,99") {
+        await expect(page.getByText(/Nenhuma versão atende a todos os critérios/)).toBeVisible();
+        await expect(cards).toHaveCount(0);
+      } else {
+        await expect(cards).toHaveCount(1);
+        await expect(cards.first().getByText("R$ 121.190,00")).toBeVisible();
+        await expect(cards.first().getByRole("link", { name: "Consultar fonte do preço" })).toHaveAttribute("href", source!);
+      }
+    }
 
     await tabTo(page, transmission);
     await page.keyboard.press("Home");
@@ -593,19 +632,38 @@ test.describe("fichas e comparação com a RD-11", () => {
     await tabTo(page, price);
     await page.keyboard.press("ControlOrMeta+a");
     await page.keyboard.insertText("100.000,00");
+    await tabTo(page, page.getByLabel("Mínimo de lugares"));
+    await page.keyboard.insertText("5");
     await tabTo(page, submit);
     await page.keyboard.press("Enter");
     await expect(cards).toHaveCount(3);
     await expect(selectedChecks).toHaveCount(0);
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       await tabTo(page, checks.nth(i));
       await page.keyboard.press("Space");
     }
     await tabTo(page, compare);
     await page.keyboard.press("Enter");
+    await expect(dialog.getByRole("heading", { name: "Comparação de 2 versões" })).toBeVisible();
+    await expect(remove.nth(0)).toHaveAccessibleName(/Mobi Like/);
+    await expect(remove.nth(1)).toHaveAccessibleName(/Argo Drive/);
+    await inspectComparisonPrices(page, dialog, "hatches-2-320.png");
+    await page.keyboard.press("Escape");
+    await expect(compare).toBeFocused();
+    await tabTo(page, checks.nth(2));
+    await page.keyboard.press("Space");
+    await tabTo(page, compare);
+    await page.keyboard.press("Enter");
     await expect(dialog.getByRole("heading", { name: "Comparação de 3 versões" })).toBeVisible();
     await expect(dialog.getByRole("button", { name: /Remover .*(Mobi|Argo|HB20)/ })).toHaveCount(3);
     await expect(dialog.getByRole("link", { name: /^Consultar fonte do preço de / })).toHaveCount(3);
+    const payload = dialog.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Carga útil (kg)" }) });
+    const unavailable = payload.getByRole("cell").filter({ hasText: "Indisponível" });
+    await expect(unavailable).toHaveCount(1);
+    await expect(unavailable).toContainText("HB20 Comfort");
+    await expect(unavailable.locator(".spec-cell-context")).toBeVisible();
+    await expect(payload.locator(".spec-value > strong").first()).toHaveCSS("display", "block");
+    if (evidence) await payload.screenshot({ path: join(evidence, "carga-util-320.png") });
     await narrowPanel(dialog);
     await inspectComparisonPrices(page, dialog, "comparacao-3-320.png");
 
