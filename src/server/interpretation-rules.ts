@@ -58,6 +58,8 @@ function cents(match: RegExpMatchArray) {
 }
 
 const requirementRules: Rule[] = [
+  // O contexto da viagem, sozinho, não exige assentos nem ISOFIX (BR-04).
+  [/^(?:viajo|viajamos|vou viajar|vamos viajar) com (?:as )?criancas$/, () => ({})],
   ...choiceRules(gearbox, excludedTransmissions => ({ excludedTransmissions }), gearboxPrefix),
   ...choiceRules(carBody, excludedBodyTypes => ({ excludedBodyTypes })),
   ...choiceRules(motor, excludedPowertrains => ({ excludedPowertrains })),

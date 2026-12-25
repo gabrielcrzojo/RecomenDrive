@@ -87,6 +87,10 @@ O módulo de servidor `src/server/groq/index.ts` exporta `interpretWithGroq` com
 
 Cada instância permite dez tentativas externas em uma janela fixa de 60 segundos iniciada pela primeira tentativa. Pedidos inválidos, modo manual, interpretação por regras e configuração inativa não consomem a janela. Na Preview e em produção, cada processo mantém seu contador em memória. Reinícios zeram o contador e instâncias concorrentes têm limites independentes. O limite local e o HTTP 429 da Groq produzem `rate_limited` (HTTP 429). Falha de transporte, prazo excedido ou resposta inválida produzem `ai_unavailable` (HTTP 503). O log registra o resultado, duração, modelo, status HTTP do provedor e a revisão do modelo quando há um fingerprint reconhecido.
 
+No modo híbrido, as regras locais reconhecem uma frase de contexto como “Viajo com crianças” e retornam filtros vazios. Quando há requisitos explícitos em outra parte do pedido, a busca os conserva. Por exemplo, “Viajo com crianças e preciso de ISOFIX” exige ISOFIX. Uma frase com trecho desconhecido segue inteira para a Groq. [BR-04](./requisitos.md#br-04)
+
+Se a Groq devolver HTTP 400 com `json_validate_failed`, o evento `groq.interpretation` inclui `providerErrorCode` com esse código. A aplicação responde HTTP 503 com `ai_unavailable` e mantém o limite de uma tentativa. O log exclui a mensagem e a geração rejeitada. [Códigos da Groq](https://console.groq.com/docs/errors)
+
 O [smoke integrado na Preview](./api-recomendacoes.md#smoke-integrado-na-preview) verifica a chamada real do provedor e a equivalência com a busca manual na revisão curada. A suíte Playwright da RD-09 repete o fluxo com transporte simulado.
 
 Para executar esse smoke uma vez antes da integração da rota, use `node scripts/groq-preview-smoke.ts && pnpm build` como Build Command de um deploy individual de Preview da branch. O script verifica o ponteiro publicado e rejeita privilégios de escrita nas tabelas do catálogo antes da chamada externa. O build habitual e a CI seguem offline quanto à Groq.

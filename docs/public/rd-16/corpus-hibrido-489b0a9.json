@@ -1,0 +1,908 @@
+{
+  "startedAt": "2026-12-24T16:46:16.470Z",
+  "mode": "hybrid",
+  "interpreter": "openai/gpt-oss-20b",
+  "corpusHash": "52bdf0664633a9c10f58d9c16814576375c7b9f36e75c54e139bc711a065236d",
+  "totals": {
+    "exact": 24,
+    "cases": 24,
+    "preserved": 30,
+    "mandatory": 30,
+    "interpretationErrors": 0,
+    "manual": 20,
+    "clear": 20,
+    "violations": 0,
+    "returned": 23
+  },
+  "cases": [
+    {
+      "id": "RD10-01",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "maxPriceCents": 13000000,
+          "transmission": "automatic",
+          "priorities": [
+            "luggage_space"
+          ]
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "maxPriceCents": 13000000,
+          "transmission": "automatic",
+          "priorities": [
+            "luggage_space"
+          ]
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-tera-g1-2026-170-tsi-a6-comfort",
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+            "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+          ],
+          "coverage": "complete",
+          "eligible": [
+            "vw-tera-g1-2026-170-tsi-a6-comfort",
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+            "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-tera-g1-2026-170-tsi-a6-comfort",
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+            "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+          ],
+          "coverage": "complete",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-02",
+      "route": "rules",
+      "expected": {
+        "filters": {},
+        "question": null
+      },
+      "observed": {
+        "filters": {},
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-polo-g6-2026-mpi-m5-track",
+            "vw-tera-g1-2026-mpi-m5",
+            "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+          ],
+          "coverage": "complete",
+          "eligible": [
+            "vw-polo-g6-2026-mpi-m5-track",
+            "vw-tera-g1-2026-mpi-m5",
+            "fiat-strada-g2-2027-13-m5-endurance-cabine-plus",
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+            "byd-dolphin-mini-g1-2027-gs-38-88-kwh",
+            "vw-tera-g1-2026-170-tsi-a6-comfort"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-polo-g6-2026-mpi-m5-track",
+            "vw-tera-g1-2026-mpi-m5",
+            "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+          ],
+          "coverage": "complete",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-03",
+      "route": "rules",
+      "expected": {
+        "filters": {},
+        "question": "monthly_budget"
+      },
+      "observed": {
+        "filters": {},
+        "question": "monthly_budget"
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": null
+    },
+    {
+      "id": "RD10-04",
+      "route": "rules",
+      "expected": {
+        "filters": {},
+        "question": "conflicting_requirements"
+      },
+      "observed": {
+        "filters": {},
+        "question": "conflicting_requirements"
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": null
+    },
+    {
+      "id": "RD10-05",
+      "route": "rules",
+      "expected": {
+        "filters": {},
+        "question": "unsupported_requirement"
+      },
+      "observed": {
+        "filters": {},
+        "question": "unsupported_requirement"
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": null
+    },
+    {
+      "id": "RD10-06",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "maxPriceCents": 9669000
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "maxPriceCents": 9669000
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-polo-g6-2026-mpi-m5-track"
+          ],
+          "coverage": "complete",
+          "eligible": [
+            "vw-polo-g6-2026-mpi-m5-track"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-polo-g6-2026-mpi-m5-track"
+          ],
+          "coverage": "complete",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-07",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "maxPriceCents": 9668999
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "maxPriceCents": 9668999
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "no_eligible",
+          "eligible": []
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "no_eligible",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-08",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "bodyType": "pickup",
+          "minPayloadKg": 720
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "bodyType": "pickup",
+          "minPayloadKg": 720
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+          ],
+          "coverage": "complete",
+          "eligible": [
+            "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+          ],
+          "coverage": "complete",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-09",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "bodyType": "pickup",
+          "minPayloadKg": 721
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "bodyType": "pickup",
+          "minPayloadKg": 721
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "no_eligible",
+          "eligible": []
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "no_eligible",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-10",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "powertrain": "battery_electric",
+          "minPayloadKg": 500
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "powertrain": "battery_electric",
+          "minPayloadKg": 500
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "insufficient_coverage",
+          "eligible": []
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "insufficient_coverage",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-11",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "minPayloadKg": 700
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "minPayloadKg": 700
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+          ],
+          "coverage": "partial_coverage",
+          "eligible": [
+            "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+          ],
+          "coverage": "partial_coverage",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-12",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "requiresIsofix": true
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "requiresIsofix": true
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-polo-g6-2026-mpi-m5-track",
+            "vw-tera-g1-2026-mpi-m5",
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh"
+          ],
+          "coverage": "complete",
+          "eligible": [
+            "vw-polo-g6-2026-mpi-m5-track",
+            "vw-tera-g1-2026-mpi-m5",
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+            "byd-dolphin-mini-g1-2027-gs-38-88-kwh",
+            "vw-tera-g1-2026-170-tsi-a6-comfort"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-polo-g6-2026-mpi-m5-track",
+            "vw-tera-g1-2026-mpi-m5",
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh"
+          ],
+          "coverage": "complete",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-13",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "transmission": "manual",
+          "minSeats": 5,
+          "requiresIsofix": true
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "transmission": "manual",
+          "minSeats": 5,
+          "requiresIsofix": true
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-polo-g6-2026-mpi-m5-track",
+            "vw-tera-g1-2026-mpi-m5"
+          ],
+          "coverage": "complete",
+          "eligible": [
+            "vw-polo-g6-2026-mpi-m5-track",
+            "vw-tera-g1-2026-mpi-m5"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-polo-g6-2026-mpi-m5-track",
+            "vw-tera-g1-2026-mpi-m5"
+          ],
+          "coverage": "complete",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-14",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "maxPriceCents": 12699000,
+          "transmission": "automatic",
+          "bodyType": "suv"
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "maxPriceCents": 12699000,
+          "transmission": "automatic",
+          "bodyType": "suv"
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-tera-g1-2026-170-tsi-a6-comfort"
+          ],
+          "coverage": "complete",
+          "eligible": [
+            "vw-tera-g1-2026-170-tsi-a6-comfort"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-tera-g1-2026-170-tsi-a6-comfort"
+          ],
+          "coverage": "complete",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-15",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "minSeats": 7
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "minSeats": 7
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "no_eligible",
+          "eligible": []
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "no_eligible",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-16",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "bodyType": "sedan"
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "bodyType": "sedan"
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "no_eligible",
+          "eligible": []
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "no_eligible",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-17",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "transmission": "cvt"
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "transmission": "cvt"
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "no_eligible",
+          "eligible": []
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "no_eligible",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-18",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "powertrain": "plug_in_hybrid"
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "powertrain": "plug_in_hybrid"
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "no_eligible",
+          "eligible": []
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [],
+          "coverage": "no_eligible",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-19",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "bodyType": "hatchback",
+          "powertrain": "battery_electric"
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "bodyType": "hatchback",
+          "powertrain": "battery_electric"
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+            "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+          ],
+          "coverage": "complete",
+          "eligible": [
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+            "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+            "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+          ],
+          "coverage": "complete",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-20",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "transmission": "manual",
+          "bodyType": "suv",
+          "priorities": [
+            "luggage_space",
+            "lower_price"
+          ]
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "transmission": "manual",
+          "bodyType": "suv",
+          "priorities": [
+            "luggage_space",
+            "lower_price"
+          ]
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-tera-g1-2026-mpi-m5"
+          ],
+          "coverage": "complete",
+          "eligible": [
+            "vw-tera-g1-2026-mpi-m5"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-tera-g1-2026-mpi-m5"
+          ],
+          "coverage": "complete",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-21",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "bodyType": "pickup",
+          "priorities": [
+            "lower_price",
+            "cargo_capacity"
+          ]
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "bodyType": "pickup",
+          "priorities": [
+            "lower_price",
+            "cargo_capacity"
+          ]
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+          ],
+          "coverage": "complete",
+          "eligible": [
+            "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "fiat-strada-g2-2027-13-m5-endurance-cabine-plus"
+          ],
+          "coverage": "complete",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-22",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "powertrain": "battery_electric",
+          "priorities": [
+            "urban_size"
+          ]
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "powertrain": "battery_electric",
+          "priorities": [
+            "urban_size"
+          ]
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+            "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+          ],
+          "coverage": "complete",
+          "eligible": [
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+            "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+            "byd-dolphin-mini-g1-2027-gs-38-88-kwh"
+          ],
+          "coverage": "complete",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-23",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "bodyType": "suv",
+          "powertrain": "combustion",
+          "priorities": [
+            "lower_price"
+          ]
+        },
+        "question": null
+      },
+      "observed": {
+        "filters": {
+          "bodyType": "suv",
+          "powertrain": "combustion",
+          "priorities": [
+            "lower_price"
+          ]
+        },
+        "question": null
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": {
+        "expected": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-tera-g1-2026-mpi-m5",
+            "vw-tera-g1-2026-170-tsi-a6-comfort"
+          ],
+          "coverage": "complete",
+          "eligible": [
+            "vw-tera-g1-2026-mpi-m5",
+            "vw-tera-g1-2026-170-tsi-a6-comfort"
+          ]
+        },
+        "observed": {
+          "revision": "rd-04-amostra-br-2",
+          "ids": [
+            "vw-tera-g1-2026-mpi-m5",
+            "vw-tera-g1-2026-170-tsi-a6-comfort"
+          ],
+          "coverage": "complete",
+          "invalid": []
+        },
+        "result": "confere"
+      }
+    },
+    {
+      "id": "RD10-24",
+      "route": "rules",
+      "expected": {
+        "filters": {
+          "requiresIsofix": true
+        },
+        "question": "monthly_budget"
+      },
+      "observed": {
+        "filters": {
+          "requiresIsofix": true
+        },
+        "question": "monthly_budget"
+      },
+      "interpretation": "confere",
+      "operationalError": null,
+      "manual": null
+    }
+  ]
+}

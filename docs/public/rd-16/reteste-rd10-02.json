@@ -1,0 +1,181 @@
+{
+  "sha": "489b0a9275d535200bde577178a639c68822e606",
+  "deploymentId": "dpl_6SqhQEahXWpEog5kAvXt1o1sdbu2",
+  "origin": "https://recomendrive-5ew8i3d12-gabrieldacruzteixeiraojo-6507.vercel.app",
+  "branch": "chore/rd-16-validacao-release",
+  "mode": "hybrid",
+  "revision": "rd-14-preview-2",
+  "observations": [
+    {
+      "id": "RD10-02",
+      "startedAt": "2026-12-24T15:34:02.693Z",
+      "ms": 1400,
+      "requestId": "gru1::gru1::v45rt-1798126442713-86ccd1cca255",
+      "http": 200,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "filters": {},
+      "results": [
+        {
+          "versionId": "fiat-mobi-g1-2026-10-m5-like",
+          "cents": 7906000
+        },
+        {
+          "versionId": "fiat-argo-g1-2026-10-m5-drive",
+          "cents": 9299000
+        },
+        {
+          "versionId": "hyundai-hb20-g2-2027-10-m5-comfort",
+          "cents": 9614000
+        }
+      ],
+      "matches": true,
+      "route": "rules"
+    },
+    {
+      "id": "RD10-02",
+      "startedAt": "2026-12-24T15:34:05.149Z",
+      "ms": 95,
+      "requestId": "gru1::gru1::gmm24-1798126445168-6aa734d0aa04",
+      "http": 200,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "filters": {},
+      "results": [
+        {
+          "versionId": "fiat-mobi-g1-2026-10-m5-like",
+          "cents": 7906000
+        },
+        {
+          "versionId": "fiat-argo-g1-2026-10-m5-drive",
+          "cents": 9299000
+        },
+        {
+          "versionId": "hyundai-hb20-g2-2027-10-m5-comfort",
+          "cents": 9614000
+        }
+      ],
+      "matches": true,
+      "route": "rules"
+    },
+    {
+      "id": "RD10-02",
+      "startedAt": "2026-12-24T15:34:06.269Z",
+      "ms": 89,
+      "requestId": "gru1::gru1::rm86c-1798126446287-938a996a3e8c",
+      "http": 200,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "filters": {},
+      "results": [
+        {
+          "versionId": "fiat-mobi-g1-2026-10-m5-like",
+          "cents": 7906000
+        },
+        {
+          "versionId": "fiat-argo-g1-2026-10-m5-drive",
+          "cents": 9299000
+        },
+        {
+          "versionId": "hyundai-hb20-g2-2027-10-m5-comfort",
+          "cents": 9614000
+        }
+      ],
+      "matches": true,
+      "route": "rules"
+    },
+    {
+      "id": "manual",
+      "startedAt": "2026-12-24T15:34:07.366Z",
+      "ms": 89,
+      "requestId": "gru1::gru1::v45rt-1798126447384-0898ec22ce83",
+      "http": 200,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "filters": {},
+      "results": [
+        {
+          "versionId": "fiat-mobi-g1-2026-10-m5-like",
+          "cents": 7906000
+        },
+        {
+          "versionId": "fiat-argo-g1-2026-10-m5-drive",
+          "cents": 9299000
+        },
+        {
+          "versionId": "hyundai-hb20-g2-2027-10-m5-comfort",
+          "cents": 9614000
+        }
+      ],
+      "matches": true,
+      "route": "manual"
+    },
+    {
+      "id": "ISOFIX",
+      "startedAt": "2026-12-24T15:34:08.465Z",
+      "ms": 93,
+      "requestId": "gru1::gru1::6hnd8-1798126448481-61d3a6a61c4c",
+      "http": 200,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "filters": {
+        "requiresIsofix": true
+      },
+      "results": [
+        {
+          "versionId": "fiat-mobi-g1-2026-10-m5-like",
+          "cents": 7906000
+        },
+        {
+          "versionId": "fiat-argo-g1-2026-10-m5-drive",
+          "cents": 9299000
+        },
+        {
+          "versionId": "hyundai-hb20-g2-2027-10-m5-comfort",
+          "cents": 9614000
+        }
+      ],
+      "matches": true,
+      "route": "rules"
+    },
+    {
+      "id": "EXT-04",
+      "startedAt": "2026-12-24T15:34:09.585Z",
+      "ms": 611,
+      "requestId": "gru1::gru1::tnj7g-1798126449603-2c551aeb9699",
+      "http": 200,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "filters": {
+        "transmission": "automatic",
+        "priorities": [
+          "lower_price",
+          "luggage_space"
+        ]
+      },
+      "results": [
+        {
+          "versionId": "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at",
+          "cents": 12119000
+        },
+        {
+          "versionId": "vw-tera-g1-2026-170-tsi-a6-comfort",
+          "cents": 12699000
+        },
+        {
+          "versionId": "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+          "cents": 11899000
+        }
+      ],
+      "matches": true,
+      "route": "groq",
+      "provider": {
+        "model": "openai/gpt-oss-20b",
+        "status": "interpreted",
+        "serverMs": 455,
+        "providerStatus": 200,
+        "timestamp": "2026-12-24T15:34:10.083Z"
+      }
+    }
+  ]
+}

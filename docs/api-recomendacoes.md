@@ -84,7 +84,41 @@ Infraestrutura prepara um deploy de Preview isolado com credencial de leitura pa
 2. Reenvie os mesmos filtros pelo formulário manual no mesmo deploy. Compare a revisão, os IDs ordenados e os preços. Corrija o teto para R$ 0,29 e confirme o vazio com os filtros aplicados.
 3. Em uma Preview com a IA desligada, envie o mesmo texto e confirme a resposta `ai_unavailable`, a preservação da frase e a recuperação pelo formulário manual. Identifique os deploys, a revisão e o número de buscas na evidência.
 
-QA mede o p95 na RD-16 com pelo menos 30 buscas representativas na Preview, incluindo a primeira chamada e duas buscas simultâneas reportadas separadamente. [RNF-01](./requisitos.md#rnf-01) · [Execução de 21/12/2026](./diario.md#smoke-integrado-preview-rd-10)
+O ensaio da RD-16 usa a revisão ampliada com a mídia aprovada. [Execução de 21/12/2026](./diario.md#smoke-integrado-preview-rd-10) · [Validação do candidato](./diario.md#validacao-rd-16)
+
+## Validação do candidato à release {#validacao-rd-16}
+
+O candidato corrigido `489b0a9` passou nos 24 pedidos rotulados e registrou p95 de 635 ms em 30 buscas. [Diário da validação completa](./diario.md#validacao-corrigida-rd-16) · [Corpus híbrido](/rd-16/corpus-hibrido-489b0a9.json) · [Medições da Preview](/rd-16/preview-489b0a9.json)
+
+### Série histórica
+
+Com a chave autorizada no ambiente do avaliador e o PostgreSQL 17 descartável em `TEST_DATABASE_URL`, rode uma vez o modo híbrido. Use um caminho novo para cada relatório. O avaliador mantém a revisão `rd-04-amostra-br-2` e os 24 rótulos da RD-10.
+
+```sh
+RD16_REPORT=/tmp/rd16-corpus.json pnpm --silent pilot:evaluate hybrid
+```
+
+O JSON registra a data, o modelo, o hash do corpus e as contagens. Em cada caso, `expected` e `observed` mostram os filtros na ordem das prioridades e o código de esclarecimento. `interpretation` indica a conformidade do conteúdo e fica nulo quando a interpretação falha. `operationalError` registra o primeiro erro de execução do caso. O denominador inclui os 24 pedidos.
+
+A consulta independente em `manual` usa os filtros esperados e compara a revisão, os IDs ordenados e a cobertura. A lista `invalid` indica as versões fora do conjunto elegível. Se o catálogo estiver indisponível, `manual.operationalError` registra `catalog_unavailable` e `manual.result` fica nulo. Uma resposta válida que diverge do rótulo recebe `divergente`. Nos quatro esclarecimentos, `manual` fica nulo. [Relatório de 24/12/2026](/rd-16/corpus-hibrido.json) · [Rótulos originais](/rd-10/corpus.json)
+
+### Latência e recuperação na Preview
+
+Antes de iniciar, confira na Vercel o SHA e a URL do deploy de Preview, a branch do catálogo, `AI_ENABLED=true`, o modo híbrido e o modelo. A chave fica no servidor. Use a revisão ampliada com o pôster e o GLB r04 do Dolphin Mini GS. Para uma Preview protegida, defina `RD16_STORAGE_STATE` com o caminho do estado autenticado do Playwright fora do repositório.
+
+```sh
+RD16_PREVIEW_ORIGIN="$ORIGEM_PREVIEW" RD16_SHA="$SHA_COMPLETO" \
+  RD16_REVISION="$REVISAO_PUBLICADA" RD16_RESULTS=/tmp/rd16-preview.json \
+  node scripts/measure-preview.ts
+```
+
+O coletor verifica a ficha do GS e os caminhos da mídia antes da série. A lista fixa segue a ordem do [corpus RD-10](/rd-10/corpus.json), seguida de EXT-02, EXT-04, EXT-06 e EXT-08 do [conjunto externo](/rd-10/fora-rd10.json) e UNI-01 e UNI-06 dos [tetos combinados](/rd-10/tetos-combinados.json). A série inclui filtros explícitos, prioridades, esclarecimentos e buscas vazias. No SHA `d9b2c0e`, cinco pedidos seguiram para a Groq. A correção de RD10-02 passou a resolver o contexto de viagem com crianças localmente. Os quatro casos EXT continuam seguindo para a Groq. [Investigação e reteste](./diario.md#reteste-rd10-02)
+
+O Chromium envia os 30 pedidos em sequência, com um segundo de pausa entre eles. O relógio da página mede do envio do POST à leitura integral do corpo e arredonda para cima em milissegundos. A série inclui falhas HTTP, erros de rede e timeouts de 10 s. O p95 usa a 29ª duração em ordem crescente. Depois de cinco minutos sem buscas, o coletor mede RD10-02 e inicia RD10-02 e EXT-04 simultaneamente. Essas três observações ficam fora do p95. [Resultados da Preview](./diario.md#preview-rd-16) · [Tempos e rotas por requisição](/rd-16/preview.json)
+
+Associe cada `requestId` e horário aos logs do deploy. `expectedRoute` indica a previsão local. Confirme a rota no servidor e registre, por ID, as chamadas à Groq com duração, modelo, status e HTTP do provedor. Use o evento `groq.interpretation` para confirmar o sucesso de EXT-04. Quando a confirmação faltar, registre a pendência. Anexe apenas os dados sanitizados.
+
+No Chromium, o coletor reenvia EXT-04 pelo formulário manual e compara filtros, revisão, IDs em ordem e preços em centavos. Em seguida, intercepta uma busca textual com HTTP 503 após 4 s e mede a exibição da opção manual e a recuperação no catálogo. Confira também a duração do backend em um ensaio controlado de indisponibilidade do provedor. A UI deve oferecer o manual em até 5 s e o backend deve encerrar antes de 5 s. Se o p95 exceder 3 s, registre a métrica fora da meta e encaminhe a decisão ao mantenedor antes da promoção. [RNF-01](./requisitos.md#rnf-01) · [Timeout do servidor na Preview](./diario.md#timeout-preview-rd-16)
 
 ## Reproduzir a avaliação
 

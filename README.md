@@ -94,7 +94,7 @@ pnpm --silent catalog:export --revision sintetica-1 > /tmp/catalogo-sintetico-ex
 
 ## Verificações
 
-Execute os comandos abaixo na raiz do repositório após instalar as dependências. A [CI](.github/workflows/ci.yml) executa as mesmas verificações em pull requests e em pushes para `main`.
+Execute os comandos abaixo na raiz do repositório após instalar as dependências. A [CI](.github/workflows/ci.yml) executa as verificações automatizadas em pull requests e em pushes para `main`. A validação real da RD-16 usa uma Preview autorizada.
 
 ### Lint
 
@@ -159,6 +159,10 @@ O teste do showroom intercepta a mídia da ficha, verifica abertura explícita, 
 
 A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de teste. A CI também roda `pnpm pilot:evaluate rules tetos-combinados` e `pnpm pilot:evaluate rules cambios-por-carroceria` para verificar as consultas por alternativa sem Groq. [API, corpus e modo Groq](docs/api-recomendacoes.md)
 
+### Validação do candidato à release
+
+Com `TEST_DATABASE_URL` e a chave da Groq no ambiente do avaliador, use `RD16_REPORT=/tmp/rd16-corpus.json pnpm --silent pilot:evaluate hybrid` para registrar os 24 casos. Para medir a Preview, configure o deploy, a revisão e o acesso do Chromium conforme o roteiro e execute `node scripts/measure-preview.ts`. Use novos caminhos de saída a cada rodada. [Procedimento da RD-16](docs/api-recomendacoes.md#validacao-rd-16)
+
 ## Estrutura
 
 | Caminho | Responsabilidade |
@@ -168,7 +172,7 @@ A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de
 | [`src/server/`](src/server/) | Conexão PostgreSQL usada pelas rotas do servidor |
 | [`drizzle/`](drizzle/) | Migrações e histórico do schema |
 | [`data/`](data/) | Contrato, fixture sintética e [amostra brasileira curada](docs/amostra-catalogo.md) |
-| [`scripts/`](scripts/) | Comandos de manutenção do catálogo |
+| [`scripts/`](scripts/) | Manutenção do catálogo, avaliação do corpus e medição da Preview |
 | [`scripts/3d/`](scripts/3d/) | Diagnóstico do Blender e inspeção offline de GLBs para a [produção 3D](docs/producao-3d.md) |
 | [`tests/`](tests/) | Contrato de busca offline, integração com PostgreSQL e testes de navegador |
 | [`docs/`](docs/index.md) | Requisitos, decisões, planejamento e diário do projeto |
