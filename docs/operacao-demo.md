@@ -1,6 +1,6 @@
 # Proteção e operação da demo · RD-18
 
-Em 25/12/2026, a [issue #37](https://github.com/gabrielcrzojo/RecomenDrive/issues/37) tem validação local com Groq simulada. A ativação pública continua pendente. O projeto adota o plano gratuito da Groq como referência. O mantenedor precisa confirmar as cotas da organização e a infraestrutura precisa validar a política em Preview. Até lá, a configuração candidata para a RD-19 é `AI_ENABLED=false` com o catálogo publicado e a busca manual disponível.
+O [PR #42](https://github.com/gabrielcrzojo/RecomenDrive/pull/42) implementa a [issue #37](https://github.com/gabrielcrzojo/RecomenDrive/issues/37). Em 25/12/2026, a Preview usou o plano gratuito da Groq e a revisão `rd-14-preview-2`. A configuração candidata para a RD-19 mantém `AI_ENABLED=false` em Production até a confirmação das cotas restantes da organização.
 
 ## Configuração por ambiente
 
@@ -28,6 +28,8 @@ Consulta em **25/12/2026** à [tabela pública do plano gratuito da Groq](https:
 **Use uma única origem de chamadas externas por minuto.** Os tetos de minuto são compartilhados por agendamento. Durante a série da Preview ou a avaliação direta, desligue a IA pública e aguarde 61 s desde a última chamada. Use o mesmo orçamento de Preview para o ensaio reduzido e para a série. Se houver outro consumidor na organização, confirme o saldo antes do ensaio. A reserva diária cobre outros usos e imprevistos. Recalcule a política se houver cotas separadas de entrada e saída.
 
 A API aceita até 4.096 bytes e 500 pontos de código na frase. O ensaio local com `tiktoken` 0.14.0 e `o200k_harmony` contou o JSON enviado ao transporte simulado, incluindo instruções, mensagem e schema. Com 500 caracteres de controle, foram 8.178 bytes e 3.153 tokens. Com 500 pontos de código de quatro bytes, foram 3.153 tokens na amostra mais longa. A saída permite até 450 tokens. A reserva de 5.000 deixa 1.397 tokens de folga sobre essas amostras para o formato interno do provedor e variações da entrada.
+
+Em 25/12/2026, uma sondagem real com 500 caracteres confirmou pelos cabeçalhos da API **100 RPD e 8.000 TPM**. A Groq respondeu HTTP 200 em 588 ms, com 1.287 tokens de entrada e 150 de saída. O saldo era de 99 chamadas e 6.263 tokens. Os limites de RPM e TPD seguem a referência pública até a conferência do painel. [Significado dos cabeçalhos](https://console.groq.com/docs/rate-limits#rate-limit-headers)
 
 O orçamento em tokens é uma estimativa. O controle aplica os tetos de chamadas do PostgreSQL. Confira o consumo no painel e o saldo nos logs da Groq. Se o uso medido ultrapassar a reserva ou o saldo ficar insuficiente, desligue a integração e revise a política antes da próxima rodada.
 
@@ -89,6 +91,28 @@ Respostas sanitizadas da rota, com o sucesso manual reduzido à revisão e ao ID
 
 O teste HTTP conferiu a ausência da frase marcadora, da chave de teste, do segredo e do IP nos logs e nas respostas. A URL do banco também estava ausente dos logs. A busca em 26 arquivos de `.next/static` encontrou zero ocorrências dos marcadores, dos nomes das variáveis sensíveis e dos valores presentes no ambiente local. O Chromium confirmou a preservação da frase e o acesso aos filtros. [Teste de integração](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/tests/text-limits.integration.test.ts)
 
+## Validação na Preview {#validacao-preview}
+
+Em 25/12/2026, o Codex testou o SHA `7b3ad3d` em `gru1` com o navegador integrado. A branch isolada `rd-18-limits-preview` do Neon foi criada a partir do catálogo da RD-14. O papel de execução podia consultar o catálogo e executar a função de admissão. A leitura das chaves de cliente e a alteração da política ficaram restritas à manutenção.
+
+| Cenário | Observação |
+| --- | --- |
+| [IA desligada](https://recomendrive-lyd719uc3-gabrieldacruzteixeiraojo-6507.vercel.app) | Health 200. A busca textual preservou a frase, abriu os filtros e registrou `ai_unavailable` sem HTTP do provedor. |
+| [IA ligada](https://recomendrive-hqn8yz4sa-gabrieldacruzteixeiraojo-6507.vercel.app) | Duas buscas locais concluídas. A terceira atingiu o teto por cliente. Após a virada do minuto, EXT-04 passou e a tentativa seguinte recebeu `rate_limited` global. |
+| Manual após as falhas | Com teto de R$ 96.690 e filtros limpos, a revisão `rd-14-preview-2` retornou Mobi, Argo e HB20 por R$ 79.060, R$ 92.990 e R$ 96.140. |
+| EXT-04 | A Groq respondeu HTTP 200. A busca manual repetiu Onix Plus Turbo AT, Tera Comfort e Dolphin Mini GL, na mesma ordem e com os mesmos preços. |
+| [Inspeção do build](https://vercel.com/gabrieldacruzteixeiraojo-6507/recomendrive/CEmZhXpy2uUgZZfNw57v8vM1QUXG) | O SHA `0cc0be4` executou `pnpm build && node scripts/rd18-inspect-bundle.ts` na Vercel. Os 14 arquivos públicos conferidos tiveram zero ocorrências. O script verifica nomes e valores de variáveis sensíveis, marcadores de credenciais e a frase sintética. |
+
+### Série de 30 buscas
+
+O ensaio usou a ordem da RD-16, com teto de 40 pedidos por cliente e 1 chamada externa por minuto. A medição no navegador integrado começou ao acionar o botão e terminou na leitura da mensagem final. Inclui a automação da interface. O coletor da RD-16 mede o POST até a leitura do corpo. O ensaio de 25/12 usou a interface autenticada da Preview e a correlação por horário, ordem e IDs dos eventos da Vercel.
+
+As 30 buscas terminaram sem falhas. O **p95 foi de 1.273 ms**, na 29ª posição. As regras resolveram 26 pedidos. A Groq respondeu HTTP 200 a EXT-02, EXT-04, EXT-06 e EXT-08 em 434, 595, 371 e 441 ms, respectivamente. A aplicação manteve a revisão `rd-14-preview-2` nos resultados e vazios. [Medições e eventos sanitizados](/rd-18/preview.json)
+
+Após 300.785 ms sem buscas, RD10-02 levou 949 ms. O par simultâneo RD10-02 e EXT-04 levou 320 e 734 ms. A Groq respondeu HTTP 200 em 439 ms para EXT-04. Essas três medições ficam fora do p95. O saldo final informado foi de 93 requisições no dia e 6.356 tokens no minuto. A Preview registrou seis reservas externas. Após o ensaio, a política voltou a dois pedidos por cliente, uma chamada externa por minuto e dez por dia.
+
+O log de `recommendation.limit` mostrou o bloqueio global antes de qualquer chamada ao provedor para aquele ID. A inspeção dos logs verificou ausência da frase marcadora, de credenciais, de endereços IP e do segredo da janela. O MLflow ficou desativado na Preview. O teste local cobre a exportação de traces.
+
 ## Observação e recuperação {#observacao-e-recuperacao}
 
 1. Em Preview autorizada, confira `/api/health` e faça uma busca manual de referência. Guarde revisão, IDs ordenados e preços. Com os limites reduzidos, repita a matriz em uma janela isolada. Use duas origens de rede reais para testar clientes distintos. Comece pelo híbrido para conferir o teto por cliente com uma frase reconhecida localmente. Aguarde a virada do minuto antes de testar o teto global com uma frase que exige Groq. Após cada falha, confirme a frase e o resultado manual de referência.
@@ -99,4 +123,4 @@ O teste HTTP conferiu a ausência da frase marcadora, da chave de teste, do segr
 
 ### Pendências para a RD-19
 
-Em 25/12/2026, o mantenedor ficou responsável por obter as cotas efetivas com o administrador da organização. Após essa confirmação e a instalação do controle compartilhado, a infraestrutura deve registrar os dois deploys de Preview com IA ligada e desligada, os resultados sanitizados da matriz, a revisão, o SHA, os limites finais e a inspeção de logs e bundle. A equipe de IA deve repetir a sondagem real da RD-16 com a política ativa antes de autorizar a busca textual pública. [Critérios de release](./planejamento.md#sprint-4)
+Em 25/12/2026, o painel da Groq exigiu login. O mantenedor deve confirmar RPM, TPD e uso compartilhado com o administrador da organização antes de liberar a busca textual. A infraestrutura deve instalar a política de Production e conferir os privilégios no banco de produção na RD-19. A configuração candidata é `(2, 1, 20)` com `AI_ENABLED=false` até essa autorização. [Critérios de release](./planejamento.md#sprint-4)

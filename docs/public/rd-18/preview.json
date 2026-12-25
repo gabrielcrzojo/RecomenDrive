@@ -1,0 +1,468 @@
+{
+  "date": "2026-12-25",
+  "method": "Navegador integrado, do acionamento do botão à leitura do estado final da interface. A duração inclui a automação.",
+  "revision": "rd-14-preview-2",
+  "sha": "7b3ad3d42329f5883065b65c9dbc04c8083d0ee1",
+  "preview": "https://recomendrive-hqn8yz4sa-gabrieldacruzteixeiraojo-6507.vercel.app",
+  "previewDisabled": "https://recomendrive-lyd719uc3-gabrieldacruzteixeiraojo-6507.vercel.app",
+  "policy": {
+    "perClient": 40,
+    "perMinute": 1,
+    "perDay": 10
+  },
+  "series": [
+    {
+      "id": "RD10-01",
+      "startedAt": "2026-12-25T18:44:55.087Z",
+      "ms": 720,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "fw5b2-1798224295226-a42400a127ed",
+      "route": "rules",
+      "limitMs": 95
+    },
+    {
+      "id": "RD10-02",
+      "startedAt": "2026-12-25T18:44:55.859Z",
+      "ms": 319,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "8rkwx-1798224295985-6bfa310862ca",
+      "route": "rules",
+      "limitMs": 7
+    },
+    {
+      "id": "RD10-03",
+      "startedAt": "2026-12-25T18:44:56.219Z",
+      "ms": 306,
+      "status": "clarification",
+      "requestId": "rf58v-1798224296339-7f3d0b8c75d8",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-04",
+      "startedAt": "2026-12-25T18:44:56.542Z",
+      "ms": 316,
+      "status": "clarification",
+      "requestId": "hjtv4-1798224296664-401282c0a5ed",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-05",
+      "startedAt": "2026-12-25T18:44:56.883Z",
+      "ms": 294,
+      "status": "clarification",
+      "requestId": "52hf2-1798224297021-8558fef897b3",
+      "route": "rules",
+      "limitMs": 7
+    },
+    {
+      "id": "RD10-06",
+      "startedAt": "2026-12-25T18:44:57.211Z",
+      "ms": 312,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "xg4tf-1798224297342-8de0145955c2",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-07",
+      "startedAt": "2026-12-25T18:44:57.573Z",
+      "ms": 326,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "fw5b2-1798224297695-2cb4c250a9e5",
+      "route": "rules",
+      "limitMs": 8
+    },
+    {
+      "id": "RD10-08",
+      "startedAt": "2026-12-25T18:44:57.945Z",
+      "ms": 308,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "fw5b2-1798224298063-56b15d8d00fa",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-09",
+      "startedAt": "2026-12-25T18:44:58.288Z",
+      "ms": 310,
+      "status": "empty",
+      "revision": "rd-14-preview-2",
+      "requestId": "fw5b2-1798224298387-606b5910e46d",
+      "route": "rules",
+      "limitMs": 7
+    },
+    {
+      "id": "RD10-10",
+      "startedAt": "2026-12-25T18:44:58.642Z",
+      "ms": 316,
+      "status": "empty",
+      "revision": "rd-14-preview-2",
+      "requestId": "fw5b2-1798224298773-607c7d196f46",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-11",
+      "startedAt": "2026-12-25T18:44:58.995Z",
+      "ms": 315,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "fw5b2-1798224299109-74e2a560af4e",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-12",
+      "startedAt": "2026-12-25T18:44:59.350Z",
+      "ms": 313,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "wj57d-1798224299468-cd68ec897e10",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-13",
+      "startedAt": "2026-12-25T18:45:01.745Z",
+      "ms": 301,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "msq8c-1798224301844-0a83b5ec658d",
+      "route": "rules",
+      "limitMs": 8
+    },
+    {
+      "id": "RD10-14",
+      "startedAt": "2026-12-25T18:45:02.082Z",
+      "ms": 299,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "9wn68-1798224302189-2f472c4ebd59",
+      "route": "rules",
+      "limitMs": 8
+    },
+    {
+      "id": "RD10-15",
+      "startedAt": "2026-12-25T18:45:02.425Z",
+      "ms": 317,
+      "status": "empty",
+      "revision": "rd-14-preview-2",
+      "requestId": "cs764-1798224302551-01c81bfbc417",
+      "route": "rules",
+      "limitMs": 7
+    },
+    {
+      "id": "RD10-16",
+      "startedAt": "2026-12-25T18:45:02.781Z",
+      "ms": 318,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "cs764-1798224302900-7a81bf7092e2",
+      "route": "rules",
+      "limitMs": 7
+    },
+    {
+      "id": "RD10-17",
+      "startedAt": "2026-12-25T18:45:03.144Z",
+      "ms": 317,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "cdzwf-1798224303275-ed5977f2648f",
+      "route": "rules",
+      "limitMs": 7
+    },
+    {
+      "id": "RD10-18",
+      "startedAt": "2026-12-25T18:45:03.488Z",
+      "ms": 312,
+      "status": "empty",
+      "revision": "rd-14-preview-2",
+      "requestId": "x2b99-1798224303596-c33724f0d738",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-19",
+      "startedAt": "2026-12-25T18:45:03.830Z",
+      "ms": 321,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "rf58v-1798224303941-4ad180213820",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-20",
+      "startedAt": "2026-12-25T18:45:04.189Z",
+      "ms": 300,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "mrvv5-1798224304296-c70864e36f12",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-21",
+      "startedAt": "2026-12-25T18:45:04.516Z",
+      "ms": 312,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "6wkgz-1798224304633-cc1e865ff419",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-22",
+      "startedAt": "2026-12-25T18:45:04.865Z",
+      "ms": 293,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "cs764-1798224304953-3becad0c6359",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-23",
+      "startedAt": "2026-12-25T18:45:05.189Z",
+      "ms": 306,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "cs764-1798224305286-b9e07c87d73b",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "RD10-24",
+      "startedAt": "2026-12-25T18:45:05.530Z",
+      "ms": 297,
+      "status": "clarification",
+      "requestId": "8rkwx-1798224305622-e44f5fd1ed5b",
+      "route": "rules",
+      "limitMs": 6
+    },
+    {
+      "id": "EXT-02",
+      "startedAt": "2026-12-25T18:45:05.839Z",
+      "ms": 734,
+      "status": "empty",
+      "revision": "rd-14-preview-2",
+      "requestId": "8rkwx-1798224305943-6125b2246b11",
+      "route": "groq",
+      "limitMs": 6
+    },
+    {
+      "id": "EXT-04",
+      "startedAt": "2026-12-25T18:46:08.440Z",
+      "ms": 1588,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "q2dwj-1798224368563-ffbbfc0a64ed",
+      "route": "groq",
+      "limitMs": 104
+    },
+    {
+      "id": "EXT-06",
+      "startedAt": "2026-12-25T18:47:10.214Z",
+      "ms": 1172,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "pf8lp-1798224430325-c3321d154174",
+      "route": "groq",
+      "limitMs": 68
+    },
+    {
+      "id": "EXT-08",
+      "startedAt": "2026-12-25T18:48:10.947Z",
+      "ms": 1273,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "k4xgh-1798224491063-5867fe7a9958",
+      "route": "groq",
+      "limitMs": 60
+    },
+    {
+      "id": "UNI-01",
+      "startedAt": "2026-12-25T18:48:12.266Z",
+      "ms": 304,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "l9c7x-1798224492380-c718517971f1",
+      "route": "rules",
+      "limitMs": 5
+    },
+    {
+      "id": "UNI-06",
+      "startedAt": "2026-12-25T18:48:12.614Z",
+      "ms": 320,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "q4q5z-1798224492726-c0d3738b1301",
+      "route": "rules",
+      "limitMs": 5
+    }
+  ],
+  "p95": {
+    "position": 29,
+    "ms": 1273
+  },
+  "provider": [
+    {
+      "time": "2026-12-25T18:44:05.963Z",
+      "requestId": "lvxx7-1798224245288-308b5eba64b6",
+      "ms": 570,
+      "model": "openai/gpt-oss-20b",
+      "revision": "fp_c5a89987dc",
+      "providerStatus": 200,
+      "requestsToday": 98,
+      "tokensThisMinute": 6356
+    },
+    {
+      "time": "2026-12-25T18:45:06.399Z",
+      "requestId": "8rkwx-1798224305943-6125b2246b11",
+      "ms": 434,
+      "model": "openai/gpt-oss-20b",
+      "revision": "fp_d6de37e6be",
+      "providerStatus": 200,
+      "requestsToday": 97,
+      "tokensThisMinute": 6652
+    },
+    {
+      "time": "2026-12-25T18:46:09.776Z",
+      "requestId": "q2dwj-1798224368563-ffbbfc0a64ed",
+      "ms": 595,
+      "model": "openai/gpt-oss-20b",
+      "revision": "fp_816fc87d18",
+      "providerStatus": 200,
+      "requestsToday": 96,
+      "tokensThisMinute": 6356
+    },
+    {
+      "time": "2026-12-25T18:47:11.178Z",
+      "requestId": "pf8lp-1798224430325-c3321d154174",
+      "ms": 371,
+      "model": "openai/gpt-oss-20b",
+      "revision": "fp_d6de37e6be",
+      "providerStatus": 200,
+      "requestsToday": 95,
+      "tokensThisMinute": 6610
+    },
+    {
+      "time": "2026-12-25T18:48:11.989Z",
+      "requestId": "k4xgh-1798224491063-5867fe7a9958",
+      "ms": 441,
+      "model": "openai/gpt-oss-20b",
+      "revision": "fp_d6de37e6be",
+      "providerStatus": 200,
+      "requestsToday": 94,
+      "tokensThisMinute": 6629
+    },
+    {
+      "time": "2026-12-25T18:53:22.688Z",
+      "requestId": "jldqf-1798224802195-74ee6ec7eede",
+      "ms": 439,
+      "model": "openai/gpt-oss-20b",
+      "revision": "fp_d6de37e6be",
+      "providerStatus": 200,
+      "requestsToday": 93,
+      "tokensThisMinute": 6356
+    }
+  ],
+  "limited": [
+    {
+      "time": "2026-12-25T18:43:31.989Z",
+      "scope": "client",
+      "requestId": "8rkwx-1798224211974-536ad730a250"
+    },
+    {
+      "time": "2026-12-25T18:43:51.606Z",
+      "scope": "client",
+      "requestId": "msq8c-1798224231537-2c10e1e7adea"
+    },
+    {
+      "time": "2026-12-25T18:44:06.182Z",
+      "scope": "global",
+      "requestId": "lvxx7-1798224246152-c78f67db04f8"
+    },
+    {
+      "time": "2026-12-25T18:44:13.242Z",
+      "scope": "client",
+      "requestId": "4v4zw-1798224253168-fad9158aafe8"
+    }
+  ],
+  "manual": {
+    "revision": "rd-14-preview-2",
+    "ceilingCents": 9669000,
+    "versions": [
+      "Fiat Mobi Like",
+      "Fiat Argo Drive",
+      "Hyundai HB20 Comfort"
+    ],
+    "pricesCents": [
+      7906000,
+      9299000,
+      9614000
+    ]
+  },
+  "control": {
+    "id": "EXT-04",
+    "matchesManual": true,
+    "versions": [
+      "Chevrolet Onix Plus Turbo AT",
+      "Volkswagen Tera Comfort",
+      "BYD Dolphin Mini GL"
+    ],
+    "pricesCents": [
+      12119000,
+      12699000,
+      11899000
+    ]
+  },
+  "idle": {
+    "intervalMs": 300785,
+    "observation": {
+      "id": "RD10-02",
+      "startedAt": "2026-12-25T18:53:18.319Z",
+      "ms": 949,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "w8gl8-1798224801290-be2017744f31",
+      "route": "rules",
+      "limitMs": 90
+    }
+  },
+  "pair": [
+    {
+      "id": "RD10-02",
+      "startedAt": "2026-12-25T18:53:22.076Z",
+      "ms": 320,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "8rkwx-1798224802192-7fac0fcefd73",
+      "route": "rules",
+      "limitMs": 48
+    },
+    {
+      "id": "EXT-04",
+      "startedAt": "2026-12-25T18:53:22.076Z",
+      "ms": 734,
+      "status": "ok",
+      "revision": "rd-14-preview-2",
+      "requestId": "jldqf-1798224802195-74ee6ec7eede",
+      "route": "groq",
+      "limitMs": 6
+    }
+  ],
+  "afterTest": {
+    "perClient": 2,
+    "perMinute": 1,
+    "perDay": 10,
+    "externalReservations": 6
+  }
+}
