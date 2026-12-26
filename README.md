@@ -105,7 +105,7 @@ pnpm --silent catalog:export --revision sintetica-1 > /tmp/catalogo-sintetico-ex
 
 ## Verificações
 
-Execute os comandos abaixo na raiz do repositório após instalar as dependências. A [CI](.github/workflows/ci.yml) executa as verificações automatizadas em pull requests e em pushes para `main`. A validação real da RD-16 usa uma Preview autorizada.
+Execute os comandos abaixo na raiz do repositório após instalar as dependências. A [CI](.github/workflows/ci.yml) executa as verificações automatizadas em pull requests e em pushes para `main`, incluindo auditoria de dependências com bloqueio de alertas altos ou críticos. A validação real da RD-16 usa uma Preview autorizada.
 
 ### Lint
 
@@ -131,7 +131,7 @@ pnpm build
 pnpm docs:build
 ```
 
-O build da documentação é independente do build da aplicação e não requer catálogo nem chave de IA. Ele gera HTML em `docs-site/.vitepress/dist/` e falha se um link interno apontar para uma página ou âncora inexistente.
+O build da documentação é independente do build da aplicação e não requer catálogo nem chave de IA. Ele gera HTML em `docs-site/.vitepress/dist/` e falha se um link interno apontar para uma página, âncora ou arquivo inexistente, ou se o artefato contiver arquivo sensível, link simbólico ou padrões conhecidos de credencial. A verificação não substitui revisão de conteúdo e segredos.
 
 Para visualizar o resultado estático, execute o comando abaixo e abra a URL informada no terminal.
 
