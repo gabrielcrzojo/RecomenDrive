@@ -174,7 +174,11 @@ test("RD-14: publica e retira vínculos 3D apenas na ficha e na revisão corresp
   assert.equal((await publish("g3d-02-coexistencia", both, true)).status, "valid");
   assert.equal((await exportCatalog(db))?.revision.id, "rd-14-fotos");
   assert.equal((await publish("g3d-02-coexistencia", both)).status, "published");
-  const bothVersions = await read("g3d-02-coexistencia", [versionId, gl]);
+  const readBothDetails = async (revision: string) =>
+    Promise.all([versionId, gl].map(async id => (await read(revision, [id]))[0]));
+  const bothVersions = await readBothDetails("g3d-02-coexistencia");
+  // Comparison intentionally excludes all media, including both approved variants.
+  assert.ok((await read("g3d-02-coexistencia", [versionId, gl])).every(v => !v.media));
   assert.equal(bothVersions[0].media?.showroom?.url, model.url);
   assert.deepEqual(bothVersions[0].media?.showroom?.credits, dolphinMini.credits);
   assert.equal(bothVersions[1].media?.showroom?.url, glModel.url);
@@ -186,14 +190,14 @@ test("RD-14: publica e retira vínculos 3D apenas na ficha e na revisão corresp
   const glWithdrawn = [{ ...glModel, active: false }];
   assert.equal((await publish("g3d-02-retirada-gl", glWithdrawn, true)).status, "valid");
   assert.equal((await publish("g3d-02-retirada-gl", glWithdrawn)).status, "published");
-  const after = await read("g3d-02-retirada-gl", [versionId, gl]);
+  const after = await readBothDetails("g3d-02-retirada-gl");
   assert.deepEqual(after[0].media, bothVersions[0].media);
   assert.equal(after[1].media?.showroom, undefined);
   assert.equal(after[1].media?.images[0].url, glCover.url);
   assert.deepEqual(after[1].media?.images[0].credits, dolphinMiniGl.credits);
   assert.deepEqual(await exportCatalog(db, "g3d-02-coexistencia"), dualExport);
   assert.equal((await publish("g3d-02-retorno-gl", [glModel])).status, "published");
-  assert.deepEqual((await read("g3d-02-retorno-gl", [versionId, gl])).map(v => v.media),
+  assert.deepEqual((await readBothDetails("g3d-02-retorno-gl")).map(v => v.media),
     bothVersions.map(v => v.media));
 });
 
