@@ -8,7 +8,7 @@
 
 [Sprint 3 · Entregas e evidências](./planejamento.md#sprint-3) · [Revisão móvel da RD-15](./diario.md#revisao-movel-rd-15) · [Sprint 4 · Entrada e entregas](./planejamento.md#sprint-4) · [Dicionário do catálogo](./dicionario-catalogo.md)
 
-[Produção 3D automotiva](./producao-3d.md) · [Triagem do piloto 3D](./triagem-piloto-3d.md) · [Manifesto do Dolphin Mini GS](./manifesto-dolphin-mini-gs.md)
+[Expansão pós-MVP da galeria 3D](./expansao-showrooms.md) · [Produção 3D automotiva](./producao-3d.md) · [Triagem do piloto 3D](./triagem-piloto-3d.md) · [Manifesto do Dolphin Mini GS](./manifesto-dolphin-mini-gs.md)
 
 [Amostra brasileira do catálogo](./amostra-catalogo.md) · [Ampliação brasileira do catálogo](./ampliacao-rd-11.md) · [Contrato de busca](./contrato-busca.md)
 

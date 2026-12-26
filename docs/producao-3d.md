@@ -2,6 +2,8 @@
 
 O showroom da ficha apresenta um GLB publicado e compatível com a versão brasileira. A abertura é explícita, com rotação e recuperação por capa, foto ou placeholder. O ADR-04 já escolhe `<model-viewer>`, GLB autocontido e Vercel Blob, com Blender, glTF Transform e o validador Khronos na produção offline. [RF-06](./requisitos.md#rf-06) · [BR-01](./requisitos.md#br-01) · [BR-07](./requisitos.md#br-07) · [ADR-04](./requisitos.md#adr-04)
 
+[Plano pós-MVP, lotes e critérios de aceite](./expansao-showrooms.md).
+
 ## Escopo dos modelos
 
 Todos os modelos do projeto representam apenas o exterior do veículo fechado. As mesmas regras valem para ativos importados, gerados ou modelados.
@@ -28,7 +30,7 @@ O contrato da RD-03 oferece `media.kind: "glb"`, `versionId`, `sourceId`, URL, e
 
 ## Showroom na Preview
 
-A RD-14 vincula a mídia apenas ao Dolphin Mini GS brasileiro 2027. A ficha lê os vínculos ativos e verificados da mesma revisão usada no preço e nos marcadores. Para exibir 3D, ela exige os IDs, a fonte e as URLs com os hashes do manifesto aprovado. O pôster tem licença e atribuição junto à imagem. A busca e a comparação seguem o fluxo da RD-12. [Issue #27](https://github.com/gabrielcrzojo/RecomenDrive/issues/27) · [Manifesto e aceite](./manifesto-dolphin-mini-gs.md#aceite)
+A RD-14 vinculou a mídia apenas ao Dolphin Mini GS brasileiro 2027. O registro pós-MVP admite manifestos adicionais por versão, mas atualmente somente o GS r04 está aprovado. Cada novo ativo deve ter seu próprio manifesto e passar pelos gates da [expansão](./expansao-showrooms.md#criterios-aceite-3d). A ficha lê os vínculos ativos e verificados da mesma revisão usada no preço e nos marcadores. Para exibir 3D, ela exige os IDs, a fonte e as URLs com os hashes do manifesto aprovado. O pôster tem licença e atribuição junto à imagem. A busca e a comparação seguem o fluxo da RD-12. [Issue #27](https://github.com/gabrielcrzojo/RecomenDrive/issues/27) · [Manifesto e aceite](./manifesto-dolphin-mini-gs.md#aceite)
 
 O servidor usa `RD14_BLOB_ORIGIN` com `VERCEL_ENV=preview` e `RD19_PRODUCTION_BLOB_ORIGIN` com `VERCEL_ENV=production`. Cada variável recebe somente a origem HTTPS do Blob público aprovado para aquele ambiente. Sem a origem correspondente, a ficha omite o pôster e o GLB do piloto. Configure Production somente após a autorização da RD-19. No terminal de manutenção, o verificador continua usando `RD14_BLOB_ORIGIN` e `RD14_PREVIEW_ORIGIN` para conferir a origem dos objetos e o CORS do destino escolhido. [Matriz da RD-19](./diario.md#rd-19)
 
@@ -41,8 +43,10 @@ Parta do original e dos comandos de normalização do manifesto. Reimporte o GLB
 Use o GLB aprovado da custódia e a vista `04-tres-quartos.jpg` da saída `r04/vistas` como pôster. Para reproduzir a vista, execute `render_dolphin_mini.py` a partir do GLB conforme o manifesto. A revisão de publicação registra o pôster de 1.000 × 620 px, 86.760 bytes e SHA-256 `85c0e4410bd12e9ca656ed3a12e1c9a3c4837c6a630390d05407606156d3b86d`. Confirme os dois arquivos antes do upload.
 
 ```sh
-pnpm showroom:stage "$GLB" "$POSTER" --check-local
+pnpm showroom:stage "$GLB" "$POSTER" --asset dolphin-mini-gs-br-2027-exterior --check-local
 ```
+
+O parâmetro opcional `--asset ID` seleciona apenas um ativo do registro aprovado (sem parâmetro, seleciona o Dolphin Mini GS histórico). Não aceita manifestos arbitrários nem candidatos provenientes de edição externa.
 
 ### Publicar e ativar os vínculos
 

@@ -2,7 +2,7 @@ import { put } from "@vercel/blob";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { dolphinMini, publicBlobOrigin, showroomBatch, showroomPath, type ShowroomFile } from "../../src/server/catalog/showroom-manifest.ts";
+import { approvedShowrooms, dolphinMini, indexShowrooms, publicBlobOrigin, showroomBatch, showroomPath, type ShowroomFile } from "../../src/server/catalog/showroom-manifest.ts";
 
 function checkBytes(data: Uint8Array, file: ShowroomFile) {
   const hash = createHash("sha256").update(data).digest("hex");
@@ -28,11 +28,14 @@ async function verify(url: string, origin: string, file: ShowroomFile) {
 
 async function main() {
   const { values, positionals } = parseArgs({ options: {
-    "check-local": { type: "boolean" }, "verify-only": { type: "boolean" },
+    "check-local": { type: "boolean" }, "verify-only": { type: "boolean" }, "asset": { type: "string" },
   }, allowPositionals: true });
-  const files = [dolphinMini.glb, dolphinMini.cover];
+  indexShowrooms(approvedShowrooms);
+  const asset = approvedShowrooms.find(item => item.assetId === (values.asset ?? dolphinMini.assetId));
+  if (!asset) throw new Error("Ativo não aprovado no registro 3D.");
+  const files = [asset.glb, asset.cover];
   if (positionals.length !== 2 || (values["check-local"] && values["verify-only"])) {
-    throw new Error("Use showroom:stage <GLB> <JPEG> [--check-local | --verify-only].");
+    throw new Error("Use showroom:stage <GLB> <JPEG> [--asset ID] [--check-local | --verify-only].");
   }
   const assets = await Promise.all(files.map(async (file, i) => {
     const data = await readFile(positionals[i]);
@@ -56,7 +59,7 @@ async function main() {
   }
 
   for (const { file, data } of assets) {
-    const path = showroomPath(file);
+    const path = showroomPath(file, asset);
     const url = blobOrigin + path;
     if (await verify(url, previewOrigin, file)) continue;
     if (values["verify-only"]) throw new Error(`Objeto ausente: ${file.id}.`);
@@ -74,10 +77,10 @@ async function main() {
     if (!(await verify(url, previewOrigin, file))) throw new Error(`Objeto indisponível após upload: ${file.id}.`);
   }
 
-  console.log(JSON.stringify(showroomBatch(blobOrigin), null, 2));
+  console.log(JSON.stringify(showroomBatch(blobOrigin, asset), null, 2));
 }
 
 main().catch(error => {
-  console.error(error instanceof Error ? error.message : "Falha ao preparar a mídia da RD-14.");
+  console.error(error instanceof Error ? error.message : "Falha ao preparar a mídia do showroom.");
   process.exitCode = 1;
 });
