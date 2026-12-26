@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { approvedShowrooms, dolphinMini, indexShowrooms, showroomBatch, showroomPath, type ShowroomManifest } from "../src/server/catalog/showroom-manifest.ts";
+import { approvedShowrooms, dolphinMini, dolphinMiniGl, indexShowrooms, showroomBatch, showroomPath, type ShowroomManifest } from "../src/server/catalog/showroom-manifest.ts";
 import { createVersionMediaSelector, selectVersionMedia } from "../src/server/catalog/showroom.ts";
 
 const origin = "https://rd14test.public.blob.vercel-storage.com";
@@ -16,13 +16,19 @@ function rows(asset: ShowroomManifest) {
   return showroomBatch(origin, asset).media.map(row => ({ ...row, sourceUrl: asset.credits.sourceUrl }));
 }
 
-test("registro publicado mantém apenas GS e conserva URLs e créditos originais", () => {
-  assert.deepEqual(approvedShowrooms, [dolphinMini]);
+test("registro aprovado inclui GS e GL com hashes e créditos distintos, sem liberar mídias por associação", () => {
+  assert.deepEqual(approvedShowrooms, [dolphinMini, dolphinMiniGl]);
   const media = selectVersionMedia(dolphinMini.versionId, rows(dolphinMini), origin);
   assert.equal(media?.showroom?.url, origin + showroomPath(dolphinMini.glb));
   assert.deepEqual(media?.showroom?.credits, dolphinMini.credits);
   assert.equal(selectVersionMedia(second.versionId, rows(second), origin), undefined);
-  assert.equal(selectVersionMedia("byd-dolphin-mini-g1-2027-gl-30-08-kwh", rows(dolphinMini), origin), undefined);
+  assert.equal(selectVersionMedia(dolphinMiniGl.versionId, rows(dolphinMini), origin), undefined);
+  const mixed = [...rows(dolphinMini), ...rows(dolphinMiniGl)];
+  const gl = selectVersionMedia(dolphinMiniGl.versionId, mixed, origin);
+  assert.equal(gl?.showroom?.url, origin + showroomPath(dolphinMiniGl.glb, dolphinMiniGl));
+  assert.deepEqual(gl?.showroom?.credits, dolphinMiniGl.credits);
+  assert.equal(selectVersionMedia(dolphinMini.versionId, mixed, origin)?.showroom?.url, media?.showroom?.url);
+  assert.notEqual(gl?.showroom?.url, media?.showroom?.url);
 });
 
 test("dois manifestos aprovados isolam URLs, créditos, versão e retirada de mídia", () => {
@@ -71,7 +77,6 @@ test("registro não aceita identidades duplicadas ou orçamento acima do limite"
   ]) assert.throws(() => indexShowrooms([dolphinMini, other]));
 });
 
-// Add to tests/showroom-registry.test.ts in G3D-02.
 test("duas variantes derivadas da mesma fonte preservam créditos e retirada isolada", () => {
   const gl: ShowroomManifest = {
     ...second,

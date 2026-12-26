@@ -56,8 +56,52 @@ export const dolphinMini = {
   },
 } as const satisfies ShowroomManifest;
 
+// Approved visually on 2026-12-26; publication still requires a reviewed
+// catalogue revision and the per-environment Blob origin.
+export const dolphinMiniGl = {
+  assetId: "dolphin-mini-gl-br-2027-exterior",
+  versionId: "byd-dolphin-mini-g1-2027-gl-30-08-kwh",
+  catalogBase: dolphinMini.catalogBase,
+  revision: "r13",
+  approval: { by: "gabrielcrzojo", date: "2026-12-26" },
+  sourceId: dolphinMini.sourceId,
+  credits: {
+    title: dolphinMini.credits.title,
+    author: dolphinMini.credits.author,
+    sourceUrl: dolphinMini.credits.sourceUrl,
+    license: dolphinMini.credits.license,
+    licenseUrl: dolphinMini.credits.licenseUrl,
+    changes: "RecomenDrive adaptou o exterior para o GL brasileiro 2027: rodas reconstruídas, emblemas, divisórias, pintura, textura procedural de pneus e fechamento da parte inferior.",
+    differences: "Vidros opacos, roda e pneu reconstruídos por referência, emblemas e parte inferior simplificados; não é escaneamento.",
+  },
+  compatibilityNotes: "Exterior do Dolphin Mini GL brasileiro, ano-modelo 2027, cinco lugares, bateria de 30,08 kWh.",
+  detailBudget: {
+    rationale: "Preservação da lataria e dos vidros reduz o maior erro relatado pelo simplificador na pintura de 1,786 mm para 0,348 mm, comparada à variante balanceada com tangentes.",
+    evidenceUrl: "https://github.com/gabrielcrzojo/RecomenDrive/issues/48#issuecomment-8104533832",
+  },
+  cover: {
+    id: "dolphin-mini-gl-br-2027-exterior-cover",
+    sha256: "2aeb944f492bceb4c5da0d3962e9cf66a7815b25b686d312cd8697f5ef94041f",
+    bytes: 81_950,
+    mime: "image/jpeg",
+    extension: "jpg",
+    width: 1000,
+    height: 620,
+  },
+  glb: {
+    id: "dolphin-mini-gl-br-2027-exterior-glb",
+    sha256: "f0d7e8b71aa4b9cf7dc616de82e88e6f3e1e7b6065316096f99477293e4ea456",
+    bytes: 2_018_224,
+    mime: "model/gltf-binary",
+    extension: "glb",
+    triangles: 142_664,
+    maxTextureSize: 2048,
+    requiredExtension: "KHR_draco_mesh_compression",
+  },
+} as const satisfies ShowroomManifest;
+
 // Only reviewed, immutable assets belong here. Candidates remain offline.
-export const approvedShowrooms: readonly ShowroomManifest[] = [dolphinMini];
+export const approvedShowrooms: readonly ShowroomManifest[] = [dolphinMini, dolphinMiniGl];
 export type ShowroomFile = ShowroomManifest["cover"] | ShowroomManifest["glb"];
 
 export function showroomPath(file: ShowroomFile, asset: ShowroomManifest = dolphinMini) {
