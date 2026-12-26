@@ -91,3 +91,5 @@ O r13 detalhado reduziu o maior erro relatado pelo simplificador nos painéis de
 ### Evidência de integração isolada (G3D-02)
 
 Em 26/12/2026, o Blob de Preview devolveu HTTP 200, CORS `*`, MIME correto e os dois SHA-256 aprovados. A branch Neon `g3d-02-preview` foi criada a partir da Preview RD-19, com 12 modelos, 16 versões e duas mídias GS. O dry-run e a publicação `g3d-02-preview-1` preservaram integralmente os veículos e as mídias GS. A revisão `g3d-02-retirada-gl` desativou somente o GLB GL, mantendo seu pôster e as mídias GS. `g3d-02-preview-2` restaurou o GLB e a repetição retornou `unchanged`. Production não foi alterada. Validação do navegador no deploy e em dispositivo físico permanece pendente.
+
+A configuração Vercel da branch `feat/g3d-02-dolphin-gl` foi restrita ao ambiente Preview: IA desabilitada, origem Blob aprovada e credencial somente leitura da branch Neon isolada. Nenhuma variável global ou de Production foi modificada.
