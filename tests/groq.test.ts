@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { evaluate } from "../src/recommendations/evaluate.ts";
-import { filters } from "../src/recommendations/contract.ts";
-import { parseGroqCompletion, responseFormat } from "../src/server/groq/output.ts";
+import { parseGroqCompletion, providerFields, responseFormat } from "../src/server/groq/output.ts";
 
-const nullable = Object.fromEntries(Object.keys(filters.shape).map(key => [key, null]));
+const nullable = Object.fromEntries(Object.keys(providerFields).map(key => [key, null]));
 const output = { filters: { ...nullable, maxPriceCents: 0, requiresIsofix: false }, questionCode: null };
 const wrap = (content: string, finish_reason = "stop", refusal: string | null = null) => ({
   choices: [{ finish_reason, message: { content, refusal } }],
@@ -17,7 +16,7 @@ test("schema exige cada filtro e o intérprete preserva zero e false", () => {
   const nested = schema.properties?.filters;
   assert.ok(nested && typeof nested === "object");
   assert.equal(nested.additionalProperties, false);
-  assert.deepEqual(nested.required?.toSorted(), Object.keys(filters.shape).toSorted());
+  assert.deepEqual(nested.required?.toSorted(), Object.keys(nullable).toSorted());
   assert.deepEqual(parseGroqCompletion(wrap(JSON.stringify(output))), {
     status: "interpreted", filters: { maxPriceCents: 0, requiresIsofix: false },
   });
@@ -27,6 +26,17 @@ test("resposta canônica preserva o orçamento, câmbio e prioridade do pedido",
   const expected = { maxPriceCents: 13_000_000, transmission: "automatic", priorities: ["luggage_space"] };
   const content = JSON.stringify({ filters: { ...nullable, ...expected }, questionCode: null });
   assert.deepEqual(parseGroqCompletion(wrap(content)), { status: "interpreted", filters: expected });
+});
+
+test("saída sem critério útil pede esclarecimento e a Groq não pode declarar um modelo", () => {
+  for (const fields of [nullable, { ...nullable, requiresIsofix: false, priorities: [] }]) {
+    const answer = parseGroqCompletion(wrap(JSON.stringify({ filters: fields, questionCode: null })));
+    assert.ok(answer.status === "clarification");
+    assert.equal(answer.question.code, "unrecognized_query");
+  }
+  assert.deepEqual(parseGroqCompletion(wrap(JSON.stringify({
+    filters: { ...nullable, vehicle: "Volkswagen Polo" }, questionCode: null,
+  }))), { status: "error", code: "ai_unavailable" });
 });
 
 test("orçamento mensal produz pergunta em português", () => {

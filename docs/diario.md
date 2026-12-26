@@ -442,3 +442,23 @@ O mantenedor deve convidar duas ou três pessoas quando disponíveis e usar a me
 Para cada problema, registre passos, esperado, observado, impacto, gravidade e próximo passo. Um bloqueio impede concluir a tarefa, identificar a versão ou o preço ou continuar pelo teclado ou pela alternativa ao 3D. Um desvio importante com conclusão é relevante. Uma dificuldade de leitura com tarefa compreensível é acabamento. Vincule a correção ao PR e repita a tarefa na Preview corrigida. Identifique quem fez o reteste técnico se a pessoa não puder voltar.
 
 O mantenedor deve entregar à RD-19 o SHA final, a matriz com os resultados reais, as pendências e a decisão por fluxo. Um bloqueio reproduzível impede o aceite do fluxo afetado. A RD-19 também mantém o reteste físico de rede e recuperação da RD-15.
+
+### Busca textual após o relato do mantenedor {#busca-textual-rd-17}
+
+Em 25/12/2026, o mantenedor informou que a busca manual funcionou e que a tentativa de encontrar “Volkswagen Polo” pelo nome falhou. O relato do mantenedor complementa a [matriz da RD-17](#matriz-rd-17). A amostra de sessões observadas continua em zero. O mantenedor ainda precisa organizar os convites. Os resultados abaixo são de revisão técnica, sem atribuição de sessões P01 a P03.
+
+Na Preview `d1b7647`, revisão `rd-14-preview-2`, a reprodução técnica confirmou T-Cross e Tera para SUV automático até R$ 130 mil, os dois Dolphin Mini para elétrico a bateria automático até R$ 120 mil e a prioridade de eficiência urbana para “Quero um carro econômico para usar na cidade”. Os pedidos de conforto para a família e de carro esportivo e potente geraram filtros vazios e devolveram Mobi, Argo e HB20.
+
+| Tarefa | Impacto e gravidade | Decisão e reteste local |
+| --- | --- | --- |
+| Buscar Volkswagen Polo | Bloqueio da busca nominal. O modelo publicado ficava fora da consulta por nome. | Resolver marca, modelo e acabamento na revisão publicada. O Polo Track apareceu por R$ 96.690,00. Com teto de R$ 90 mil, a busca deu vazio. |
+| Descrever conforto ou esportividade | Problema relevante. A lista genérica sugeria que os critérios haviam sido atendidos. | Pedir esclarecimento e abrir os filtros. Ambos os pedidos ficaram sem cartões. |
+| Informar viagem com crianças | Problema relevante. O contexto sem critério podia gerar uma lista genérica. | Pedir esclarecimento. Com ISOFIX explícito, aplicar apenas esse requisito. |
+
+O mantenedor pediu regras locais para nomes e critérios verificáveis. O formulário permite revisar o nome e o orçamento. O Codex repetiu o fluxo em Chromium a 320 px com a revisão `rd-11-br-1`, PostgreSQL 17.12 e a busca textual habilitada sem chave da Groq. A suíte de integração confirmou o limite por cliente, a consulta nominal com a cota externa cheia e a recuperação manual. [Contrato da correção](./contrato-busca.md#nomes-rd-17) · [Política da RD-18](./operacao-demo.md)
+
+A [rodada histórica da RD-16](#validacao-corrigida-rd-16) registrou 24/24 interpretações com os rótulos originais. Ao repetir `pnpm pilot:evaluate rules` na correção, o resultado foi 23/24. A única divergência foi RD10-02, “Viajo com crianças”. O rótulo original previa filtros vazios. A avaliação separada `pnpm pilot:evaluate rules rd17` usa a nova expectativa de esclarecimento e confirmou 24/24 interpretações, 30/30 obrigatórios, 19/19 consultas manuais e zero violações em 20 versões. O corpus e as evidências anteriores permanecem históricos.
+
+Na revisão do [PR #43](https://github.com/gabrielcrzojo/RecomenDrive/pull/43), o mantenedor pediu que a tela explique o vazio do Polo. A busca com teto de R$ 90 mil mostra o menor preço de tabela que atende aos demais filtros, R$ 96.690,00, e sua fonte. **Editar orçamento** devolve o foco ao teto e preserva o modelo. Se o câmbio automático também for obrigatório, a versão manual fica fora e a resposta orienta a revisar os filtros. A integração verificou o preço e a fonte durante uma publicação concorrente e manteve a distinção entre preço, nome ausente e cobertura insuficiente. [Contrato do vazio](./contrato-busca.md#nomes-rd-17)
+
+O mantenedor deve repetir a busca nominal, o teto de R$ 90 mil e os pedidos sem critério na Preview do PR de correção. O aceite e a entrega do SHA final à RD-19 dependem desse reteste e da decisão por fluxo.

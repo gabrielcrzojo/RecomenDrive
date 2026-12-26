@@ -1,5 +1,6 @@
 import "server-only";
 import { catalogSearch } from "./catalog/search.ts";
+import { readVehicles, type VehicleSnapshot } from "./catalog/vehicles.ts";
 import { catalogVersionDetails } from "./catalog/versions.ts";
 import type { SearchCatalog } from "../recommendations/evaluate.ts";
 import type { VersionLookup } from "../versions/contract.ts";
@@ -51,10 +52,14 @@ export async function readVersionDetails(lookup: VersionLookup) {
   return catalogVersionDetails(getDb(), lookup);
 }
 
-export const searchCatalog: SearchCatalog = async (filters, signal) => {
+export function catalogVehicles(signal?: AbortSignal) {
+  return readVehicles(getDb(), signal);
+}
+
+export async function searchCatalog(filters: Parameters<SearchCatalog>[0], signal?: AbortSignal, snapshot?: VehicleSnapshot) {
   const started = performance.now();
   try {
-    return await catalogSearch(getDb())(filters, signal);
+    return await catalogSearch(getDb(), snapshot)(filters, signal);
   } catch (error) {
     const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
     const message = cause instanceof Error ? cause.message : "";
@@ -65,4 +70,4 @@ export const searchCatalog: SearchCatalog = async (filters, signal) => {
     console.warn({ event: "catalog.search_failed", reason, durationMs: Math.round(performance.now() - started) });
     throw error;
   }
-};
+}

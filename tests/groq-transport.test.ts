@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { filters } from "../src/recommendations/contract.ts";
 import { evaluate } from "../src/recommendations/evaluate.ts";
 import { createGroqInterpreter } from "../src/server/groq/interpreter.ts";
-import { responseFormat } from "../src/server/groq/output.ts";
+import { providerFields, responseFormat } from "../src/server/groq/output.ts";
 
 const config = () => ({ enabled: true, key: "chave-ficticia" });
 const query = "Automático até R$ 130 mil e porta-malas grande";
 const expected = { maxPriceCents: 13_000_000, transmission: "automatic", priorities: ["luggage_space"] };
-const empty = Object.fromEntries(Object.keys(filters.shape).map(key => [key, null]));
+const empty = Object.fromEntries(Object.keys(providerFields).map(key => [key, null]));
 const limited = { status: "error", code: "rate_limited" };
 const unavailable = { status: "error", code: "ai_unavailable" };
 

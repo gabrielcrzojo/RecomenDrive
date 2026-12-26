@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { clarification, hasCriterion } from "./clarification.ts";
 import type { z } from "zod";
 import { catalogAnswer, interpretation, parseBody, type Filters, type Interpreter, type RecommendationResponse } from "./contract.ts";
 
@@ -46,6 +47,9 @@ export async function evaluate(
         return { http: 503, body: { status: "error", code: answer.code } };
       }
       filters = answer.filters;
+      if (!hasCriterion(filters)) {
+        return { http: 200, body: { status: "clarification", filters, question: clarification("unrecognized_query") } };
+      }
     } catch {
       return { http: 503, body: { status: "error", code: "ai_unavailable" } };
     }

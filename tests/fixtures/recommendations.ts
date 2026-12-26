@@ -21,7 +21,7 @@ const complete = {
   results: [{ ...tera, reasons }], coverage: { code: "complete" as const, unverifiedVersions: 0 as const },
 };
 
-function clarification(query: string, code: "monthly_budget" | "conflicting_requirements" | "unsupported_requirement", text: string) {
+function clarification(query: string, code: "monthly_budget" | "conflicting_requirements" | "unsupported_requirement" | "unrecognized_query", text: string) {
   return { input: { mode: "text", query }, expected: {
     http: 200, body: { status: "clarification", filters: {}, question: { code, text } },
   } } as const;
@@ -31,9 +31,7 @@ function clarification(query: string, code: "monthly_budget" | "conflicting_requ
 export const fixtures = [
   { input: { mode: "text", query: "Automático até R$ 130 mil e porta-malas grande" }, expected: { http: 200, body: complete } },
   { input: { mode: "manual", filters: criteria }, expected: { http: 200, body: complete } },
-  { input: { mode: "text", query: "Viajo com crianças" }, expected: { http: 200, body: {
-    ...complete, filters: {}, results: [{ ...tera, reasons: [{ code: "catalog_fact", text: "Preço de tabela de R$ 126.990.", source }] }],
-  } } },
+  clarification("Viajo com crianças", "unrecognized_query", "Qual modelo, orçamento ou característica você procura? Reformule a descrição ou use os filtros manuais."),
   clarification("Até R$ 1.500 por mês", "monthly_budget", "Qual é o preço total máximo do veículo?"),
   clarification("Preciso que seja manual e automático", "conflicting_requirements", "Qual dos dois câmbios você exige?"),
   clarification("preciso de pelo menos 400 L de porta-malas", "unsupported_requirement", "Podemos priorizar porta-malas maior sem exigir 400 L?"),

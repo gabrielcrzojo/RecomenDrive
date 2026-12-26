@@ -70,6 +70,18 @@ test("falha do catálogo quando a resposta corresponde a outros filtros", async 
   assert.deepEqual(actual, { http: 503, body: { status: "error", code: "catalog_unavailable" } });
 });
 
+test("um intérprete sem critério útil não dispara consulta textual, mesmo com falso ou lista vazia", async t => {
+  const search = t.mock.fn(async () => { throw new Error("Consulta inesperada"); });
+  for (const filters of [{}, { requiresIsofix: false }, { priorities: [] }]) {
+    const result = await evaluate(text("Quero um carro"), async () => ({ status: "interpreted", filters }), search);
+    assert.ok(result.body.status === "clarification");
+    assert.equal(result.body.question.code, "unrecognized_query");
+  }
+  assert.equal(search.mock.callCount(), 0);
+  await evaluate(encode({ mode: "manual", filters: {} }), mockInterpreter, search);
+  assert.equal(search.mock.callCount(), 1);
+});
+
 test("o prazo comum interrompe a etapa em andamento e mantém a falha tipada", async t => {
   const query = text("Automático até R$ 130 mil e porta-malas grande");
   const pending = new Promise<never>(() => {});
@@ -100,6 +112,25 @@ test("rejeita justificativa com código desconhecido e resultado vazio em ok", (
   assert.equal(response.safeParse({ http: 200, body: { ...body, results: [] } }).success, false);
   const reasons = [{ ...item.reasons[0], code: "desconhecido" }];
   assert.equal(response.safeParse({ http: 200, body: { ...body, results: [{ ...item, reasons }] } }).success, false);
+});
+
+test("o contrato aceita a referência de preço somente para vazio nominal comprovado acima do teto", () => {
+  const { body } = fixtures[0].expected;
+  assert.ok(body.status === "ok");
+  const empty = {
+    status: "empty", revision: body.revision, results: [], filters: { vehicle: "Tera", maxPriceCents: 9_000_000 },
+    coverage: { code: "no_eligible", unverifiedVersions: 0 },
+    emptyReason: { code: "above_budget", minimumPrice: body.results[0].price },
+  };
+  assert.ok(response.safeParse({ http: 200, body: empty }).success);
+  for (const invalid of [
+    { ...empty, filters: { maxPriceCents: 9_000_000 } },
+    { ...empty, filters: { vehicle: "Tera" } },
+    { ...empty, filters: { vehicle: "Tera", maxPriceCents: 12_699_000 } },
+    { ...empty, coverage: { code: "insufficient_coverage", unverifiedVersions: 1 } },
+    { ...empty, results: body.results },
+    { ...empty, emptyReason: { code: "above_budget", minimumPrice: { ...body.results[0].price, source: null } } },
+  ]) assert.equal(response.safeParse({ http: 200, body: invalid }).success, false);
 });
 
 test("automático inclui Tera e Dolphin e exclui manual e automatizado simples", () => {

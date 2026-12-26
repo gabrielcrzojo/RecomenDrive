@@ -1,6 +1,57 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createHybridInterpreter, interpretByRules } from "../src/server/interpretation-rules.ts";
+import { matchVehicle } from "../src/server/catalog/vehicles.ts";
+
+const polo = { make: "Volkswagen", model: "Polo", trim: "Track", modelId: "vw-polo", versionId: "vw-polo-track" };
+
+test("identifica tokens inteiros, prefere o nome mais específico e pede a marca em caso de colisão", () => {
+  const vehicles = [polo, { ...polo, make: "Outra", modelId: "outra-polo", versionId: "outra-polo-track" }];
+  assert.equal(matchVehicle("polonaise", vehicles), undefined);
+  assert.equal(matchVehicle("Polo2", vehicles), undefined);
+  assert.deepEqual(matchVehicle("Polo", vehicles), { ambiguous: true, rest: "" });
+  assert.deepEqual(matchVehicle("  VW   PÓLO   Track manual ", vehicles), {
+    label: "Volkswagen Polo Track", modelId: polo.modelId, versionId: polo.versionId, rest: "manual",
+  });
+  const ambiguous = interpretByRules("Polo manual até R$ 90 mil", vehicles);
+  assert.ok(ambiguous?.status === "clarification");
+  assert.equal(ambiguous.question.code, "ambiguous_vehicle");
+  assert.deepEqual(ambiguous.filters, { transmission: "manual", maxPriceCents: 9_000_000 });
+});
+
+test("frases naturais reconhecem critérios verificáveis sem inventar requisitos", () => {
+  for (const [query, filters] of [
+    ["Quero um carro econômico para usar na cidade", { priorities: ["city_efficiency"] }],
+    ["Gostaria de um hatchback com transmissão manual e cinco lugares até 100 mil reais",
+      { bodyType: "hatchback", transmission: "manual", minSeats: 5, maxPriceCents: 10_000_000 }],
+    ["Caminhonete com carga útil de no mínimo 700 kg", { bodyType: "pickup", minPayloadKg: 700 }],
+    ["Quero um veículo 100% elétrico com câmbio automático de até 120 mil reais",
+      { powertrain: "battery_electric", transmission: "automatic", maxPriceCents: 12_000_000 }],
+    ["VW Polo manual até R$ 100 mil", { vehicle: "Volkswagen Polo", transmission: "manual", maxPriceCents: 10_000_000 }],
+    ["Polo sem câmbio automático", { vehicle: "Volkswagen Polo", excludedTransmissions: ["automatic"] }],
+    ["Volkswagen Polo sem ISOFIX de série", { vehicle: "Volkswagen Polo", excludeIsofix: true }],
+    ["Polo com orçamento de até R$ 90 mil", { vehicle: "Volkswagen Polo", maxPriceCents: 9_000_000 }],
+    ["Polo abaixo de R$ 96.690", { vehicle: "Volkswagen Polo", maxPriceCents: 9_668_999 }],
+    ["Prefiro porta malas amplo e depois o mais barato", { priorities: ["luggage_space", "lower_price"] }],
+  ] as const) assert.deepEqual(interpretByRules(query, [polo]), { status: "interpreted", filters }, query);
+  for (const [query, filters] of [
+    ["Quero um carro confortável para viajar com a família", {}],
+    ["Quero um carro esportivo e potente", {}],
+    ["Quero um sedã com câmbio manual. E teto solar", { bodyType: "sedan", transmission: "manual" }],
+    ["Polo com bancos de couro e até R$ 90 mil", { vehicle: "Volkswagen Polo", maxPriceCents: 9_000_000 }],
+    ["Fusca até R$ 90 mil", { maxPriceCents: 9_000_000 }],
+    ["Volkswagen Modelo Inexistente", {}],
+    ["Polo manual e automático", { vehicle: "Volkswagen Polo" }],
+    ["Polo até 90 mil e até 100 mil", { vehicle: "Volkswagen Polo" }],
+    ["Polo até R$ 90 mil e sem ISOFIX e manual", { vehicle: "Volkswagen Polo", maxPriceCents: 9_000_000, excludeIsofix: true }],
+    ["Polo e não quero Polo", {}],
+    ["Não quero Polo", {}],
+  ] as const) {
+    const answer = interpretByRules(query, [polo]);
+    assert.ok(answer?.status === "clarification", query);
+    assert.deepEqual(answer.filters, filters, query);
+  }
+});
 
 test("regras convertem unidades e preservam a ordem das preferências", () => {
   assert.deepEqual(interpretByRules("Busco uma picape manual até R$ 91,25 mil, com carga útil de no mínimo 620,5 kg. Prefiro preço menor e depois porta-malas grande."), {
@@ -48,7 +99,6 @@ test("escopos incertos, alternativas entre campos e trechos desconhecidos passam
   });
   const unknown = [
     "Quero SUV ou manual, até R$ 95 mil",
-    "Quero um SUV sem ISOFIX de série",
     "Não aceito câmbio manual e CVT",
     "Não quero câmbio manual cvt",
     "Não aceito câmbio manual, CVT",
@@ -61,7 +111,6 @@ test("escopos incertos, alternativas entre campos e trechos desconhecidos passam
     "Viajo com crianças pequenas e quero um carro seguro",
     "Quero um SUV de pelo menos 500 kg",
     "Picape e pelo menos 500 kg",
-    "Quero um sedã com câmbio manual. E teto solar",
     "Quero até R$ 80 mil e pagar R$ 1.500 por mês",
     "Até R$ 99.99",
   ];
@@ -76,7 +125,10 @@ test("escopos incertos, alternativas entre campos e trechos desconhecidos passam
 test("contexto de viagem com crianças mantém apenas os requisitos explícitos", async () => {
   const interpret = createHybridInterpreter(async () => { throw new Error("Chamada inesperada à Groq"); });
   for (const phrase of ["Viajo com crianças", "Viajamos com as crianças.", "Vou viajar com crianças!"]) {
-    assert.deepEqual(await interpret(phrase), { status: "interpreted", filters: {} });
+    const answer = await interpret(phrase);
+    assert.ok(answer.status === "clarification");
+    assert.equal(answer.question.code, "unrecognized_query");
+    assert.deepEqual(answer.filters, {});
   }
   assert.deepEqual(await interpret("Viajo com crianças e preciso de ISOFIX de série."), {
     status: "interpreted", filters: { requiresIsofix: true },

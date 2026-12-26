@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { isDeepStrictEqual as equal } from "node:util";
 import { setTimeout as wait } from "node:timers/promises";
-import { Pool } from "pg";
+import { Client } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { z } from "zod";
 import setup from "../tests/browser-support/database.ts";
@@ -38,6 +38,7 @@ const historicalLabels = z.array(newLabel).nonempty();
 const catalogLabels = z.array(combinedLabel).nonempty();
 const datasets = {
   rd10: { file: "corpus.json", label: "RD-10", schema: z.array(label).length(24), catalog: "manual", batch: 10 },
+  rd17: { file: "corpus.json", label: "RD-17 · política de esclarecimento", schema: z.array(label).length(24), catalog: "manual", batch: 10 },
   "fora-rd10": { file: "fora-rd10.json", label: "Fora da RD-10", schema: historicalLabels, catalog: "none", batch: 10 },
   exclusoes: { file: "exclusoes.json", label: "Exclusões e ambiguidades", schema: historicalLabels, catalog: "none", batch: 5 },
   "tetos-condicionais": { file: "tetos-condicionais.json", label: "Tetos por carroceria", schema: historicalLabels, catalog: "none", batch: 4 },
@@ -48,7 +49,11 @@ const dataset = z.enum(Object.keys(datasets) as [keyof typeof datasets, ...(keyo
 const selected = datasets[dataset];
 const historical = selected.schema === historicalLabels;
 const combinedSearch = selected.catalog === "text";
-const corpusJson = await readFile(new URL(`../docs/public/rd-10/${selected.file}`, import.meta.url), "utf8");
+const original = await readFile(new URL(`../docs/public/rd-10/${selected.file}`, import.meta.url), "utf8");
+// A RD-17 reutiliza os pedidos históricos e muda somente a expectativa do caso contextual.
+const corpusJson = dataset === "rd17" ? JSON.stringify(z.array(label).parse(JSON.parse(original)).map(row =>
+  row.id === "RD10-02" ? { id: row.id, text: row.text, filters: {}, question: "unrecognized_query",
+    rationale: "O contexto sozinho não fornece um critério verificável." } : row)) : original;
 const corpus = selected.schema.parse(JSON.parse(corpusJson));
 assert.equal(new Set(corpus.map(row => row.id)).size, corpus.length);
 assert.equal(new Set(corpus.map(row => row.text)).size, corpus.length);
@@ -77,18 +82,25 @@ async function openCatalog() {
   process.env.RD_E2E_DATABASE = "rd_e2e_" + randomUUID().replaceAll("-", "");
   const cleanup = await setup();
   database.pathname = "/" + process.env.RD_E2E_DATABASE;
-  const pool = new Pool({ connectionString: database.href });
+  // Aguarde o encerramento da conexão antes de remover o banco descartável.
+  const client = new Client({ connectionString: database.href });
+  try {
+    await client.connect();
+  } catch (error) {
+    await cleanup();
+    throw error;
+  }
   return {
-    search: catalogSearch(drizzle(pool)),
+    search: catalogSearch(drizzle(client)),
     async close() {
-      try { await pool.end(); }
+      try { await client.end(); }
       finally { await cleanup(); }
     },
   };
 }
 
 function comparableFilters(criteria: Filters): Filters {
-  if (dataset === "rd10") return criteria;
+  if (dataset === "rd10" || dataset === "rd17") return criteria;
   const { requiresIsofix, excludeIsofix, priorities, bodyBudgets, ...remaining } = criteria;
   for (const field of exclusionFields) {
     if (remaining[field]) Object.assign(remaining, { [field]: remaining[field].toSorted() });
@@ -285,7 +297,7 @@ async function evaluateMode(variant: Exclude<typeof mode, "compare">) {
         interpreter: interpreterName,
         corpus: dataset,
         corpus_sha256: corpusHash,
-        labels: historical ? "historical" : "current",
+        labels: historical || dataset === "rd10" ? "historical" : "current",
         ...(catalogEvaluation && { catalog_revision: "rd-04-amostra-br-2" }),
         ...(comparisonId && { comparison_id: comparisonId }),
       }, {

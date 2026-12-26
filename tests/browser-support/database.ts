@@ -26,10 +26,9 @@ export async function setupCatalog(name: string, expansion: boolean) {
     await migrate(db, { migrationsFolder: "drizzle" });
     const path = "data/curadoria/amostra-br-2026-2027.json";
     await importCatalog(db, path, "rd-04-amostra-br-2", parseBatch(path, JSON.parse(await readFile(path, "utf8"))), false);
-    if (!expansion) {
-      await pool.query(await readFile("scripts/rd18-limits.sql", "utf8"));
-      await pool.query("INSERT INTO demo_limits.policy (per_client, per_minute, per_day) VALUES (100, 100, 200)");
-    } else {
+    await pool.query(await readFile("scripts/rd18-limits.sql", "utf8"));
+    await pool.query("INSERT INTO demo_limits.policy (per_client, per_minute, per_day) VALUES (100, 100, 200)");
+    if (expansion) {
       const path = "data/curadoria/ampliacao-rd-11.json";
       await importCatalog(db, path, "rd-11-br-1", parseBatch(path, JSON.parse(await readFile(path, "utf8"))), false);
     }

@@ -12,7 +12,7 @@ export const examples = {
   "Até R$ 1.500 por mês": clarify("monthly_budget", "Qual é o preço total máximo do veículo?"),
   "Preciso que seja manual e automático": clarify("conflicting_requirements", "Qual dos dois câmbios você exige?"),
   "Preciso de pelo menos 400 L de porta-malas": clarify("unsupported_requirement", "Podemos priorizar porta-malas maior sem exigir 400 L?"),
-  "Viajo com crianças": { status: "interpreted", filters: {} },
+  "Viajo com crianças": clarify("unrecognized_query", "Qual modelo, orçamento ou característica você procura? Reformule a descrição ou use os filtros manuais."),
   "Simular limite": { status: "error", code: "rate_limited" },
   "Simular indisponibilidade": { status: "error", code: "ai_unavailable" },
 } as const;

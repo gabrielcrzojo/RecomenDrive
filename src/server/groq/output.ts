@@ -3,8 +3,9 @@ import { resolveInterpretation } from "../../recommendations/clarification.ts";
 import { filters, interpretation, questionCode, type Filters } from "../../recommendations/contract.ts";
 
 // O provedor exige chaves presentes. O contrato público representa ausência por omissão.
+export const providerFields = z.strictObject(filters.shape).omit({ vehicle: true }).shape;
 const nullableFields = Object.fromEntries(
-  Object.entries(filters.shape).map(([name, field]) => [name, field.unwrap().nullable()] as const),
+  Object.entries(providerFields).map(([name, field]) => [name, field.unwrap().nullable()] as const),
 );
 const budgetFields = filters.shape.bodyBudgets.unwrap().element;
 const providerOutput = z.strictObject({

@@ -496,6 +496,85 @@ test("edição manual muda o câmbio de uma carroceria e conserva os critérios 
 
 test.describe("fichas e comparação com a RD-11", () => {
   test.use({ baseURL: "http://127.0.0.1:3102" });
+  test("RD-17: modelo, teto e esclarecimento sem Groq, com edição e recuperação manual", async ({ page }) => {
+    await page.goto("/");
+    const query = page.getByLabel("Que carro você procura?");
+    const submit = page.getByRole("button", { name: "Buscar por descrição" });
+    const manual = page.getByRole("button", { name: "Buscar com estes filtros" });
+    const vehicle = page.getByLabel("Modelo ou versão");
+    const cards = page.getByRole("article");
+    const status = page.getByRole("status");
+    const search = async (phrase: string) => {
+      await query.fill(phrase);
+      await submit.press("Enter");
+      await expect(status).not.toHaveText("Consultando…");
+      await expect(query).toHaveValue(phrase);
+    };
+    await search("Volkswagen Polo");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("Volkswagen Polo Track");
+    await expect(cards.first()).toContainText("R$ 96.690,00");
+    await expect(vehicle).toHaveValue("Volkswagen Polo");
+    await expect(page.getByText("Revisão rd-11-br-1")).toBeVisible();
+    const poloSource = await cards.first().getByRole("link", { name: "Consultar fonte do preço" }).getAttribute("href");
+    await search("VW Polo manual até R$ 90 mil");
+    const result = page.getByRole("region", { name: "Resultado da busca" });
+    await expect(result).toContainText("O menor preço de tabela de Volkswagen Polo");
+    await expect(result).toContainText("R$ 96.690,00, acima do teto de R$ 90.000,00");
+    await expect(result.getByRole("link", { name: "Consultar fonte do preço" })).toHaveAttribute("href", poloSource!);
+    await expect(cards).toHaveCount(0);
+    await expect(vehicle).toHaveValue("Volkswagen Polo");
+    await expect(page.getByLabel("Teto de preço")).toHaveValue("90000,00");
+    const edit = page.getByRole("button", { name: "Editar orçamento" });
+    await tabTo(page, edit);
+    await page.keyboard.press("Enter");
+    const price = page.getByLabel("Teto de preço");
+    await expect(price).toBeFocused();
+    await expect(price).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.insertText("96.690,00");
+    await tabTo(page, manual);
+    await page.keyboard.press("Enter");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("Volkswagen Polo Track");
+    await expect(vehicle).toHaveValue("Volkswagen Polo");
+    await price.fill("90.000,00");
+    await manual.press("Enter");
+    await expect(edit).toBeVisible();
+    await expect(cards).toHaveCount(0);
+    await page.getByRole("button", { name: "Recolher filtros" }).click();
+    await edit.press("Enter");
+    await expect(price).toBeFocused();
+    await expect(vehicle).toHaveValue("Volkswagen Polo");
+    await vehicle.fill("Modelo inexistente");
+    await manual.press("Enter");
+    await expect(result).toContainText("Não encontramos esse modelo ou versão no catálogo publicado.");
+    await expect(edit).toHaveCount(0);
+    await page.getByRole("button", { name: "Editar modelo ou versão" }).press("Enter");
+    await expect(vehicle).toBeFocused();
+    await vehicle.fill("Onix Plus");
+    await page.getByLabel("Teto de preço").fill("");
+    await manual.press("Enter");
+    await expect(cards.first()).toContainText("Onix Plus");
+    await expect(cards).toHaveCount(1);
+    for (const phrase of ["Viajo com crianças", "Quero um carro confortável para viajar com a família",
+      "Quero um carro esportivo e potente", "Modelo inexistente", "Polo com teto solar"]) {
+      await search(phrase);
+      await expect(status).toContainText(/Reformule|requisito que o catálogo/);
+      await expect(cards).toHaveCount(0);
+      await expect(page.getByText("Nenhuma versão confirmada")).toHaveCount(0);
+      await expect(manual).toBeVisible();
+    }
+    await expect(vehicle).toHaveValue("Volkswagen Polo");
+    await search("Viajo com crianças e preciso de ISOFIX");
+    await expect(page.getByLabel("Exigir ISOFIX de série")).toBeChecked();
+    await expect(page.getByLabel("Mínimo de lugares")).toHaveValue("");
+    await expect(cards).toHaveCount(3);
+    await search("Quero um carro econômico para usar na cidade");
+    await expect(page.getByRole("combobox", { name: "1ª prioridade" })).toHaveValue("city_efficiency");
+    await expect(cards).toHaveCount(3);
+    await fits(page);
+  });
   const revision = "rd-11-br-1";
   const sedan = "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at";
   const sedanManual = "chevrolet-onix-plus-g2-2026-10-m6-mt";

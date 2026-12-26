@@ -30,11 +30,12 @@ test("RD-18: duas instâncias compartilham os tetos e preservam a busca manual",
     VERCEL: "1", AI_ENABLED: "true", AI_INTERPRETER: "groq", GROQ_API_KEY: key,
     AI_LIMIT_SECRET: secret, GROQ_MODEL: "openai/gpt-oss-20b",
   };
-  const [first, second, hybrid, disabled] = await Promise.all([
+  const [first, second, hybrid, disabled, local] = await Promise.all([
     startApp(t, url.href, env),
     startApp(t, url.href, env),
     startApp(t, url.href, { ...env, AI_INTERPRETER: "hybrid" }),
     startApp(t, url.href, { ...env, AI_ENABLED: "false" }),
+    startApp(t, url.href, { ...env, AI_INTERPRETER: "hybrid", GROQ_API_KEY: "" }),
   ]);
 
   async function post(origin: string, data: string, ip = client) {
@@ -60,6 +61,8 @@ test("RD-18: duas instâncias compartilham os tetos e preservam a busca manual",
 
   await db.query("UPDATE demo_limits.policy SET per_client = 2, per_minute = 3, per_day = 4");
   assert.deepEqual(await post(disabled.origin, body), unavailable);
+  const polo = JSON.stringify({ mode: "text", query: "Volkswagen Polo" });
+  assert.deepEqual(await post(disabled.origin, polo), unavailable);
   await recover(disabled.origin);
   assert.deepEqual(await post(first.origin, body, "invalido"), unavailable);
   await recover(first.origin);
@@ -81,6 +84,22 @@ test("RD-18: duas instâncias compartilham os tetos e preservam a busca manual",
   assert.deepEqual(await post(first.origin, body, "192.0.2.12"), limited);
   await recover(first.origin);
   assert.equal((await post(hybrid.origin, body, "192.0.2.13")).http, 200);
+  for (const [app, ip] of [[hybrid, "192.0.2.20"], [local, "192.0.2.21"], [first, "192.0.2.22"]] as const) {
+    const nominal = await post(app.origin, polo, ip);
+    assert.ok(nominal.body.status === "ok");
+    assert.deepEqual(nominal.body.results.map(row => row.versionId), ["vw-polo-g6-2026-mpi-m5-track"]);
+    const reduced = await post(app.origin, JSON.stringify({ mode: "text", query: "Polo até R$ 90 mil" }), ip);
+    assert.ok(reduced.body.status === "empty");
+    assert.equal(reduced.body.coverage.code, "no_eligible");
+    assert.deepEqual(reduced.body.emptyReason, { code: "above_budget", minimumPrice: nominal.body.results[0].price });
+    assert.deepEqual(await post(app.origin, polo, ip), limited);
+    await recover(app.origin);
+  }
+  for (const [index, query] of ["Polo manual até R$ 90 mil e até R$ 100 mil", "Polo e não quero Polo",
+    "Polo e ISOFIX, mas só se for manual e automático", "Prefiro Polo"].entries()) {
+    const answer = await post(first.origin, JSON.stringify({ mode: "text", query }), `192.0.2.${30 + index}`);
+    assert.equal(answer.body.status, "clarification", query);
+  }
   assert.equal(await attempts(), 3);
 
   // Envelhece as reservas no banco descartável para exercitar as duas janelas sem esperar 24 h.
@@ -112,7 +131,9 @@ test("RD-18: duas instâncias compartilham os tetos e preservam a busca manual",
   await db.query("DELETE FROM demo_limits.policy");
   assert.deepEqual(await post(first.origin, privateBody), unavailable);
   await recover(first.origin);
-  const logs = [first, second, hybrid, disabled].map(app => app.logs()).join("\n");
+  const logs = [first, second, hybrid, disabled, local].map(app => app.logs()).join("\n");
+  assert.ok(!local.logs().includes("groq.interpretation"));
+  assert.ok(!hybrid.logs().includes("groq.interpretation"));
   for (const value of [marker, key, secret, client, "Viajo com crianças", url.href]) assert.ok(!logs.includes(value));
   assert.match(logs, /providerStatus: 429/);
   assert.equal(logs.match(/providerStatus: 503/g)?.length, 1);

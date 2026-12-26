@@ -10,6 +10,9 @@ const settings = () => ({
 export const interpretWithGroq = createGroqInterpreter(settings);
 
 export function interpretationEnabled() {
-  const { enabled, key } = settings();
-  return enabled && Boolean(key);
+  return settings().enabled;
+}
+
+export function groqEnabled() {
+  return interpretationEnabled() && Boolean(settings().key);
 }

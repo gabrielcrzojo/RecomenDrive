@@ -6,13 +6,18 @@ import { VersionPanel, type Result } from "./version-panel";
 
 type CatalogAnswer = Extract<RecommendationResponse["body"], { status: "ok" | "empty" }>;
 
-export function Results({ answer, onSearchAgain }: { answer: CatalogAnswer; onSearchAgain: () => void }) {
+export function Results({ answer, onSearchAgain, onEdit }: {
+  answer: CatalogAnswer;
+  onSearchAgain: () => void;
+  onEdit: (field: "price" | "vehicle") => void;
+}) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [panel, setPanel] = useState<Result[]>();
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const checkboxes = useRef(new Map<string, HTMLInputElement>());
   const selected = answer.results.filter(result => selectedIds.includes(result.versionId));
+  const reason = answer.status === "empty" ? answer.emptyReason : undefined;
 
   function closePanel(focus: HTMLElement | null = opener.current) {
     dialog.current?.close();
@@ -24,7 +29,19 @@ export function Results({ answer, onSearchAgain }: { answer: CatalogAnswer; onSe
     <h2>{answer.status === "ok" ? "Versões recomendadas" : "Nenhuma versão confirmada"}</h2>
     <p><strong>Filtros aplicados</strong> · {describe(answer.filters)}</p>
     <p className="muted">Revisão {answer.revision}</p>
-    {answer.coverage.code === "no_eligible" && <p>Nenhuma versão atende a todos os critérios. Ajuste os filtros e busque novamente.</p>}
+    {reason?.code === "above_budget" && <div>
+      <p>O menor preço de tabela de {answer.filters.vehicle} que atende aos demais filtros é{" "}
+        <strong>{brl.format(reason.minimumPrice.amountCents / 100)}</strong>, acima do teto de{" "}
+        {brl.format(answer.filters.maxPriceCents! / 100)}.</p>
+      <p><a href={reason.minimumPrice.source.url}>Consultar fonte do preço</a></p>
+      <div className="actions"><button type="button" onClick={() => onEdit("price")}>Editar orçamento</button></div>
+    </div>}
+    {reason && reason.code !== "above_budget" && <div>
+      <p>{reason.code === "vehicle_not_found" ? "Não encontramos esse modelo ou versão no catálogo publicado."
+        : "Esse nome corresponde a mais de um modelo ou versão. Especifique a marca ou o acabamento."}</p>
+      <div className="actions"><button type="button" onClick={() => onEdit("vehicle")}>Editar modelo ou versão</button></div>
+    </div>}
+    {!reason && answer.coverage.code === "no_eligible" && <p>Nenhuma versão atende a todos os critérios. Ajuste os filtros e busque novamente.</p>}
     {answer.coverage.unverifiedVersions > 0 && <p>Faltam dados para confirmar {answer.coverage.unverifiedVersions} versão(ões). Você pode flexibilizar um critério e buscar novamente.</p>}
     {answer.comparisonNotes?.map(note => <p key={note}>{note}</p>)}
     <div className="cards">{answer.results.map(r => {

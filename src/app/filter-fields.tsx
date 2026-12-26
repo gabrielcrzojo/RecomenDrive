@@ -27,6 +27,7 @@ export const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency:
 
 export function describe(f: Filters) {
   return [
+    f.vehicle && `Modelo ou versão · ${f.vehicle}`,
     f.maxPriceCents !== undefined && `Até ${brl.format(f.maxPriceCents / 100)}`,
     f.bodyBudgets?.map(option =>
       `${bodies[option.bodyType]}${option.transmission ? ` · ${transmission[option.transmission]}` : ""} até ${brl.format(option.maxPriceCents / 100)}`
@@ -54,6 +55,7 @@ export function readFilters(form: HTMLFormElement) {
   const value = (name: string) => String(data.get(name) ?? "").trim();
   const price = value("price");
   const draft: Record<string, unknown> = {};
+  if (value("vehicle")) draft.vehicle = value("vehicle");
   if (price) draft.maxPriceCents = readBudget(price);
   const bodyBudgets = [...data.entries()].flatMap(([name, field]) => {
     if (!name.startsWith("bodyBudget-")) return [];
@@ -124,6 +126,7 @@ export function FilterFields({ initial: f }: { initial: Filters }) {
     </details>
     <Select label="Propulsão" name="powertrain" options={propulsion} value={f.powertrain} />
     <label>Mínimo de lugares<input name="minSeats" type="number" min="1" step="1" defaultValue={f.minSeats} /></label>
+    <label>Modelo ou versão<input name="vehicle" maxLength={362} placeholder="Ex. Volkswagen Polo" defaultValue={f.vehicle} /></label>
     <label>Carga útil mínima (kg)<input name="minPayloadKg" type="number" min="0" step="any" defaultValue={f.minPayloadKg} /></label>
     <label className="check"><input name="requiresIsofix" type="checkbox" defaultChecked={f.requiresIsofix} /> Exigir ISOFIX de série</label>
     <details className="exclusions" open={Boolean(f.excludeIsofix || exclusionFields.some(key => f[key]?.length))}>
