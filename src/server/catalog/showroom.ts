@@ -12,8 +12,8 @@ const publishedMedia = z.object({
   sourceUrl: catalogUrl,
 });
 
-export function selectVersionMedia(versionId: string, rows: unknown[], previewBlobOrigin?: string): VersionMedia | undefined {
-  const origin = publicBlobOrigin(previewBlobOrigin);
+export function selectVersionMedia(versionId: string, rows: unknown[], blobOrigin?: string): VersionMedia | undefined {
+  const origin = publicBlobOrigin(blobOrigin);
   const media = rows.flatMap(row => {
     const parsed = publishedMedia.safeParse(row);
     return parsed.success ? [parsed.data] : [];

@@ -71,7 +71,7 @@ Consumo e autonomia agrupam medições por combustível, ciclo, unidade e protoc
 
 No navegador, a seleção segue a ordem dos cartões e é reiniciada ao enviar outra busca, mesmo na mesma revisão. Ao fechar a ficha, o foco volta ao cartão. As fontes podem ser consultadas em nova aba sem perder o painel. Se a revisão mudar, **Refazer busca** reenvia os filtros do resultado exibido e preserva as edições em andamento no formulário.
 
-Uma ficha individual pode incluir `media.images` com capas ou fotos ativas e verificadas da mesma versão e revisão. Quando a publicação da Preview corresponde ao manifesto da RD-14, a ficha inclui `media.showroom` com `url`, `credits` e `decoder: "draco"`. O navegador transfere o GLB ao acionar **Ver em 3D**. Respostas de comparação omitem `media`. [Showroom na Preview](./producao-3d.md#showroom-na-preview)
+Uma ficha individual pode incluir `media.images` com capas ou fotos ativas e verificadas da mesma versão e revisão. Quando a publicação e a origem autorizada do ambiente correspondem ao manifesto da RD-14, a ficha inclui `media.showroom` com `url`, `credits` e `decoder: "draco"`. O navegador transfere o GLB ao acionar **Ver em 3D**. Respostas de comparação omitem `media`. [Configuração do showroom](./producao-3d.md#showroom-na-preview)
 
 ### Evidências da RD-12
 

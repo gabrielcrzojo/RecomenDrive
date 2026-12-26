@@ -71,7 +71,7 @@ As funções da Vercel executam em São Paulo (`gru1`), na mesma região dos ban
 
 A busca textual exige `AI_ENABLED=true`, `AI_LIMIT_SECRET` de pelo menos 32 bytes e a política compartilhada no PostgreSQL. O modo padrão `AI_INTERPRETER=hybrid` resolve nomes e critérios reconhecidos localmente. A chave Groq é necessária apenas para a chamada externa. Sem chave, uma frase sem interpretação local pede esclarecimento. O modo `AI_INTERPRETER=groq` encaminha os demais pedidos ao provedor e mantém a resolução nominal no catálogo. O modo manual consulta diretamente o catálogo. [Configuração e recuperação da demo](docs/operacao-demo.md)
 
-Na Vercel, use **Settings → Environment Variables** para configurar `DATABASE_URL` como variável sensível do ambiente correspondente. Depois de criar ou atualizar a variável de Preview, gere um novo deploy de Preview e consulte `/api/health` na URL do deploy.
+Na Vercel, use **Settings → Environment Variables** para configurar `DATABASE_URL` como variável sensível do ambiente correspondente. Depois de criar ou atualizar a variável de Preview, gere um novo deploy de Preview e consulte `/api/health` na URL do deploy. O showroom usa `RD14_BLOB_ORIGIN` na Preview e `RD19_PRODUCTION_BLOB_ORIGIN` em Production após autorização. [Publicação e recuperação do showroom](docs/producao-3d.md#showroom-na-preview)
 
 ### Health do banco
 
