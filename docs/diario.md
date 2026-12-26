@@ -557,3 +557,16 @@ A [demo pública](https://recomendrive.vercel.app) foi promovida após o reteste
 | Texto com Groq | Teto de R$ 98.000 e resultados equivalentes ao manual | Às 13h13 BRT, o modelo `openai/gpt-oss-20b` respondeu HTTP 200 em 494 ms. A aplicação recebeu o teto correto com pedido de esclarecimento, sem cartões. A busca manual retornou Mobi Like por R$ 79.060, Argo Drive por R$ 92.990 e HB20 Comfort por R$ 96.140. | Equivalência pendente |
 
 **Decisão de 26/12/2026** — demo parcial. O Neon confirmou uma reserva global às 16:13:11.260 UTC. O provedor informou 99 chamadas no dia e 6.476 tokens no minuto. O Codex encerrou a rodada após a única chamada autorizada. A equivalência textual requer nova janela exclusiva e nova autorização. O [PR #44](https://github.com/gabrielcrzojo/RecomenDrive/pull/44) segue em rascunho e a [issue #38](https://github.com/gabrielcrzojo/RecomenDrive/issues/38) permanece aberta.
+
+### 26/12/2026 · Equivalência textual na URL pública
+
+Gabriel autorizou até três chamadas adicionais às 14h35 BRT, com as demais origens pausadas. A política registrou zero reservas nos 61 segundos anteriores em Preview e Production. O Codex confirmou em transporte simulado que o pedido “Meu orçamento total para a compra é de R$ 98.000,00.” chega à Groq após as regras locais e a resolução de nomes. Os pedidos vagos sobre viagem com crianças, conforto e esportividade continuaram pedindo esclarecimento sem cartões.
+
+Na [demo pública](https://recomendrive.vercel.app), o Codex enviou a primeira e única chamada adicional pelo Chromium anônimo às 14h37 BRT. A admissão do cliente levou 137 ms e a global, 7 ms. O Neon confirmou a segunda reserva de Production às 17:37:03.155 UTC. O evento `groq.interpretation` registrou `interpreted`, HTTP 200 em 527 ms, modelo `openai/gpt-oss-20b`, fingerprint `fp_9b8528b477` e saldo de 99 chamadas no dia e 6.545 tokens no minuto.
+
+| Cenário | Esperado | Observado | Estado |
+| --- | --- | --- | --- |
+| Busca por descrição | Teto de R$ 98.000 e três versões com fonte e motivo | HTTP 200 em 1.559 ms até a leitura da resposta. A interface apresentou o teto editável e os três cartões em `rd-19-production-1`. | Passou |
+| Reenvio manual | Mesmos filtros, revisão, ordem, preços e razões | HTTP 200 em 145 ms. Os resultados completos coincidiram. Mobi Like por R$ 79.060, Argo Drive por R$ 92.990 e HB20 Comfort por R$ 96.140. | Passou |
+
+**Decisão de 26/12/2026 às 14h37 BRT** — manter a publicação do SHA `353d54330bc9eafffd50245c071d89dabc4d1f30` no deploy `dpl_BiKfrQ1zfxMQnPAgyxbjCLFaVr7p`. A equivalência foi confirmada e a rodada terminou no primeiro sucesso. O pedido por extenso da rodada anterior continua registrado como esclarecimento. A [issue #38](https://github.com/gabrielcrzojo/RecomenDrive/issues/38) pode seguir para revisão no [PR #44](https://github.com/gabrielcrzojo/RecomenDrive/pull/44). A RD-20 recebe o [registro físico sanitizado](/rd-19/iphone-safari-csp.json), o SHA publicado e a matriz deste diário.
