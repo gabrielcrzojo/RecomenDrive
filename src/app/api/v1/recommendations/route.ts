@@ -27,6 +27,8 @@ function outcome(body: RecommendationResponse["body"] | Awaited<ReturnType<Inter
 }
 
 async function readBody(request: Request) {
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json" || request.headers.get("sec-fetch-site") === "cross-site") return;
   const reader = request.body?.getReader();
   if (!reader) return;
   const body = new Uint8Array(maxBodyBytes);

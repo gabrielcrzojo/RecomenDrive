@@ -462,3 +462,111 @@ A [rodada histórica da RD-16](#validacao-corrigida-rd-16) registrou 24/24 inter
 Na revisão do [PR #43](https://github.com/gabrielcrzojo/RecomenDrive/pull/43), o mantenedor pediu que a tela explique o vazio do Polo. A busca com teto de R$ 90 mil mostra o menor preço de tabela que atende aos demais filtros, R$ 96.690,00, e sua fonte. **Editar orçamento** devolve o foco ao teto e preserva o modelo. Se o câmbio automático também for obrigatório, a versão manual fica fora e a resposta orienta a revisar os filtros. A integração verificou o preço e a fonte durante uma publicação concorrente e manteve a distinção entre preço, nome ausente e cobertura insuficiente. [Contrato do vazio](./contrato-busca.md#nomes-rd-17)
 
 O mantenedor deve repetir a busca nominal, o teto de R$ 90 mil e os pedidos sem critério na Preview do PR de correção. O aceite e a entrega do SHA final à RD-19 dependem desse reteste e da decisão por fluxo.
+
+## 25/12/2026 · Preparação da RD-19 {#rd-19}
+
+**Decisão de Gabriel e do Codex para a [issue #38](https://github.com/gabrielcrzojo/RecomenDrive/issues/38)** — promoção pendente. A base `21cae4b18a10eb9219c3eff7f6ab815a151f4e51` integra o PR #43. O PR da RD-19 identifica o SHA do candidato, a CI e o deploy de Preview. O mantenedor precisa confirmar os responsáveis pela Vercel e pelo Neon, o acesso e a janela de Production. A Vercel já registrava o deploy de `main` `dpl_ECeMj5sgJtHuT94bukMRnqfYWtTE` como Production, com o alias de branch. Antes de qualquer operação, confira o alias público e o deploy efetivamente ativo. [CI da base](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51867760058) · [Preview anterior da RD-17](https://recomendrive-1saiar1cu-gabrieldacruzteixeiraojo-6507.vercel.app)
+
+A RD-16 registrou 24/24 no corpus histórico. A RD-17 ajustou o rótulo de RD10-02 e encerrou com **zero participantes**. O reteste técnico do PR #43 cobriu nome, orçamento e esclarecimento. A RD-18 registrou p95 de 1.273 ms e quatro chamadas reais na série de 30 buscas. Os resultados pertencem aos commits daqueles ensaios. [RD-16](#validacao-corrigida-rd-16) · [RD-17](#matriz-rd-17) · [PR #43](https://github.com/gabrielcrzojo/RecomenDrive/pull/43) · [RD-18](./operacao-demo.md)
+
+### Ensaio local de recuperação
+
+Em 25/12/2026, o Codex usou dois builds Next.js em loopback, PostgreSQL 17.12 descartável e IA desligada. O ensaio alternou a base e o candidato com `VERCEL_ENV=preview` no processo local. As exportações de manutenção ficaram em diretório privado com permissão 0700. Os prefixos SHA-256 abaixo identificam os arquivos desta execução.
+
+| Cenário | Esperado | Observado | Estado e evidência |
+| --- | --- | --- | --- |
+| Migração e lote | Aplicar 0000 e 0001, conferir ponteiro antes de publicar | Banco vazio, carga RD-04 e RD-11. Exportações atual e de referência `rd-11-br-1` idênticas, hash `0ad4013c9d87`. Dry-run válido antes de cada publicação. | Passou · [Comandos](./catalogo.md#recuperacao) |
+| Avanço e retorno do app | Mesma revisão, preços e mídia nos dois builds | O candidato e a base responderam em `rd-19-local-1`, hash `e63480e9c951`. Health 200, vazio com teto de um centavo, duas versões elétricas e três hatches. Fichas e comparações preservaram ordem e preço. Só o GS apresentou o GLB. | Passou · [Casos](./ampliacao-rd-11.md#busca-manual-e-casos-para-comparacao) |
+| Correção de mídia | Publicar nova revisão, manter histórico e pôster | Após exportar a atual e a referência RD-11, a revisão filha `rd-19-local-2`, hash `e8f0abbdf194`, desativou o vínculo GLB. O GS preservou pôster e créditos. Reaplicar o lote da primeira revisão retornou `unchanged` e manteve a segunda publicada. A primeira continuou exportável. | Passou · [Retirada](./producao-3d.md#retirar-a-midia) |
+| Reavanço | Restaurar dados e repetir health, buscas e fichas | Exportadas a segunda e a primeira revisões, o lote aprovado gerou `rd-19-local-3`, hash `f5ce503ed73d`. Modelos, versões, fontes, evidências e mídia iguais à primeira. A base e o candidato passaram novamente. 12 modelos, 16 versões ativas, cinco perfis e 16 preços nacionais verificados com data e fonte. | Passou · [Contrato](./catalogo.md) |
+| Objetos e navegador | Conferir os arquivos aprovados e carregar sob demanda | `showroom:stage --verify-only` confirmou HTTP 200, CORS público, MIME, tamanho e hash dos dois objetos com a origem da Preview anterior. Chromium 320 × 740 com mídia interceptada e bytes reais mostrou zero GLB antecipado e recuperação. | Passou · [Manifesto](./manifesto-dolphin-mini-gs.md#aceite) · [Rede local](/rd-19/rede-local.json) |
+
+### Pendências de promoção
+
+Estado em 26/12/2026. Repita os cenários afetados após mudar SHA, revisão, mídia ou configuração. Registre a URL, o ID do deploy, o SHA, a revisão e os resultados por cenário no diário.
+
+| Ambiente e operador | Esperado e condição de reteste | Observado | Estado |
+| --- | --- | --- | --- |
+| Preview · mantenedor e Codex | Confirmar no Neon o endpoint de leitura e a conexão direta da branch isolada, distintos de Production. Conferir a configuração efetiva da branch RD-19, a CI, o deploy anterior e a revisão. | A conexão da RD-19 foi configurada em 26/12. O PR registra a revisão e os deploys. | Conferido · [PR #44](https://github.com/gabrielcrzojo/RecomenDrive/pull/44) |
+| Preview · Codex | Exportar atual e referência, conferir migrações, dry-run, correção e reavanço. Alternar os deploys de Preview e repetir health, busca e ficha. Preservar objetos históricos. | Dados e mídia recuperados. A alternância entre URLs imutáveis confirmou a mesma publicação em ambos os builds. | Passou em `4da0d01` · [Recuperação](./catalogo.md#recuperacao) |
+| Preview · mantenedor e Codex | Confirmar cotas e janela exclusiva. Correlacionar a busca textual com HTTP 200 de `openai/gpt-oss-20b` e conferir equivalência manual. | A variante de EXT-06 chamou a Groq após a correção da admissão. | Passou em `4da0d01` · [PR #44](https://github.com/gabrielcrzojo/RecomenDrive/pull/44) |
+| Safari no iPhone · Gabriel | Na Preview candidata, capturar rede desde antes da recarga com cache frio. Registrar zero GLB até o toque, GET 200, MIME, 1.167.412 bytes, origem do hash, rotação, créditos e retorno. Bloquear apenas a URL do GLB, registrar a falha, pôster, créditos e fonte do preço. Desbloquear e registrar nova transferência e renderização. | O reteste após a política de conteúdo confirmou zero GLB antes do toque e recuperação após o bloqueio. | Passou em `353d543` · [Rede sanitizada](/rd-19/iphone-safari-csp.json) |
+| Production · mantenedor | Após as duas evidências físicas, confirmar acesso e janela. Exportar e validar a revisão ou demonstrar ausência de publicação e forma de retorno. Conferir isolamento, migrações ensaiadas, objetos, política e dry-run. Validar a exportação publicada antes da promoção. | A janela inicial foi autorizada às 04h02. A Vercel confirmou a variável sensível da Groq. A retomada aguarda confirmação da janela e da chave pelo mantenedor. | Pendente · [Política](./operacao-demo.md#observacao-e-recuperacao) |
+| URL pública · mantenedor e Codex | Em sessão anônima após promoção, conferir health, a variante de EXT-06 com chamada real, manual equivalente, edição, vazio e correção, fontes e motivos, ficha, comparações de duas e três versões, GL sem 3D e GS com transferência sob demanda, rotação, créditos e retorno. | Aguardando promoção. | Pendente · [Smoke](./producao-3d.md#showroom-na-preview) |
+
+Se a preparação falhar, interrompa a promoção e confira o ponteiro e o deploy ativo. Após falha no smoke, registre a causa, recupere o app, os dados ou a mídia conforme o ensaio e repita a matriz. Sem Groq real na URL pública, registre demo parcial e mantenha o aceite do MVP em aberto.
+
+### 26/12/2026 · Recuperação e admissão na Preview
+
+O Codex confirmou as migrações 0000 e 0001 e a separação de Production na branch Neon `rd-18-limits-preview`. No [deploy de ensaio](https://recomendrive-6pcx3c9gr-gabrieldacruzteixeiraojo-6507.vercel.app), o health, a busca manual e as fichas GL e GS responderam HTTP 200. A retirada do GLB em `rd-19-retirada-1` preservou o pôster e os créditos. O reavanço em `rd-19-preview-1` restaurou os mesmos 12 modelos, 16 versões, fontes, evidências e mídia de `rd-14-preview-2`. O PR registra os hashes das exportações e o resultado dos dry-runs. [Evidências da Preview](https://github.com/gabrielcrzojo/RecomenDrive/pull/44)
+
+Às 03h04 BRT, Gabriel enviou EXT-04 pelo iPhone no [deploy com IA](https://recomendrive-7djm98tz4-gabrieldacruzteixeiraojo-6507.vercel.app). A admissão por cliente registrou `ai_unavailable` em 751 ms. O Neon registrou uma admissão no minuto da tentativa e manteve seis reservas globais. A consulta terminou depois do prazo da aplicação, antes da chamada à Groq. O papel de leitura tinha acesso à função e a política permaneceu em `(2, 1, 10)`.
+
+O ajuste separa a aquisição da conexão do prazo da consulta. O teste de regressão atrasa o handshake em 900 ms e exige uma resposta por regras locais sem reserva global. O reteste na Preview deve confirmar admissão, chamada real e equivalência manual antes da captura física. [Prazos e política](./operacao-demo.md)
+
+### 26/12/2026 · Smoke e evidências físicas
+
+O [candidato da captura](https://recomendrive-hwolzremj-gabrieldacruzteixeiraojo-6507.vercel.app) usou o SHA `4da0d01c3557c62a1154ceb95760bc1cd2063f80`, deploy `dpl_4SDFR8KF4hNhHac9C6dnxC118EQH`, revisão `rd-19-preview-1`. A [CI](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51907272181) passou. Gabriel confirmou a janela e as cotas. O Codex registrou o smoke no navegador autenticado e acompanhou a captura pelo inspetor do Mac. [Registro do PR](https://github.com/gabrielcrzojo/RecomenDrive/pull/44)
+
+| Cenário | Esperado | Observado | Estado |
+| --- | --- | --- | --- |
+| Texto e manual | Uma chamada comprovada, mesmos filtros e preços | Às 03h23 BRT, “Meu limite total é de noventa e oito mil reais.” gerou teto de R$ 98.000. A Groq respondeu HTTP 200 em 496 ms com `openai/gpt-oss-20b`. O Neon registrou uma reserva. Ambos os modos devolveram Mobi Like, Argo Drive e HB20 Comfort nessa ordem. | Passou |
+| Retorno e reavanço | Mesmo catálogo no app anterior e no candidato | Entre 03h25 e 03h27, o Codex abriu a [RD-18](https://recomendrive-lyd719uc3-gabrieldacruzteixeiraojo-6507.vercel.app) e depois a RD-19. Health OK, GL por R$ 118.990 e GS por R$ 119.990, fontes BYD, pôster e 3D apenas no GS. A alternância usou URLs imutáveis. | Passou |
+| Safari com cache frio | Zero GLB até o toque, transferência aprovada e retorno ao pôster | Às 03h51, Gabriel e o Codex iniciaram a captura com caches desativados. A ficha GS mostrou zero GLB entre 22 recursos. O toque iniciou o GET 200 com MIME `model/gltf-binary`, corpo de 1.167.412 bytes e hash do manifesto. Gabriel girou o veículo e voltou ao pôster. | Passou · [Rede sanitizada](/rd-19/iphone-safari.json) |
+| Bloqueio e recuperação | Preservar pôster, créditos e fonte. Desbloquear e renderizar novamente. | A aba Rede registrou o bloqueio da URL exata com zero bytes. A ficha manteve o pôster, os créditos e a fonte do preço. Depois de desativar a regra, a nova tentativa transferiu o mesmo GLB e Gabriel voltou a girar o modelo. O HAR registra os GET bem-sucedidos. | Passou · [Rede sanitizada](/rd-19/iphone-safari.json) |
+
+O aparelho foi um iPhone 13 Pro Max com iOS 27.2.1 confirmado pelo Mac, Safari Version/27.2 e largura do corpo de 428 px CSS. O SHA-256 foi calculado sobre os corpos recuperados das respostas. A substituição e a desativação do cache foram removidas após o ensaio. [Pendência da RD-15](#reteste-e-evidencias-pendentes)
+
+### Revisão de segurança antes da promoção
+
+Gabriel autorizou a janela de Production às 04h02 BRT e solicitou a revisão de segurança antes da publicação. A Vercel confirmou o projeto RecomenDrive no plano Hobby. O Neon confirmou o banco `neondb` da branch `production`, distinto da Preview. A consulta de manutenção em modo somente leitura encontrou zero tabelas públicas, sem ponteiro, migrações ou política de admissão. O domínio `recomendrive.vercel.app` respondeu HTTP 404 antes da publicação. A preparação é inaugural.
+
+O Codex revisou os limites de entrada, a validação Zod, as consultas parametrizadas, a admissão concorrente e a separação de credenciais. A API expõe o catálogo público. O intérprete devolve filtros validados e o servidor executa a consulta. Os links de fontes são externos e a mídia do GS exige origem, caminho e hash do manifesto. A política de conteúdo limita conexões ao próprio site, ao Blob autorizado, aos objetos locais e ao Draco. O Next.js estático ainda usa scripts e estilos inline. O controle de cliente depende do IP fornecido pela Vercel. Os limites globais protegem a cota de IA e a busca manual continua pública.
+
+A auditoria inicial encontrou alertas de Vite e esbuild nas ferramentas de desenvolvimento. As versões fixadas eliminaram os alertas do lockfile. A política de conteúdo alterou o carregamento de recursos. O reteste físico foi concluído no novo SHA. A promoção aguarda a confirmação da janela, a preparação e o smoke de Production. [Roteiro de captura](#capturar-rede-no-iphone)
+
+### 26/12/2026 · Reteste físico após a política de conteúdo
+
+Gabriel operou o Safari no iPhone 13 Pro Max, com iOS 27.2.1, Safari 27.2 e largura do corpo de 428 px CSS. O Codex acompanhou a aba Rede no Mac. O [deploy candidato](https://recomendrive-2z1oalpsg-gabrieldacruzteixeiraojo-6507.vercel.app) `dpl_7m3L5cjXZnjMmshF5nAgdAaYG3FB` usou o SHA `353d54330bc9eafffd50245c071d89dabc4d1f30`, revisão `rd-19-preview-1`. O [registro anterior](/rd-19/iphone-safari.json) documenta o ensaio antes da mudança de segurança.
+
+| Etapa | Esperado | Observado | Estado |
+| --- | --- | --- | --- |
+| Cache frio | Zero GLB antes de **Ver em 3D** | Com caches desativados, a captura começou antes de recarregar a página. A busca manual por elétrico a bateria, automático, até R$ 120.000 levou à ficha GS. O filtro de rede mostrou zero GLB antes do toque. Às 12h58 BRT, o GET retornou HTTP 200, MIME `model/gltf-binary` e 1.167.412 bytes descomprimidos. Gabriel girou o modelo e voltou ao pôster. | Passou |
+| Bloqueio | Falha restrita à URL do GLB, com ficha acessível | A aba Rede mostrou uma linha vermelha de 26 ms, zero bytes e ausência de resposta HTTP. A ficha manteve a mensagem de erro, o pôster, a atribuição a tonielpro520, a licença CC BY 4.0, R$ 119.990 e a fonte BYD. | Passou |
+| Recuperação | Nova transferência e modelo renderizado | Após desativar a substituição local, Gabriel tocou em **Tentar novamente**. Às 13h01 BRT, o novo GET retornou HTTP 200, o mesmo MIME e tamanho. O modelo carregou e respondeu à rotação por toque. A regra foi removida e o cache voltou ao padrão. | Passou |
+
+Os dois corpos recuperados em base64 coincidiram com o SHA-256 do manifesto. O HAR de recuperação contém os dois GETs bem-sucedidos. A falha foi observada na aba Rede. O [registro sanitizado](/rd-19/iphone-safari-csp.json) inclui os hashes dos arquivos privados, os horários, tamanhos e durações. [Manifesto](./manifesto-dolphin-mini-gs.md#aceite) · [Reteste da RD-15](#reteste-e-evidencias-pendentes)
+
+A [CI do candidato](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51913831629) passou. Os registros posteriores documentam a validação desse SHA. O [PR #44](https://github.com/gabrielcrzojo/RecomenDrive/pull/44) reúne o ensaio inaugural, a sequência de publicação e o plano de retorno.
+
+Às 13h03 BRT, Gabriel confirmou o uso temporário da mesma chave Groq em Preview e Production. A Vercel confirmou o cadastro sensível de `GROQ_API_KEY` em Production. Antes da promoção, confirme uma janela exclusiva sem chamadas concorrentes. A proposta é desligar a IA nos próximos deploys de Preview da RD-19. Os deploys imutáveis anteriores conservam suas variáveis e o acesso à chave. [Cotas e margem](./operacao-demo.md#cotas-e-margem)
+
+### 26/12/2026 · Publicação e validação em Production
+
+Gabriel autorizou a janela às 13h04 BRT. O Codex confirmou o plano Hobby da Vercel e Free do Neon, com endpoints distintos em Preview e Production. O banco `neondb` de Production estava vazio, sem tabelas públicas, ponteiro ou migrações. O domínio retornava HTTP 404. A recuperação do estado inaugural prevê interromper a publicação do domínio e conservar dados e objetos. A IA foi desligada para futuros deploys da branch RD-19. Os deploys anteriores conservam as variáveis recebidas na criação.
+
+A [demo pública](https://recomendrive.vercel.app) foi promovida após o reteste físico, com deploy `dpl_BiKfrQ1zfxMQnPAgyxbjCLFaVr7p` e revisão `rd-19-production-1`. O pacote veio do arquivo Git do SHA `353d54330bc9eafffd50245c071d89dabc4d1f30`. Os 182 arquivos recebidos pela Vercel coincidiram com os arquivos do commit. O `.gitignore` ficou fora do envio. O commit `f1ba3b8` acrescentou somente documentação e evidência física. [CI do código](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51913831629) · [CI da evidência](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51972570913)
+
+| Cenário | Esperado | Observado | Estado |
+| --- | --- | --- | --- |
+| Banco inaugural | Migrações compatíveis, dry-run e exportações | O Codex aplicou 0000 e 0001 em PostgreSQL 18.7 e conferiu os hashes. Os dry-runs e os ponteiros passaram na sequência RD-04, RD-11 e mídia. A exportação final teve SHA-256 `e2fb17145a22fbdfd46e4ba8b6610ae017969a17c6affd03f7a699aa1c5ccc85`. | Passou |
+| Catálogo e política | Piso, cobertura, preços e acesso mínimo | 12 modelos e 16 versões ativas com identidade, preço nacional verificado, data e fonte. Os cinco perfis e os registros coincidiram com a Preview. O papel de leitura executou a admissão com política `(2, 1, 20)` e sem alteração de catálogo ou política. | Passou |
+| Health | HTTP 200 anônimo | A consulta direta recebeu HTTP 429 da camada de proteção. O Chromium anônimo abriu a página e `/api/health` com HTTP 200 e `{"status":"ok"}`. | Passou no navegador |
+| Busca e comparação | Duas e três versões, ficha, fontes e correção | Em Chromium anônimo, o Codex comparou GL e GS com teto de R$ 120.000. A redução para R$ 1 produziu vazio. A edição para R$ 98.000 sem os filtros de propulsão e câmbio recuperou Mobi Like, Argo Drive e HB20 Comfort, comparados na mesma revisão. | Passou |
+| Showroom | GL sem 3D, GS sob demanda e retorno à imagem | O GL exibiu a fonte e ficou sem controle 3D. A ficha GS teve zero GLB antes do clique e uma transferência após a ação. O modelo girou pelo teclado, preservou créditos e voltou ao pôster. O verificador confirmou os hashes, MIME, CORS e tamanhos dos objetos. | Passou |
+| Texto com Groq | Teto de R$ 98.000 e resultados equivalentes ao manual | Às 13h13 BRT, o modelo `openai/gpt-oss-20b` respondeu HTTP 200 em 494 ms. A aplicação recebeu o teto correto com pedido de esclarecimento, sem cartões. A busca manual retornou Mobi Like por R$ 79.060, Argo Drive por R$ 92.990 e HB20 Comfort por R$ 96.140. | Equivalência pendente |
+
+**Decisão de 26/12/2026** — demo parcial. O Neon confirmou uma reserva global às 16:13:11.260 UTC. O provedor informou 99 chamadas no dia e 6.476 tokens no minuto. O Codex encerrou a rodada após a única chamada autorizada. A equivalência textual requer nova janela exclusiva e nova autorização. O [PR #44](https://github.com/gabrielcrzojo/RecomenDrive/pull/44) segue em rascunho e a [issue #38](https://github.com/gabrielcrzojo/RecomenDrive/issues/38) permanece aberta.
+
+### 26/12/2026 · Equivalência textual na URL pública
+
+Gabriel autorizou até três chamadas adicionais às 14h35 BRT, com as demais origens pausadas. A política registrou zero reservas nos 61 segundos anteriores em Preview e Production. O Codex confirmou em transporte simulado que o pedido “Meu orçamento total para a compra é de R$ 98.000,00.” chega à Groq após as regras locais e a resolução de nomes. Os pedidos vagos sobre viagem com crianças, conforto e esportividade continuaram pedindo esclarecimento sem cartões.
+
+Na [demo pública](https://recomendrive.vercel.app), o Codex enviou a primeira e única chamada adicional pelo Chromium anônimo às 14h37 BRT. A admissão do cliente levou 137 ms e a global, 7 ms. O Neon confirmou a segunda reserva de Production às 17:37:03.155 UTC. O evento `groq.interpretation` registrou `interpreted`, HTTP 200 em 527 ms, modelo `openai/gpt-oss-20b`, fingerprint `fp_9b8528b477` e saldo de 99 chamadas no dia e 6.545 tokens no minuto.
+
+| Cenário | Esperado | Observado | Estado |
+| --- | --- | --- | --- |
+| Busca por descrição | Teto de R$ 98.000 e três versões com fonte e motivo | HTTP 200 em 1.559 ms até a leitura da resposta. A interface apresentou o teto editável e os três cartões em `rd-19-production-1`. | Passou |
+| Reenvio manual | Mesmos filtros, revisão, ordem, preços e razões | HTTP 200 em 145 ms. Os resultados completos coincidiram. Mobi Like por R$ 79.060, Argo Drive por R$ 92.990 e HB20 Comfort por R$ 96.140. | Passou |
+
+**Decisão de 26/12/2026 às 14h37 BRT** — manter a publicação do SHA `353d54330bc9eafffd50245c071d89dabc4d1f30` no deploy `dpl_BiKfrQ1zfxMQnPAgyxbjCLFaVr7p`. A equivalência foi confirmada e a rodada terminou no primeiro sucesso. O pedido por extenso da rodada anterior continua registrado como esclarecimento. A [issue #38](https://github.com/gabrielcrzojo/RecomenDrive/issues/38) pode seguir para revisão no [PR #44](https://github.com/gabrielcrzojo/RecomenDrive/pull/44). A RD-20 recebe o [registro físico sanitizado](/rd-19/iphone-safari-csp.json), o SHA publicado e a matriz deste diário.

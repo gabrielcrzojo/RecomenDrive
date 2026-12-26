@@ -1,0 +1,26 @@
+{
+  "browser": "Chromium 160.0.8195.19",
+  "viewport": {
+    "width": 320,
+    "height": 740
+  },
+  "revision": "rd-11-br-1",
+  "localGlb": true,
+  "before": [],
+  "after": [
+    "https://media.example.test/dolphin-mini-gs.glb",
+    "https://media.example.test/dolphin-mini-gs.glb",
+    "https://media.example.test/dolphin-mini-gs.glb",
+    "https://media.example.test/dolphin-mini-gs.glb"
+  ],
+  "responses": [
+    {
+      "status": 200,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "status": 200,
+      "mime": "model/gltf-binary"
+    }
+  ]
+}

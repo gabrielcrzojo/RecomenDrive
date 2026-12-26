@@ -1,6 +1,6 @@
 # Contrato de busca da RD-06
 
-`POST /api/v1/recommendations` recebe JSON UTF-8. O contrato pode ser exercitado com `node --test tests/recommendations.test.ts`, sem banco, rede ou chave. A RD-07 fornece a consulta, a RD-08 fornece o intérprete e a RD-09 consome a resposta HTTP. As três importam de `src/recommendations/contract.ts` os esquemas ou tipos inferidos. A composição com serviços injetados está em `evaluate.ts`. O exemplo de sucesso usa uma versão da revisão curada; os retornos de catálogo nos testes são simulados. [Issue #13](https://github.com/gabrielcrzojo/RecomenDrive/issues/13) · [Amostra brasileira](./amostra-catalogo.md)
+`POST /api/v1/recommendations` recebe JSON UTF-8 com `Content-Type: application/json`. A rota rejeita com HTTP 400 outros tipos e pedidos com `Sec-Fetch-Site: cross-site` antes da interpretação. O contrato pode ser exercitado com `node --test tests/recommendations.test.ts`, sem banco, rede ou chave. A RD-07 fornece a consulta, a RD-08 fornece o intérprete e a RD-09 consome a resposta HTTP. As três importam de `src/recommendations/contract.ts` os esquemas ou tipos inferidos. A composição com serviços injetados está em `evaluate.ts`. O exemplo de sucesso usa uma versão da revisão curada; os retornos de catálogo nos testes são simulados. [Issue #13](https://github.com/gabrielcrzojo/RecomenDrive/issues/13) · [Amostra brasileira](./amostra-catalogo.md)
 
 ## Entrada
 

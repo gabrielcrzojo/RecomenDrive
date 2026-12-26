@@ -2,7 +2,7 @@ import "server-only";
 import { catalogSearch } from "./catalog/search.ts";
 import { readVehicles, type VehicleSnapshot } from "./catalog/vehicles.ts";
 import { catalogVersionDetails } from "./catalog/versions.ts";
-import type { SearchCatalog } from "../recommendations/evaluate.ts";
+import { runStage, type SearchCatalog } from "../recommendations/evaluate.ts";
 import type { VersionLookup } from "../versions/contract.ts";
 
 import { attachDatabasePool } from "@vercel/functions";
@@ -41,11 +41,25 @@ export async function checkDatabase() {
   await getDb().execute(sql`SELECT 1`);
 }
 
-export async function admitText(clientKey: Buffer | null, windowId: number | null) {
-  const { rows } = await getDb().execute<{ admitted: boolean }>(
-    sql`SELECT demo_limits.admit(${clientKey}, ${windowId}) AS admitted`,
-  );
-  return rows[0]?.admitted;
+export async function admitText(identity: () => { key: Buffer; windowId: number } | null, signal: AbortSignal) {
+  const client = await getDb().$client.connect();
+  let discard = false;
+  try {
+    // A aquisição pode terminar depois do prazo. Nesse caso não envie uma reserva tardia.
+    signal.throwIfAborted();
+    const current = identity();
+    const deadline = AbortSignal.any([signal, AbortSignal.timeout(750)]);
+    try {
+      const { rows } = await runStage(() => drizzle(client).execute<{ admitted: boolean }>(
+        sql`SELECT demo_limits.admit(${current?.key ?? null}, ${current?.windowId ?? null}) AS admitted`,
+      ), deadline);
+      return rows[0]?.admitted;
+    } finally {
+      discard = deadline.aborted;
+    }
+  } finally {
+    client.release(discard);
+  }
 }
 
 export async function readVersionDetails(lookup: VersionLookup) {

@@ -92,7 +92,11 @@ const sedanAutomatic = "chevrolet-onix-plus-g2-2026-10t-a6-turbo-at";
 
 test("RD-14: publica e retira vínculos 3D apenas na ficha e na revisão correspondentes", async t => {
   const { db } = await database(t);
-  const previousEnvironment = { VERCEL_ENV: process.env.VERCEL_ENV, RD14_BLOB_ORIGIN: process.env.RD14_BLOB_ORIGIN };
+  const previousEnvironment = {
+    VERCEL_ENV: process.env.VERCEL_ENV,
+    RD14_BLOB_ORIGIN: process.env.RD14_BLOB_ORIGIN,
+    RD19_PRODUCTION_BLOB_ORIGIN: process.env.RD19_PRODUCTION_BLOB_ORIGIN,
+  };
   t.after(() => {
     for (const [key, value] of Object.entries(previousEnvironment)) {
       if (value === undefined) delete process.env[key];
@@ -134,8 +138,19 @@ test("RD-14: publica e retira vínculos 3D apenas na ficha e na revisão corresp
   assert.equal((await read("rd-14-preview-1", [gl]))[0].media, undefined);
   assert.ok((await read("rd-14-preview-1", [versionId, gl])).every(v => !v.media));
   process.env.VERCEL_ENV = "production";
+  delete process.env.RD19_PRODUCTION_BLOB_ORIGIN;
+  assert.equal((await read("rd-14-preview-1"))[0].media, undefined);
+  process.env.RD19_PRODUCTION_BLOB_ORIGIN = "https://other.public.blob.vercel-storage.com";
+  assert.equal((await read("rd-14-preview-1"))[0].media, undefined);
+  process.env.RD19_PRODUCTION_BLOB_ORIGIN = origin;
+  assert.equal((await read("rd-14-preview-1"))[0].media?.showroom?.url, model.url);
+  assert.equal((await read("rd-14-preview-1", [gl]))[0].media, undefined);
+  process.env.VERCEL_ENV = "development";
   assert.equal((await read("rd-14-preview-1"))[0].media, undefined);
   process.env.VERCEL_ENV = "preview";
+  delete process.env.RD14_BLOB_ORIGIN;
+  assert.equal((await read("rd-14-preview-1"))[0].media, undefined);
+  process.env.RD14_BLOB_ORIGIN = origin;
 
   await publish("rd-14-retirada-1", [{ ...model, active: false }]);
   assert.equal((await read("rd-14-retirada-1"))[0].media?.showroom, undefined);

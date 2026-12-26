@@ -28,7 +28,9 @@ O contrato da RD-03 oferece `media.kind: "glb"`, `versionId`, `sourceId`, URL, e
 
 ## Showroom na Preview
 
-A RD-14 vincula a mídia apenas ao Dolphin Mini GS brasileiro 2027. A ficha lê os vínculos ativos e verificados da mesma revisão usada no preço e nos marcadores. Para exibir 3D, ela exige os IDs, a fonte e as URLs com os hashes do manifesto aprovado, na origem pública configurada em `RD14_BLOB_ORIGIN`, e `VERCEL_ENV=preview`. O pôster tem licença e atribuição junto à imagem. A busca e a comparação seguem o fluxo da RD-12. [Issue #27](https://github.com/gabrielcrzojo/RecomenDrive/issues/27) · [Manifesto e aceite](./manifesto-dolphin-mini-gs.md#aceite)
+A RD-14 vincula a mídia apenas ao Dolphin Mini GS brasileiro 2027. A ficha lê os vínculos ativos e verificados da mesma revisão usada no preço e nos marcadores. Para exibir 3D, ela exige os IDs, a fonte e as URLs com os hashes do manifesto aprovado. O pôster tem licença e atribuição junto à imagem. A busca e a comparação seguem o fluxo da RD-12. [Issue #27](https://github.com/gabrielcrzojo/RecomenDrive/issues/27) · [Manifesto e aceite](./manifesto-dolphin-mini-gs.md#aceite)
+
+O servidor usa `RD14_BLOB_ORIGIN` com `VERCEL_ENV=preview` e `RD19_PRODUCTION_BLOB_ORIGIN` com `VERCEL_ENV=production`. Cada variável recebe somente a origem HTTPS do Blob público aprovado para aquele ambiente. Sem a origem correspondente, a ficha omite o pôster e o GLB do piloto. Configure Production somente após a autorização da RD-19. No terminal de manutenção, o verificador continua usando `RD14_BLOB_ORIGIN` e `RD14_PREVIEW_ORIGIN` para conferir a origem dos objetos e o CORS do destino escolhido. [Matriz da RD-19](./diario.md#rd-19)
 
 A Preview da RD-14 usou a revisão `rd-14-preview-2` na branch Neon `rd-14-showroom-preview`. O diário registra a retirada e a rotação por toque emulada. [Evidências da publicação](./diario.md#publicacao-rd-14) · [Matriz da revisão móvel](./diario.md#revisao-movel-rd-15)
 

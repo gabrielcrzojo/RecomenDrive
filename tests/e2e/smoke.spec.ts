@@ -322,10 +322,26 @@ test("busca manual direta valida o teto e preserva o resultado mais recente", as
 
 test("rota responde com 400 a corpo excessivo e UTF-8 inválido", async ({ request }) => {
   for (const data of [" ".repeat(4097), Buffer.from([0xff])]) {
-    const result = await request.post(endpoint, { data });
+    const result = await request.post(endpoint, { data, headers: { "Content-Type": "application/json" } });
     expect(result.status()).toBe(400);
     expect(await result.json()).toEqual({ status: "error", code: "invalid_request" });
   }
+});
+
+test("RD-19: rejeita submissão entre sites e texto simples antes da interpretação", async ({ request }) => {
+  const data = JSON.stringify({ mode: "text", query: phrase });
+  const cases: Record<string, string>[] = [
+    { "Content-Type": "text/plain" },
+    { "Content-Type": "application/json", "Sec-Fetch-Site": "cross-site" },
+  ];
+  for (const headers of cases) {
+    const result = await request.post(endpoint, { data, headers });
+    expect(result.status()).toBe(400);
+    expect(await result.json()).toEqual({ status: "error", code: "invalid_request" });
+  }
+  const home = await request.get("/");
+  expect(home.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(home.headers()["x-content-type-options"]).toBe("nosniff");
 });
 
 test("sem chave nem banco a home abre, mantém o texto e distingue as duas falhas", async ({ page }) => {
