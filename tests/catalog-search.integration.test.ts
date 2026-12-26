@@ -11,7 +11,7 @@ import { catalogSearch } from "../src/server/catalog/search.ts";
 import { readVehicles } from "../src/server/catalog/vehicles.ts";
 import { interpretByRules } from "../src/server/interpretation-rules.ts";
 import { catalogVersionDetails } from "../src/server/catalog/versions.ts";
-import { dolphinMini, showroomBatch, showroomPath } from "../src/server/catalog/showroom-manifest.ts";
+import { dolphinMini, dolphinMiniGl, showroomBatch, showroomPath } from "../src/server/catalog/showroom-manifest.ts";
 import type { Filters } from "../src/recommendations/contract.ts";
 import { evaluate } from "../src/recommendations/evaluate.ts";
 import { mockInterpreter } from "../src/recommendations/mock.ts";
@@ -166,6 +166,39 @@ test("RD-14: publica e retira vínculos 3D apenas na ficha e na revisão corresp
   assert.deepEqual((await read("rd-14-fotos"))[0].media?.images.map(image => [image.kind, image.url]), [
     ["cover", cover.url], ["cover", photoUrl], ["photo", "https://example.test/outra.jpg"],
   ]);
+
+  // G3D-02: GL and GS derive from the same licensed original, but remain distinct.
+  const glLot = showroomBatch(origin, dolphinMiniGl);
+  const [glCover, glModel] = glLot.media;
+  const both = [...lot.media, ...glLot.media];
+  assert.equal((await publish("g3d-02-coexistencia", both, true)).status, "valid");
+  assert.equal((await exportCatalog(db))?.revision.id, "rd-14-fotos");
+  assert.equal((await publish("g3d-02-coexistencia", both)).status, "published");
+  const readBothDetails = async (revision: string) =>
+    Promise.all([versionId, gl].map(async id => (await read(revision, [id]))[0]));
+  const bothVersions = await readBothDetails("g3d-02-coexistencia");
+  // Comparison intentionally excludes all media, including both approved variants.
+  assert.ok((await read("g3d-02-coexistencia", [versionId, gl])).every(v => !v.media));
+  assert.equal(bothVersions[0].media?.showroom?.url, model.url);
+  assert.deepEqual(bothVersions[0].media?.showroom?.credits, dolphinMini.credits);
+  assert.equal(bothVersions[1].media?.showroom?.url, glModel.url);
+  assert.deepEqual(bothVersions[1].media?.showroom?.credits, dolphinMiniGl.credits);
+  const dualExport = await exportCatalog(db);
+  assert.equal((await publish("g3d-02-coexistencia", both)).status, "unchanged");
+  assert.deepEqual(await exportCatalog(db), dualExport);
+
+  const glWithdrawn = [{ ...glModel, active: false }];
+  assert.equal((await publish("g3d-02-retirada-gl", glWithdrawn, true)).status, "valid");
+  assert.equal((await publish("g3d-02-retirada-gl", glWithdrawn)).status, "published");
+  const after = await readBothDetails("g3d-02-retirada-gl");
+  assert.deepEqual(after[0].media, bothVersions[0].media);
+  assert.equal(after[1].media?.showroom, undefined);
+  assert.equal(after[1].media?.images[0].url, glCover.url);
+  assert.deepEqual(after[1].media?.images[0].credits, dolphinMiniGl.credits);
+  assert.deepEqual(await exportCatalog(db, "g3d-02-coexistencia"), dualExport);
+  assert.equal((await publish("g3d-02-retorno-gl", [glModel])).status, "published");
+  assert.deepEqual((await readBothDetails("g3d-02-retorno-gl")).map(v => v.media),
+    bothVersions.map(v => v.media));
 });
 
 const rd11Cases: Array<{ name: string; filters: Filters; ids: string[] }> = [

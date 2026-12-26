@@ -88,7 +88,7 @@ Completar a busca manual e a comparação por teclado e em tela estreita. Foco v
 
 ## RNF-04 · Desempenho 3D. {#rnf-04}
 
-Até 4.000.000 bytes e 120.000 triângulos por GLB publicado, zero erro no validador, rotação em celular e teste de rede sem transferência do GLB antes de sua abertura.
+Até 4.000.000 bytes por GLB publicado, meta de 120.000 triângulos renderizados e teto excepcional de 150.000 para ativos detalhados com justificativa e evidência comparativa no manifesto (pós-MVP G3D-02). O teto de textura permanece 2.048 px por dimensão. Exige zero erro no validador, análise de avisos, rotação em celular e teste de rede sem transferência do GLB antes de sua abertura. A exceção só habilita um ativo após os mesmos gates de aceite, Preview móvel e recuperação; não altera o ativo GS do MVP.
 
 ## RNF-05 · Segurança e privacidade. {#rnf-05}
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { approvedShowrooms, dolphinMini, indexShowrooms, showroomBatch, showroomPath, type ShowroomManifest } from "../src/server/catalog/showroom-manifest.ts";
+import { approvedShowrooms, dolphinMini, dolphinMiniGl, indexShowrooms, showroomBatch, showroomPath, type ShowroomManifest } from "../src/server/catalog/showroom-manifest.ts";
 import { createVersionMediaSelector, selectVersionMedia } from "../src/server/catalog/showroom.ts";
 
 const origin = "https://rd14test.public.blob.vercel-storage.com";
@@ -16,13 +16,19 @@ function rows(asset: ShowroomManifest) {
   return showroomBatch(origin, asset).media.map(row => ({ ...row, sourceUrl: asset.credits.sourceUrl }));
 }
 
-test("registro publicado mantém apenas GS e conserva URLs e créditos originais", () => {
-  assert.deepEqual(approvedShowrooms, [dolphinMini]);
+test("registro aprovado inclui GS e GL com hashes e créditos distintos, sem liberar mídias por associação", () => {
+  assert.deepEqual(approvedShowrooms, [dolphinMini, dolphinMiniGl]);
   const media = selectVersionMedia(dolphinMini.versionId, rows(dolphinMini), origin);
   assert.equal(media?.showroom?.url, origin + showroomPath(dolphinMini.glb));
   assert.deepEqual(media?.showroom?.credits, dolphinMini.credits);
   assert.equal(selectVersionMedia(second.versionId, rows(second), origin), undefined);
-  assert.equal(selectVersionMedia("byd-dolphin-mini-g1-2027-gl-30-08-kwh", rows(dolphinMini), origin), undefined);
+  assert.equal(selectVersionMedia(dolphinMiniGl.versionId, rows(dolphinMini), origin), undefined);
+  const mixed = [...rows(dolphinMini), ...rows(dolphinMiniGl)];
+  const gl = selectVersionMedia(dolphinMiniGl.versionId, mixed, origin);
+  assert.equal(gl?.showroom?.url, origin + showroomPath(dolphinMiniGl.glb, dolphinMiniGl));
+  assert.deepEqual(gl?.showroom?.credits, dolphinMiniGl.credits);
+  assert.equal(selectVersionMedia(dolphinMini.versionId, mixed, origin)?.showroom?.url, media?.showroom?.url);
+  assert.notEqual(gl?.showroom?.url, media?.showroom?.url);
 });
 
 test("dois manifestos aprovados isolam URLs, créditos, versão e retirada de mídia", () => {
@@ -69,4 +75,50 @@ test("registro não aceita identidades duplicadas ou orçamento acima do limite"
     { ...second, sourceId: dolphinMini.sourceId },
     { ...second, credits: { ...second.credits, sourceUrl: "http://example.test/model" } },
   ]) assert.throws(() => indexShowrooms([dolphinMini, other]));
+});
+
+test("duas variantes derivadas da mesma fonte preservam créditos e retirada isolada", () => {
+  const gl: ShowroomManifest = {
+    ...second,
+    sourceId: dolphinMini.sourceId,
+    credits: {
+      ...dolphinMini.credits,
+      changes: "Derivado GL fictício para o teste",
+      differences: "Acabamento GL fictício para o teste",
+    },
+  };
+  assert.equal(indexShowrooms([dolphinMini, gl]).byVersion.size, 2);
+  const select = createVersionMediaSelector([dolphinMini, gl]);
+  const gsRows = rows(dolphinMini);
+  const glRows = rows(gl);
+  const combined = [...gsRows, ...glRows];
+  const gs = select(dolphinMini.versionId, combined, origin);
+  const glMedia = select(gl.versionId, combined, origin);
+  assert.deepEqual(gs?.showroom?.credits, dolphinMini.credits);
+  assert.deepEqual(glMedia?.showroom?.credits, gl.credits);
+  assert.equal(gs?.showroom?.url, origin + showroomPath(dolphinMini.glb, dolphinMini));
+  assert.equal(glMedia?.showroom?.url, origin + showroomPath(gl.glb, gl));
+  assert.notEqual(gs?.showroom?.url, glMedia?.showroom?.url);
+  const afterGlWithdrawal = combined.filter(row => row.id !== gl.glb.id);
+  assert.deepEqual(select(dolphinMini.versionId, afterGlWithdrawal, origin), gs);
+  const withdrawn = select(gl.versionId, afterGlWithdrawal, origin);
+  assert.equal(withdrawn?.showroom, undefined);
+  assert.deepEqual(withdrawn?.images, glMedia?.images);
+});
+
+test("orçamento detalhado é excepcional, documentado e limitado a 150 mil triângulos", () => {
+  const withDetail: ShowroomManifest = {
+    ...second,
+    glb: { ...second.glb, triangles: 142_664 },
+    detailBudget: { rationale: "Malha de lataria preservada; comparação técnica revisada", evidenceUrl: "https://example.test/evidence" },
+  };
+  assert.equal(indexShowrooms([dolphinMini, withDetail]).byVersion.size, 2);
+  const { detailBudget, ...withoutDetail } = withDetail;
+  assert.throws(() => indexShowrooms([dolphinMini, withoutDetail]));
+  assert.throws(() => indexShowrooms([dolphinMini, { ...withDetail, detailBudget: { ...detailBudget!, rationale: " " } }]));
+  assert.throws(() => indexShowrooms([dolphinMini, { ...withDetail, detailBudget: { ...detailBudget!, evidenceUrl: "http://example.test/evidence" } }]));
+  assert.doesNotThrow(() => indexShowrooms([dolphinMini, { ...withDetail, glb: { ...withDetail.glb, triangles: 150_000 } }]));
+  assert.throws(() => indexShowrooms([dolphinMini, { ...withDetail, glb: { ...withDetail.glb, triangles: 150_001 } }]));
+  assert.throws(() => indexShowrooms([dolphinMini, { ...withDetail, glb: { ...withDetail.glb, bytes: 4_000_001 } }]));
+  assert.throws(() => indexShowrooms([dolphinMini, { ...withDetail, glb: { ...withDetail.glb, maxTextureSize: 2049 } }]));
 });
