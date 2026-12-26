@@ -10,9 +10,13 @@ export type ShowroomManifest = {
   sourceId: string;
   credits: { title: string; author: string; sourceUrl: string; license: string; licenseUrl: string; changes: string; differences: string };
   compatibilityNotes: string;
+  detailBudget?: { rationale: string; evidenceUrl: string };
   cover: { id: string; sha256: string; bytes: number; mime: "image/jpeg"; extension: "jpg"; width: number; height: number };
   glb: { id: string; sha256: string; bytes: number; mime: "model/gltf-binary"; extension: "glb"; triangles: number; maxTextureSize: number; requiredExtension: "KHR_draco_mesh_compression" };
 };
+
+export const SHOWROOM_TRIANGLE_TARGET = 120_000;
+export const SHOWROOM_TRIANGLE_CAP = 150_000;
 
 export const dolphinMini = {
   assetId: "dolphin-mini-gs-br-2027-exterior",
@@ -92,7 +96,12 @@ export function indexShowrooms(manifests: readonly ShowroomManifest[]) {
       }
       fileIds.add(file.id);
     }
-    if (asset.glb.bytes > 4_000_000 || !positive(asset.glb.triangles) || asset.glb.triangles > 120_000
+    const detail = asset.detailBudget;
+    if (asset.glb.triangles > SHOWROOM_TRIANGLE_TARGET
+      && (!detail?.rationale.trim() || !secureUrl(detail.evidenceUrl))) {
+      throw new Error("Orçamento detalhado exige justificativa e evidência no manifesto.");
+    }
+    if (asset.glb.bytes > 4_000_000 || !positive(asset.glb.triangles) || asset.glb.triangles > SHOWROOM_TRIANGLE_CAP
       || !positive(asset.glb.maxTextureSize) || asset.glb.maxTextureSize > 2048
       || !positive(asset.cover.width) || !positive(asset.cover.height)
       || Math.max(asset.cover.width, asset.cover.height) > 2048) {

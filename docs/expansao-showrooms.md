@@ -44,7 +44,7 @@ Nenhuma licença anunciada na página equivale a verificação de toda a cadeia 
 | --- | --- | --- |
 | G0 Identidade e direitos | versionId, MY, mercado, fontes oficiais, vistas de referência, autor, URL, licença e permissões, créditos encadeados, hash original | versão incerta, direitos incompletos, geometria incompatível |
 | G1 Fidelidade | render frente/lateral/traseira/3⁄4 e ângulo baixo, roda e farol; comparação original × referência × derivado, volta 360°, comprimento ±5% quando conhecido; vidro fechado, juntas e pintura sem defeitos graves | silhueta, geração, rodas, ópticas ou emblemas incorretos; frestas, interior exposto, reflexos quebrados |
-| G2 Integridade | GLB estático autocontido, zero erros Khronos, avisos analisados, ≤4.000.000 bytes, ≤120.000 triângulos renderizados, texturas ≤2.048 px, orientação +Z/Y-up, chão ±2 cm, SHA do GLB e pôster, logs e relatório | qualquer limite, recurso externo, decoder não suportado ou erro |
+| G2 Integridade | GLB estático autocontido, zero erros Khronos, avisos analisados, ≤4.000.000 bytes, meta ≤120.000 triângulos renderizados; teto excepcional ≤150.000 com justificativa/evidência do benefício e teste móvel; texturas ≤2.048 px, orientação +Z/Y-up, chão ±2 cm, SHA do GLB e pôster, logs e relatório | qualquer limite, recurso externo, decoder não suportado ou erro |
 | G3 Integração | manifesto assinado pelo mantenedor para hash e versão; URLs imutáveis, créditos, CORS/MIME/bytes/hash; lote dry-run e reexecução idempotente em Preview | vínculo errado, origem não aprovada ou hash divergente, alteração de produção |
 | G4 Experiência | desktop + Playwright + Safari físico; zero requisições GLB antes do clique; rotação 360°, retorno ao pôster, bloqueio isolado de GLB e decoder, retry sem navegação, fechamento/abort e ausência de regressão de busca | timeout de 15 s, fallback quebrado ou mídia em variante não aprovada |
 | G5 Release | CI verde, evidência de Preview, aceite do mantenedor, revisão publicada autorizada, smoke anônimo; retirada por revisão testada | CI pendente ou falha de smoke; manter revisão anterior |
@@ -63,3 +63,27 @@ A ficha técnica e os créditos devem concordar com o que realmente foi modelado
 Codex gerencia o registro, validação, testes e scripts; Blender e glTF Transform produzem o ativo offline. Antigravity pode auxiliar como segundo olhar sobre um pacote sanitizado de imagens públicas, critérios e métricas, quando houver ambiente isolado e permissão de envio. Não executar contra checkout com credenciais, não instalar integração não verificada e não dar acesso a banco, terminal de produção ou arquivos privados. A revisão humana de Gabriel sobre quatro vistas e hash é parte do aceite, não substituída por IA.
 
 [Fluxo existente de produção, staging e retirada](./producao-3d.md) · [Manifesto aprovado do GS](./manifesto-dolphin-mini-gs.md)
+
+
+## Orçamento detalhado (G3D-02, candidato não publicado)
+
+Na revisão de 26/12, o mantenedor pediu correções de divisórias de portas, pneus e lataria e permitiu ampliar o limite se necessário. Dois exports com os mesmos materiais, tangentes e correção da coluna B foram comparados: balanceado 1.773.132 bytes / 120.881 triângulos e detalhado r13 2.018.224 bytes / 142.664 triângulos. O maior erro relatado pelo simplificador nas peças pintadas caiu de 1,786 mm para 0,348 mm (aproximadamente 80% menor; diagnóstico do algoritmo, não metrologia da carroceria). Em Chromium local com WebGL por software, viewport de 428 × 926, 3 rodadas por variante em processos novos e sem limitação de rede, o r13 abriu em 593–635 ms, sem GLB antes do clique; o balanceado em 607–2.885 ms. Não é prova de desempenho no iPhone ou na Preview.
+
+Adota-se meta de 120 mil e teto excepcional de 150 mil triângulos por GLB, sem aumentar 4 MB ou 2K. Para usar a exceção, registre o motivo e a evidência de comparação no manifesto; estenda a revisão para dispositivo físico, carga fria, recuperação e rotação sem regressões. Sem aceite visual e aprovação da integração, nenhum novo manifesto ativo ou Blob é publicado. O GS histórico permanece imutável.
+
+
+### Revisão r13: proposta visual após feedback
+
+Candidato offline, ainda sem aceite visual nem registro no runtime. Correções: acabamento acetinado das colunas B e plásticos laterais; suavização interna das faces exteriores e normais, preservando a borda e a junta geométrica entre portas; textura procedural de borracha (cor e mapa normal 1.024²), sem marca fictícia; preservação das malhas de pintura e vidro, tangentes explícitas.
+
+GLB SHA-256 `f0d7e8b71aa4b9cf7dc616de82e88e6f3e1e7b6065316096f99477293e4ea456`; 2.018.224 bytes, 142.664 triângulos, imagens embutidas 2.048/512/1.024/1.024, zero erros e avisos Khronos, 36 vistas orbitais, comparação de reflexos e pneus dos dois lados. Pôster SHA-256 `2aeb944f492bceb4c5da0d3962e9cf66a7815b25b686d312cd8697f5ef94041f`. Limitações: rodas, textura dos pneus e fundo aproximados conforme referência, não escaneados. O r08 foi rejeitado visualmente e não poderá ser registrado.
+
+Reprodução offline (fontes originais fora do checkout): Blender 5.3.0, Node 24, glTF Transform 4.3.0, meshoptimizer 1.3.0, Draco 1.5.7. Gerar texturas com o script original do projeto e apontar para um diretório dedicado; não versionar o binário do doador.
+
+```bash
+python3 scripts/3d/dolphin-gl/generate_tire_texture.py "$TEXTURAS"
+G3D_TEXTURE_DIR="$TEXTURAS" blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/3d/dolphin-gl/prepare.py -- "$ORIGINAL" "$TRABALHO"
+node scripts/3d/dolphin-gl/optimize.mjs "$TRABALHO/dolphin-mini-gl-malhas.glb" "$GLB" "$FERRAMENTAS"
+```
+
+O r13 detalhado reduziu o maior erro relatado pelo simplificador nos painéis de 1,786 mm para 0,348 mm em relação ao balanceado com tangentes (120.881 triângulos). A repetição de otimização e a reprodução integral da receita versionada (PNG, cena e GLB em pastas novas) reproduziram o mesmo SHA; PNGs e GLB foram comparados byte a byte. Validação do visualizador local confirmada com os hashes do decoder oficial: 3 processos Chromium novos, 593/609/635 ms de abertura para o r13, zero transferência de GLB antes do clique. Isso não substitui o teste físico nem a Preview: após aceite do mantenedor, validar coabitação, retirada isolada, segurança e recuperação antes de qualquer produção.
