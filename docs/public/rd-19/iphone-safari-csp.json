@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-26",
+  "operator": "Gabriel e Codex",
+  "device": {
+    "model": "iPhone 13 Pro Max",
+    "ios": "27.2.1",
+    "iosSource": "Safari no Mac, Inspeção de Apps e Dispositivos",
+    "safari": "Version/27.2",
+    "bodyWidthCssPx": 428
+  },
+  "preview": {
+    "url": "https://recomendrive-2z1oalpsg-gabrieldacruzteixeiraojo-6507.vercel.app",
+    "deploymentId": "dpl_7m3L5cjXZnjMmshF5nAgdAaYG3FB",
+    "sha": "353d54330bc9eafffd50245c071d89dabc4d1f30",
+    "revision": "rd-19-preview-1"
+  },
+  "vehicle": "byd-dolphin-mini-g1-2027-gs-38-88-kwh",
+  "search": {
+    "powertrain": "battery_electric",
+    "transmission": "automatic",
+    "maxPriceCents": 12000000
+  },
+  "asset": {
+    "url": "https://0eueqocjptcso0qw.public.blob.vercel-storage.com/showroom/dolphin-mini-gs-br-2027-exterior/a45edd9a0fc7523dad14671b53df455879b4388eb656c6087c377418df6fadbc.glb",
+    "sha256": "a45edd9a0fc7523dad14671b53df455879b4388eb656c6087c377418df6fadbc",
+    "hashSource": "Corpos das respostas do Safari recuperados do HAR em base64"
+  },
+  "coldCache": {
+    "cacheDisabled": true,
+    "reloadIgnoringCache": true,
+    "glbBeforeActivation": 0,
+    "glbBytesBeforeActivation": 0,
+    "harSha256": "72774015e101d54207002031dfbc76941d065c39daaa126ffff575d20e84e599",
+    "response": {
+      "startedAt": "2026-12-26T15:58:28.404Z",
+      "method": "GET",
+      "status": 200,
+      "mime": "model/gltf-binary",
+      "resourceBytes": 1167412,
+      "bodyBytes": 1087492,
+      "transferBytes": 1087908,
+      "durationMs": 303.97514830110595,
+      "bodySha256Matches": true
+    },
+    "touchRotation": true,
+    "returnedToPoster": true
+  },
+  "blocked": {
+    "source": "Aba Rede do Web Inspector. A requisição bloqueada não consta do HAR.",
+    "scope": "URL exata do GLB",
+    "durationMs": 26,
+    "sentBytes": 0,
+    "receivedBytes": 0,
+    "resourceBytes": 0,
+    "httpStatus": null,
+    "mime": null,
+    "message": "Não foi possível abrir o modelo 3D. Você pode tentar novamente.",
+    "posterSha256": "85c0e4410bd12e9ca656ed3a12e1c9a3c4837c6a630390d05407606156d3b86d",
+    "credits": "Imagem adaptada 2024 BYD Dolphin Mini, tonielpro520, CC BY 4.0",
+    "priceCents": 11999000,
+    "priceSource": "https://prod2.byd.com/br/Calculadorafinanceira"
+  },
+  "recovery": {
+    "overrideDisabled": true,
+    "glbEntriesInHar": 2,
+    "harSha256": "850a97cfeebc6e4857d8b0ea2fc039f1684e2d4328db61d1207ca7fe596a8e27",
+    "response": {
+      "startedAt": "2026-12-26T16:01:58.924Z",
+      "method": "GET",
+      "status": 200,
+      "mime": "model/gltf-binary",
+      "resourceBytes": 1167412,
+      "bodyBytes": 1086783,
+      "transferBytes": 1086867,
+      "durationMs": 94.865168153774,
+      "bodySha256Matches": true
+    },
+    "rendered": true,
+    "touchRotation": true,
+    "overrideRemoved": true,
+    "defaultCacheRestored": true,
+    "message": "Modelo 3D carregado. Arraste ou use as setas no modelo para girar."
+  }
+}
