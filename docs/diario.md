@@ -570,3 +570,48 @@ Na [demo pública](https://recomendrive.vercel.app), o Codex enviou a primeira e
 | Reenvio manual | Mesmos filtros, revisão, ordem, preços e razões | HTTP 200 em 145 ms. Os resultados completos coincidiram. Mobi Like por R$ 79.060, Argo Drive por R$ 92.990 e HB20 Comfort por R$ 96.140. | Passou |
 
 **Decisão de 26/12/2026 às 14h37 BRT** — manter a publicação do SHA `353d54330bc9eafffd50245c071d89dabc4d1f30` no deploy `dpl_BiKfrQ1zfxMQnPAgyxbjCLFaVr7p`. A equivalência foi confirmada e a rodada terminou no primeiro sucesso. O pedido por extenso da rodada anterior continua registrado como esclarecimento. A [issue #38](https://github.com/gabrielcrzojo/RecomenDrive/issues/38) pode seguir para revisão no [PR #44](https://github.com/gabrielcrzojo/RecomenDrive/pull/44). A RD-20 recebe o [registro físico sanitizado](/rd-19/iphone-safari-csp.json), o SHA publicado e a matriz deste diário.
+
+## 26/12/2026 · Fechamento do dia 20 e release v0.1.0 {#fechamento-rd-20}
+
+A [issue #39](https://github.com/gabrielcrzojo/RecomenDrive/issues/39) reúne o fechamento documental. A [RD-19 / PR #44](https://github.com/gabrielcrzojo/RecomenDrive/pull/44) foi integrada à main em `bb2f7429285e830c07c97998d61ae190a4f7649f`, com [CI verde](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51984856063).
+
+**Aplicação demonstrada:** [recomendrive.vercel.app](https://recomendrive.vercel.app), deploy Production READY `dpl_BiKfrQ1zfxMQnPAgyxbjCLFaVr7p`, SHA `353d54330bc9eafffd50245c071d89dabc4d1f30`, catálogo `rd-19-production-1`, modelo `openai/gpt-oss-20b`. A inspeção de 26/12 às 16h13 BRT confirmou que o alias permanece nesse deploy. O merge posterior altera somente o diário e a evidência sanitizada; não substituiu o deploy ativo. A [tag anotada v0.1.0](https://github.com/gabrielcrzojo/RecomenDrive/tree/v0.1.0) foi publicada e confirmada no remoto às 16h18 BRT: resolve para `353d54330bc9eafffd50245c071d89dabc4d1f30`, o SHA da aplicação, não o merge ou o commit documental. O SHA da documentação é identificado no artefato da [CI](https://github.com/gabrielcrzojo/RecomenDrive/actions/workflows/ci.yml) e no PR da RD-20, separadamente.
+
+### Matriz de fechamento
+
+| Critério | Resultado observado | Evidência e ressalva |
+| --- | --- | --- |
+| CI e E2E, RNF-06 | 81 testes Node, 20 Playwright no candidato seguro; auditoria sem alertas registrados | [CI código 353d543](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51913831629), [CI main](https://github.com/gabrielcrzojo/RecomenDrive/actions/runs/51984856063). Não é garantia de ausência de vulnerabilidades. |
+| Catálogo mínimo 10/14; alvo 12/16 | 12 modelos, 16 versões e cinco perfis, preços com data e fonte | [Publicação RD-19](#rd-19), [curadoria](./ampliacao-rd-11.md). Somente amostra. |
+| Interpretação ≥22/24 e obrigatórios preservados, RNF-02 | Histórico RD-16: 24/24, 30/30 obrigatórios, 20/20 manuais e 0/23 violações; RD-17: 23/24 com rótulos antigos, 24/24 com revisão do rótulo RD10-02, 30/30 obrigatórios, 19/19 manuais e zero violações | [Corpus RD-16](/rd-16/corpus-hibrido-489b0a9.json), [correção RD-17](#busca-textual-rd-17). O corpus histórico RD-16 foi resolvido por regras; não é acurácia isolada do modelo Groq. |
+| p95 ≤3 s, RNF-01 | RD-16 p95 635 ms em 30 pedidos, 26 regras/4 Groq; RD-18 p95 1.273 ms em 30 pedidos, 26 regras/4 Groq; ambos na Preview | [Série RD-16](/rd-16/preview-489b0a9.json), [série RD-18](/rd-18/preview.json). Não é SLA de Production. |
+| Recuperação manual ≤5 s, RF-08 | 4.407 ms após falha 503 de 4 s simulada no navegador; recuperação manual comprovada | [RD-16 corrigida](#validacao-corrigida-rd-16). O reteste de timeout do servidor na Preview mostrou opção manual em 4.247 ms. [Timeout RD-16](#timeout-preview-rd-16). |
+| Busca real e manual, RF-01 a RF-04 | Production: Groq HTTP 200 em 527 ms, 1.559 ms até ler resposta; reenvio manual 145 ms com filtros, revisão, ordem e preços iguais | [Smoke RD-19](#rd-19). Uma frase da rodada anterior pediu esclarecimento (sem cartões); não generalizar o sucesso. |
+| Ficha e comparação, RF-05 e RNF-03 | Comparação 2/3, fontes, preços e teclado aprovados tecnicamente | [RD-15](#revisao-movel-rd-15), [RD-17](#matriz-rd-17), [Production](#rd-19). |
+| Showroom, RF-06 e RNF-04 | r04: 1.167.412 bytes, 113.907 triângulos, zero erro Khronos; iPhone Safari confirmou zero GLB antes do toque, rotação e recuperação | [Manifesto](./manifesto-dolphin-mini-gs.md), [rede física](/rd-19/iphone-safari-csp.json); um exterior aprovado. |
+| Proteção, RNF-05 | Limites compartilhados, ausência de texto bruto/credenciais nos logs observados, CSP, controle cross-site; chave no servidor | [RD-18](./operacao-demo.md), [RD-19](#rd-19). Cota do provedor compartilhada com deploys anteriores e risco residual de abuso. |
+| Publicação e recuperação, RNF-07 | Preview isolada, recuperação ensaiada, Production inaugural e smoke público aprovados | [RD-19](#rd-19), [catálogo](./catalogo.md#recuperacao), [mídia](./producao-3d.md#retirar-a-midia). |
+| Sessões de usuários (RD-17) | **Amostra incompleta: 0 participantes observados de 2–3 previstos** | [Matriz e relato do mantenedor](#matriz-rd-17). Gabriel, mantenedor, deve agendar sessões quando houver participantes e repetir o roteiro; não atribuir resultados técnicos a usuários externos. |
+| Documentação e tag, RF-09/RNF-08 | Tag publicada no SHA correto; documentação em validação | VitePress sem credenciais, links e imagens; CI disponibiliza estático por 30 dias. Conferir execução e artefato no PR da RD-20 antes do aceite. |
+
+### Roteiro de demonstração
+
+1. Abra a [demo](https://recomendrive.vercel.app). Descreva Volkswagen Polo; confira nome, preço e fontes. A resolução nominal usa catálogo, sem chamada externa.
+2. Ajuste o teto manual para R$ 90 mil: o Polo Track não cabe (R$ 96.690). Preserve o modelo para corrigir o orçamento. Depois limpe o nome e busque elétrico a bateria, automático, até R$ 120 mil.
+3. Compare os Dolphin Mini GL e GS (R$ 118.990 e R$ 119.990), abra a ficha GS e confira unidades e fontes.
+4. Abra 3D, gire e volte à imagem; a versão GL não tem showroom. Mostre os créditos e explique o fallback.
+5. Navegue pelo [índice documental](./index.md), requisitos, decisões e evidências desta matriz. O corpus e as séries são históricos, não metas garantidas. A IA real foi comprovada na RD-19; não é necessário consumir uma nova chamada para reproduzir o roteiro nominal.
+
+### Build documental e acesso
+
+Repositório público; GitHub Pages não estava habilitado em 26/12. A [CI](https://github.com/gabrielcrzojo/RecomenDrive/actions/workflows/ci.yml) executa o build em checkout do SHA documental sem variáveis de catálogo nem IA e publica o artefato `documentacao-<SHA>` por 30 dias. A raiz inclui `release-build.json` com commit e execução. O artefato pode ser baixado por usuário autenticado com acesso ao repositório; como o link expira, o [índice Markdown](./index.md) é a referência permanente. Reproduza com `pnpm install --frozen-lockfile`, `pnpm docs:build` e `pnpm docs:preview` num clone sem credenciais da aplicação. Publicação como site hospedado fica sujeita à autorização e visibilidade da infraestrutura.
+
+### Capturas sanitizadas da RD-20
+
+Em 26/12/2026, 16h16–16h17 BRT, Chromium anônimo (1280 × 940 px, Fedora) na URL pública confirmou busca nominal e manual por Volkswagen Polo, teto de R$ 90 mil vazio explicado pelo menor preço de R$ 96.690, e busca elétrica automática até R$ 120 mil. As respostas de busca bem-sucedidas foram HTTP 200 em `rd-19-production-1`; a comparação GL/GS exibiu os dois preços e o GS renderizou o exterior 3D. A primeira tentativa automatizada de texto, antes de concluir o carregamento, não confirmou cartões; a repetição após carregamento completo passou. O roteiro usa resolução nominal, sem solicitar uma nova análise por Groq.
+
+- [Busca por descrição](/rd-20/busca-textual.png) e [busca manual](/rd-20/busca-manual.png).
+- [Comparação GL/GS](/rd-20/comparacao.png) e [showroom GS](/rd-20/showroom-gs.png).
+- [Navegação do VitePress em build local](/rd-20/navegacao-docs.png), captura durante a revisão documental, não um novo deploy da aplicação.
+
+As imagens foram conferidas: somente conteúdo da aplicação/documentação, sem abas, credenciais, HAR bruto ou informações pessoais. O reteste físico e a chamada externa comprovada da RD-19 permanecem como evidências daquele SHA.

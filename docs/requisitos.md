@@ -108,30 +108,58 @@ Validar build estático e links internos na CI. Cada requisito e ADR tem ID est�
 
 ## ADR-01 · Aplicação e catálogo / Aceito. {#adr-01}
 
-Next.js App Router, Node.js 24 LTS, React, TypeScript estrito e Tailwind. Vercel para app e API; Neon PostgreSQL 17 com Drizzle e driver pg. Um deploy e um contrato interno reduzem esforço. FastAPI separado ganha valor quando surgir um serviço independente.
+- **Status e data:** aceito; registro inicial em 07/12/2026 ([commit](https://github.com/gabrielcrzojo/RecomenDrive/commit/7ddd5b7)); conferido em 26/12/2026.
+- **Contexto:** MVP solo com app, API e catálogo relacional, prazo e custo reduzidos.
+- **Alternativas:** Next.js integrado ou frontend separado com FastAPI.
+- **Decisão:** Next.js App Router, Node.js 24 LTS, React, TypeScript estrito e Tailwind; Vercel para app e API; Neon PostgreSQL com Drizzle e driver pg. PostgreSQL 17 é a referência de desenvolvimento/CI; a publicação RD-19 usou PostgreSQL 18.7.
+- **Consequências:** um deploy, contrato interno e curadoria relacional; adaptação aos limites de funções e conexões serverless.
+- **Gatilho de revisão:** necessidade comprovada de serviço independente, capacidade ou custo incompatível com a infraestrutura. [Publicação](./diario.md#rd-19)
 
 ## ADR-02 · Recomendador / Aceito. {#adr-02}
 
-IA apenas para interpretação. Zod valida, SQL filtra, regras em TypeScript ordenam e explicam. Um adaptador substituível evita acoplar catálogo e UI ao provedor. RAG e pgvector são evolução após existir corpus útil.
+- **Status e data:** aceito; registro inicial em 07/12/2026 ([commit](https://github.com/gabrielcrzojo/RecomenDrive/commit/7ddd5b7)); conferido em 26/12/2026.
+- **Contexto:** preservar requisitos explícitos, procedência e reprodutibilidade da recomendação.
+- **Alternativas:** IA decide os veículos, RAG/vetores ou motor determinístico sobre atributos curados.
+- **Decisão:** IA apenas para interpretação. Zod valida, SQL filtra, regras TypeScript ordenam e explicam; adaptador substituível e busca manual sem IA.
+- **Consequências:** elegibilidade verificável e razões rastreáveis; exige curadoria e esclarecimento quando o contrato não cobre o pedido.
+- **Gatilho de revisão:** corpus útil e evidência de que RAG/pgvector melhora a cobertura sem violar obrigatórios. [Contrato](./contrato-busca.md)
 
 ## ADR-03 · Inferência / Aceito e em avaliação. {#adr-03}
 
-Groq + GPT-OSS 20B é a decisão aceita para o MVP e substitui OpenAI Responses API / GPT-5.4 mini como implementação do plano anterior. A interpretação textual usa regras em TypeScript e resolve nomes pela revisão publicada. A Groq interpreta pedidos que ainda exigem análise externa. O servidor pede esclarecimento antes da consulta quando nenhum critério útil foi identificado. [Contrato da RD-17](./contrato-busca.md#nomes-rd-17) [Avaliação dos dois modos](./api-recomendacoes.md#comparar-groq-e-regras-locais)
-
-Oracle A1 + Ollama + Qwen é hipótese em avaliação, sem dependência no caminho crítico.
+- **Status e data:** aceito para o MVP; registro inicial em 07/12/2026, refinamento RD-17 em 25/12/2026 ([PR #43](https://github.com/gabrielcrzojo/RecomenDrive/pull/43)); conferido em 26/12/2026. Experimentos adicionais seguem em avaliação.
+- **Contexto:** interpretar português dentro de cotas e não depender da IA para nomes conhecidos e pedidos simples.
+- **Alternativas:** OpenAI Responses API / GPT-5.4 mini (plano anterior), Oracle A1 + Ollama + Qwen (hipótese sem dependência no caminho crítico), Groq e regras locais.
+- **Decisão:** modelo `openai/gpt-oss-20b` na Groq; interpretação híbrida, nomes pela revisão publicada e chamada externa somente quando necessária. Pedir esclarecimento antes da consulta sem critério útil.
+- **Consequências:** custo e latência menores para regras; cota, variabilidade e indisponibilidade ainda afetam frases externas. O modo manual é independente.
+- **Gatilho de revisão:** regressão abaixo de RNF-02, cota/custo ou latência incompatíveis; comparar alternativas com corpus rotulado. [Contrato](./contrato-busca.md#nomes-rd-17) · [Avaliação](./api-recomendacoes.md#comparar-groq-e-regras-locais)
 
 ## ADR-04 · Publicação 3D / Aceito. {#adr-04}
 
-model-viewer, GLBs autocontidos e arquivos versionados em Vercel Blob. Preparar offline com Blender e glTF Transform; validar com Khronos. Considerar R2 se a entrega de mídia ou o custo justificar.
+- **Status e data:** aceito; registro inicial em 07/12/2026, reteste físico em 26/12/2026 ([PR #44](https://github.com/gabrielcrzojo/RecomenDrive/pull/44)).
+- **Contexto:** experiência de exterior 3D móvel com peso, direito de uso e fallback controlados.
+- **Alternativas:** mídia estática apenas, visualizador customizado, model-viewer; Blob ou R2.
+- **Decisão:** model-viewer, GLBs autocontidos versionados em Vercel Blob, preparação offline Blender/glTF Transform e validação Khronos; abertura explícita.
+- **Consequências:** apenas mídia aprovada por versão, dependência da entrega de Blob/Draco, fallback por pôster e créditos.
+- **Gatilho de revisão:** limites RNF-04, custo/entrega de mídia ou falhas de compatibilidade; considerar R2 se justificado.
 
 [Normalização e aceite do GS](./manifesto-dolphin-mini-gs.md#aceite) · [Publicação e retirada do showroom](./producao-3d.md#showroom-na-preview)
 
 ## ADR-05 · Dados e releases / Aceito. {#adr-05}
 
-Curadoria, migrações versionadas e revisão de catálogo identificada. Docker Compose no local e serviço Postgres na CI. Preview e produção isoladas, com recuperação de app e de dados tratadas separadamente.
+- **Status e data:** aceito; registro inicial em 07/12/2026, publicação em 26/12/2026 ([PR #44](https://github.com/gabrielcrzojo/RecomenDrive/pull/44)).
+- **Contexto:** catálogo curado verificável sem misturar teste, Preview e público.
+- **Alternativas:** edição manual in-place ou lotes versionados e promoção controlada.
+- **Decisão:** curadoria, migrações e revisão identificada; Compose local, Postgres na CI, Preview e Production isoladas; recuperação de código e dados separadas.
+- **Consequências:** exportação/dry-run e credenciais de menor privilégio antes de publicar, sem rollback destrutivo de dados.
+- **Gatilho de revisão:** migração incompatível, falhas de reconstrução ou escala de ingestão que exija outro processo.
 
 [Dicionário de dados](./dicionario-catalogo.md) · [Importação e exportação](./catalogo.md) · [Recuperação de publicação](./catalogo.md#recuperacao)
 
 ## ADR-06 · Documentação / Aceito para o plano. {#adr-06}
 
-Markdown versionado em docs/ e build estático independente em docs-site/. VitePress é a escolha proposta para gerar o site. Hospedagem planejada em GitHub Pages, sujeita à visibilidade permitida do repo; artefato estático de CI atende à revisão antes da publicação.
+- **Status e data:** aceito para o plano; registro inicial em 07/12/2026, revisão de fechamento em 26/12/2026 ([issue #39](https://github.com/gabrielcrzojo/RecomenDrive/issues/39)).
+- **Contexto:** requisitos, decisões e evidências rastreáveis à versão demonstrada, sem depender de catálogo ou IA.
+- **Alternativas:** Markdown apenas, VitePress em GitHub Pages ou artefato estático de CI.
+- **Decisão:** Markdown versionado em docs/ e build VitePress independente em docs-site/. Pages não estava habilitado na verificação do fechamento; gerar artefato de CI identificado pelo SHA com retenção de 30 dias. O Markdown do repositório público é o acesso permanente.
+- **Consequências:** navegação estática reproduzível sem segredos, com acesso ao artefato por conta GitHub; download temporário, não URL pública de hospedagem.
+- **Gatilho de revisão:** habilitação autorizada de Pages, mudança de visibilidade ou necessidade de URL permanente do site estático.

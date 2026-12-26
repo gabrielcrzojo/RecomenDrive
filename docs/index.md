@@ -1,5 +1,9 @@
 # RecomenDrive
 
+[Demo pública do MVP](https://recomendrive.vercel.app) · [Release v0.1.0 e evidências](./diario.md#fechamento-rd-20) · [Changelog no repositório](https://github.com/gabrielcrzojo/RecomenDrive/blob/main/CHANGELOG.md)
+
+**Arquitetura:** navegador → API Next.js → interpretação híbrida (regras, catálogo e Groq) → validação Zod → filtros SQL no PostgreSQL → ranking e explicações TypeScript. A busca manual pula a interpretação. O showroom obtém a mídia aprovada do Blob somente após a abertura. Veja o [contrato](./contrato-busca.md), a [API](./api-recomendacoes.md) e as [decisões](#decisoes-de-arquitetura).
+
 [Planejamento](./planejamento.md) · [Catálogo](./catalogo.md) · [Diário](./diario.md) · [Contribuição](./contribuicao.md)
 
 [Sprint 3 · Entregas e evidências](./planejamento.md#sprint-3) · [Revisão móvel da RD-15](./diario.md#revisao-movel-rd-15) · [Sprint 4 · Entrada e entregas](./planejamento.md#sprint-4) · [Dicionário do catálogo](./dicionario-catalogo.md)

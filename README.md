@@ -2,6 +2,17 @@
 
 Aplicação para ajudar quem compra carros no Brasil a encontrar e comparar versões de acordo com seu orçamento e suas prioridades. A página inicial abre sem credenciais. Descreva o carro ou abra a busca manual. Confira os filtros, ajuste os campos e envie de novo para consultar até três versões com preço de tabela e fontes. Abra a ficha de uma versão ou selecione duas ou três para comparar. Consultar versões exige um catálogo publicado no PostgreSQL. [Fichas e comparação](docs/api-recomendacoes.md#fichas-e-comparacao)
 
+## Demo pública · MVP v0.1.0
+
+[Abrir o RecomenDrive](https://recomendrive.vercel.app) · [Documentação e evidências](docs/index.md) · [Changelog](CHANGELOG.md) · [Tag do código v0.1.0](https://github.com/gabrielcrzojo/RecomenDrive/tree/v0.1.0)
+
+1. Busque **Volkswagen Polo** por descrição e confira os filtros, o preço de tabela e sua fonte.
+2. Abra a busca manual, ajuste o teto para R$ 90 mil e confira a explicação do vazio. Retire o filtro de modelo e use R$ 120 mil, elétrico a bateria e automático.
+3. Selecione as duas versões Dolphin Mini para comparar. Abra a ficha GS, toque em **Ver em 3D**, gire o modelo e volte à imagem.
+4. Consulte o [diário, seção de fechamento do dia 20](docs/diario.md) para conferir a revisão, os testes, as limitações e como reproduzir a documentação estática.
+
+O catálogo demonstrado é `rd-19-production-1` (12 modelos, 16 versões zero-km, cinco perfis). A IA interpreta pedidos; filtros obrigatórios e ranking são executados pelo servidor. O catálogo é uma amostra curada, não todo o mercado. A busca manual continua disponível quando a interpretação está indisponível. Não são ofertas de concessionária nem recomendação financeira.
+
 ## Pré-requisitos
 
 - Git
@@ -67,7 +78,7 @@ As funções da Vercel executam em São Paulo (`gru1`), na mesma região dos ban
 | CI (Playwright, busca de ponta a ponta) | `true` | fictícia, com transporte simulado | padrão |
 | CI (Playwright, cenário sem credenciais) | `false` | vazia | padrão |
 | Preview autorizada | `true` na branch em teste | segredo próprio, por exemplo `chave-ficticia-preview` | padrão |
-| Production | `false` até liberação | segredo próprio após autorização | padrão |
+| Production | `true` na demo publicada da RD-19 | segredo sensível no servidor | padrão |
 
 A busca textual exige `AI_ENABLED=true`, `AI_LIMIT_SECRET` de pelo menos 32 bytes e a política compartilhada no PostgreSQL. O modo padrão `AI_INTERPRETER=hybrid` resolve nomes e critérios reconhecidos localmente. A chave Groq é necessária apenas para a chamada externa. Sem chave, uma frase sem interpretação local pede esclarecimento. O modo `AI_INTERPRETER=groq` encaminha os demais pedidos ao provedor e mantém a resolução nominal no catálogo. O modo manual consulta diretamente o catálogo. [Configuração e recuperação da demo](docs/operacao-demo.md)
 
@@ -120,7 +131,7 @@ pnpm build
 pnpm docs:build
 ```
 
-O build da documentação é independente do build da aplicação. Ele gera HTML em `docs-site/.vitepress/dist/` e falha se um link interno apontar para uma página ou âncora inexistente.
+O build da documentação é independente do build da aplicação e não requer catálogo nem chave de IA. Ele gera HTML em `docs-site/.vitepress/dist/` e falha se um link interno apontar para uma página ou âncora inexistente.
 
 Para visualizar o resultado estático, execute o comando abaixo e abra a URL informada no terminal.
 
@@ -163,6 +174,8 @@ A avaliação do piloto usa `pnpm pilot:evaluate mock` com o mesmo PostgreSQL de
 ### Validação do candidato à release
 
 Para reproduzir a avaliação histórica da RD-16, use o SHA documentado. Com `TEST_DATABASE_URL` e a chave da Groq no ambiente do avaliador, use `RD16_REPORT=/tmp/rd16-corpus.json pnpm --silent pilot:evaluate hybrid` para registrar os 24 casos. Para medir a Preview, configure o deploy, a revisão e o acesso do Chromium conforme o roteiro e execute `node scripts/measure-preview.ts`. Use novos caminhos de saída a cada rodada. [Procedimento da RD-16](docs/api-recomendacoes.md#validacao-rd-16)
+
+O site estático também é disponibilizado como artefato `documentacao-<SHA>` da [CI](https://github.com/gabrielcrzojo/RecomenDrive/actions/workflows/ci.yml), com retenção de 30 dias e acesso por conta GitHub conforme as permissões do repositório. Baixe, descompacte e sirva a pasta por HTTP; o arquivo `release-build.json` identifica o commit documental e a execução. O índice Markdown acima continua acessível sem baixar o artefato.
 
 ## Estrutura
 
