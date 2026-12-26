@@ -1,4 +1,18 @@
 import type { CatalogRecords } from "./contract.ts";
+import { catalogId, catalogUrl } from "./text.ts";
+
+export type ShowroomManifest = {
+  assetId: string;
+  versionId: string;
+  catalogBase: string;
+  revision: string;
+  approval: { by: string; date: string };
+  sourceId: string;
+  credits: { title: string; author: string; sourceUrl: string; license: string; licenseUrl: string; changes: string; differences: string };
+  compatibilityNotes: string;
+  cover: { id: string; sha256: string; bytes: number; mime: "image/jpeg"; extension: "jpg"; width: number; height: number };
+  glb: { id: string; sha256: string; bytes: number; mime: "model/gltf-binary"; extension: "glb"; triangles: number; maxTextureSize: number; requiredExtension: "KHR_draco_mesh_compression" };
+};
 
 export const dolphinMini = {
   assetId: "dolphin-mini-gs-br-2027-exterior",
@@ -16,6 +30,7 @@ export const dolphinMini = {
     changes: "RecomenDrive adaptou o exterior para o GS brasileiro 2027 e renderizou o pôster em estúdio.",
     differences: "Vidros opacos, rodas e inscrições reconstruídas e flancos dos pneus lisos.",
   },
+  compatibilityNotes: "Exterior do Dolphin Mini GS brasileiro, ano-modelo 2027, com cinco lugares.",
   cover: {
     id: "dolphin-mini-gs-br-2027-exterior-cover",
     sha256: "85c0e4410bd12e9ca656ed3a12e1c9a3c4837c6a630390d05407606156d3b86d",
@@ -35,12 +50,58 @@ export const dolphinMini = {
     maxTextureSize: 2048,
     requiredExtension: "KHR_draco_mesh_compression",
   },
-} as const;
+} as const satisfies ShowroomManifest;
 
-export type ShowroomFile = typeof dolphinMini.cover | typeof dolphinMini.glb;
+// Only reviewed, immutable assets belong here. Candidates remain offline.
+export const approvedShowrooms: readonly ShowroomManifest[] = [dolphinMini];
+export type ShowroomFile = ShowroomManifest["cover"] | ShowroomManifest["glb"];
 
-export function showroomPath(file: ShowroomFile) {
-  return `/showroom/${dolphinMini.assetId}/${file.sha256}.${file.extension}`;
+export function showroomPath(file: ShowroomFile, asset: ShowroomManifest = dolphinMini) {
+  return `/showroom/${asset.assetId}/${file.sha256}.${file.extension}`;
+}
+
+export function indexShowrooms(manifests: readonly ShowroomManifest[]) {
+  const byVersion = new Map<string, ShowroomManifest>();
+  const assetIds = new Set<string>();
+  const fileIds = new Set<string>();
+  const sources = new Map<string, string>();
+  const validId = (id: string) => catalogId.safeParse(id).success;
+  const secureUrl = (url: string) => catalogUrl.safeParse(url).success && url.startsWith("https://");
+  const positive = (n: number) => Number.isSafeInteger(n) && n > 0;
+  for (const asset of manifests) {
+    if (!validId(asset.assetId) || !validId(asset.versionId) || !validId(asset.sourceId)
+      || !asset.approval.by.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(asset.approval.date)
+      || !validId(asset.catalogBase) || !validId(asset.revision)
+      || !asset.compatibilityNotes.trim() || !secureUrl(asset.credits.sourceUrl) || !secureUrl(asset.credits.licenseUrl)
+      || Object.values(asset.credits).some(value => !value.trim())
+      || byVersion.has(asset.versionId) || assetIds.has(asset.assetId)) {
+      throw new Error("Identidade ou aceite inválido no manifesto 3D.");
+    }
+    const source = JSON.stringify([asset.credits.sourceUrl, asset.credits.title, asset.credits.author]);
+    const prior = sources.get(asset.sourceId);
+    if (prior !== undefined && prior !== source) throw new Error("Fonte divergente no manifesto 3D.");
+    sources.set(asset.sourceId, source);
+    if (asset.cover.mime !== "image/jpeg" || asset.cover.extension !== "jpg"
+      || asset.glb.mime !== "model/gltf-binary" || asset.glb.extension !== "glb"
+      || asset.glb.requiredExtension !== "KHR_draco_mesh_compression") {
+      throw new Error("Formato ou decoder não suportado no manifesto 3D.");
+    }
+    for (const file of [asset.cover, asset.glb]) {
+      if (!validId(file.id) || fileIds.has(file.id) || !/^[a-f0-9]{64}$/.test(file.sha256) || !positive(file.bytes)) {
+        throw new Error("Arquivo inválido ou duplicado no manifesto 3D.");
+      }
+      fileIds.add(file.id);
+    }
+    if (asset.glb.bytes > 4_000_000 || !positive(asset.glb.triangles) || asset.glb.triangles > 120_000
+      || !positive(asset.glb.maxTextureSize) || asset.glb.maxTextureSize > 2048
+      || !positive(asset.cover.width) || !positive(asset.cover.height)
+      || Math.max(asset.cover.width, asset.cover.height) > 2048) {
+      throw new Error("Orçamento 3D excedido ou inválido no manifesto.");
+    }
+    byVersion.set(asset.versionId, asset);
+    assetIds.add(asset.assetId);
+  }
+  return { byVersion, fileIds };
 }
 
 export function publicBlobOrigin(origin: string | undefined) {
@@ -52,15 +113,15 @@ export function showroomOrigin() {
   if (process.env.VERCEL_ENV === "production") return publicBlobOrigin(process.env.RD19_PRODUCTION_BLOB_ORIGIN);
 }
 
-export function showroomBatch(origin: string) {
-  const { sourceId, versionId, credits } = dolphinMini;
+export function showroomBatch(origin: string, asset: ShowroomManifest = dolphinMini) {
+  const { sourceId, versionId, credits } = asset;
   return {
     schemaVersion: 1,
     sources: [{ id: sourceId, kind: "other", url: credits.sourceUrl, title: credits.title, publisher: credits.author }],
     media: (["cover", "glb"] as const).map(kind => ({
-      id: dolphinMini[kind].id, versionId, sourceId, kind, url: origin + showroomPath(dolphinMini[kind]),
+      id: asset[kind].id, versionId, sourceId, kind, url: origin + showroomPath(asset[kind], asset),
       active: true, reviewStatus: "verified" as const,
-      compatibilityNotes: "Exterior do Dolphin Mini GS brasileiro, ano-modelo 2027, com cinco lugares. " + credits.differences,
+      compatibilityNotes: asset.compatibilityNotes + " " + credits.differences,
     })),
   } satisfies { schemaVersion: 1 } & Pick<CatalogRecords, "sources" | "media">;
 }
