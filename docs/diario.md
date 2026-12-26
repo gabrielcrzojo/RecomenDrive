@@ -592,7 +592,7 @@ A [issue #39](https://github.com/gabrielcrzojo/RecomenDrive/issues/39) reúne o 
 | Proteção, RNF-05 | Limites compartilhados, ausência de texto bruto/credenciais nos logs observados, CSP, controle cross-site; chave no servidor | [RD-18](./operacao-demo.md), [RD-19](#rd-19). Cota do provedor compartilhada com deploys anteriores e risco residual de abuso. |
 | Publicação e recuperação, RNF-07 | Preview isolada, recuperação ensaiada, Production inaugural e smoke público aprovados | [RD-19](#rd-19), [catálogo](./catalogo.md#recuperacao), [mídia](./producao-3d.md#retirar-a-midia). |
 | Sessões de usuários (RD-17) | **Amostra incompleta: 0 participantes observados de 2–3 previstos** | [Matriz e relato do mantenedor](#matriz-rd-17). Gabriel, mantenedor, deve agendar sessões quando houver participantes e repetir o roteiro; não atribuir resultados técnicos a usuários externos. |
-| Documentação e tag, RF-09/RNF-08 | Tag publicada no SHA correto; documentação em validação | VitePress sem credenciais, links e imagens; CI disponibiliza estático por 30 dias. Conferir execução e artefato no PR da RD-20 antes do aceite. |
+| Documentação e tag, RF-09/RNF-08 | Tag publicada no SHA correto; build documental, lint, tipos e build da aplicação aprovados em clone limpo | VitePress sem credenciais, links e imagens; CI disponibiliza estático por 30 dias. Conferir execução e artefato no PR da RD-20 antes do aceite. |
 
 ### Roteiro de demonstração
 
@@ -604,7 +604,7 @@ A [issue #39](https://github.com/gabrielcrzojo/RecomenDrive/issues/39) reúne o 
 
 ### Build documental e acesso
 
-Repositório público; GitHub Pages não estava habilitado em 26/12. A [CI](https://github.com/gabrielcrzojo/RecomenDrive/actions/workflows/ci.yml) executa o build em checkout do SHA documental sem variáveis de catálogo nem IA e publica o artefato `documentacao-<SHA>` por 30 dias. A raiz inclui `release-build.json` com commit e execução. O artefato pode ser baixado por usuário autenticado com acesso ao repositório; como o link expira, o [índice Markdown](./index.md) é a referência permanente. Reproduza com `pnpm install --frozen-lockfile`, `pnpm docs:build` e `pnpm docs:preview` num clone sem credenciais da aplicação. Publicação como site hospedado fica sujeita à autorização e visibilidade da infraestrutura.
+Repositório público; GitHub Pages não estava habilitado em 26/12. A [CI](https://github.com/gabrielcrzojo/RecomenDrive/actions/workflows/ci.yml) executa o build em checkout do SHA documental sem variáveis de catálogo nem IA e publica o artefato `documentacao-<SHA>` por 30 dias. A raiz inclui `release-build.json` com commit e execução. O artefato pode ser baixado por usuário autenticado com acesso ao repositório; como o link expira, o [índice Markdown](./index.md) é a referência permanente. Reproduza com `pnpm install --frozen-lockfile`, `pnpm docs:build` e `pnpm docs:preview` num clone sem credenciais da aplicação. Publicação como site hospedado fica sujeita à autorização e visibilidade da infraestrutura. Em 26/12, o clone limpo do primeiro candidato (`d71f87d`) passou com Node 24.24.0 e pnpm 10.28.2: instalação congelada, build VitePress, lint, tipos e build Next.js, sem arquivos .env ou variáveis da aplicação. O pnpm informou scripts esbuild ignorados; os builds passaram. A CI deve repetir a suíte com PostgreSQL e Playwright no candidato documental final.
 
 ### Capturas sanitizadas da RD-20
 
