@@ -3,6 +3,7 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { markerFields, versionDetails, type VersionLookup } from "../../versions/contract.ts";
 import { nationalPrices } from "./prices.ts";
 import { selectVersionMedia } from "./showroom.ts";
+import { showroomOrigin } from "./showroom-manifest.ts";
 
 export async function catalogVersionDetails(db: Pick<NodePgDatabase, "execute">, { revision, versionIds }: VersionLookup) {
   const ids = sql.join(versionIds.map(id => sql`${id}`), sql`, `);
@@ -58,12 +59,7 @@ export async function catalogVersionDetails(db: Pick<NodePgDatabase, "execute">,
   const publication = rows[0];
   if (!publication) throw new Error("Catálogo sem revisão publicada");
   if (publication.revision_id !== revision) return { status: "revision_changed" } as const;
-  const origins = {
-    preview: process.env.RD14_BLOB_ORIGIN,
-    production: process.env.RD19_PRODUCTION_BLOB_ORIGIN,
-  };
-  const environment = process.env.VERCEL_ENV;
-  const origin = environment === "preview" || environment === "production" ? origins[environment] : undefined;
+  const origin = showroomOrigin();
   const byId = new Map(rows.flatMap(row => {
     if (!row.version_id || !row.detail) return [];
     const media = row.media && selectVersionMedia(row.version_id, row.media, origin);

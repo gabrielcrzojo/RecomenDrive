@@ -47,6 +47,11 @@ export function publicBlobOrigin(origin: string | undefined) {
   return origin && /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com$/.test(origin) ? origin : undefined;
 }
 
+export function showroomOrigin() {
+  if (process.env.VERCEL_ENV === "preview") return publicBlobOrigin(process.env.RD14_BLOB_ORIGIN);
+  if (process.env.VERCEL_ENV === "production") return publicBlobOrigin(process.env.RD19_PRODUCTION_BLOB_ORIGIN);
+}
+
 export function showroomBatch(origin: string) {
   const { sourceId, versionId, credits } = dolphinMini;
   return {

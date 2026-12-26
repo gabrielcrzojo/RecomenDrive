@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-26",
+  "operator": "Gabriel e Codex",
+  "device": {
+    "model": "iPhone 13 Pro Max",
+    "ios": "27.2.1",
+    "iosSource": "Safari no Mac, Inspeção de Apps e Dispositivos",
+    "safari": "Version/27.2",
+    "bodyWidthCssPx": 428
+  },
+  "preview": {
+    "url": "https://recomendrive-hwolzremj-gabrieldacruzteixeiraojo-6507.vercel.app",
+    "deploymentId": "dpl_4SDFR8KF4hNhHac9C6dnxC118EQH",
+    "sha": "4da0d01c3557c62a1154ceb95760bc1cd2063f80",
+    "revision": "rd-19-preview-1"
+  },
+  "vehicle": "byd-dolphin-mini-g1-2027-gs-38-88-kwh",
+  "search": {
+    "powertrain": "battery_electric",
+    "transmission": "automatic",
+    "maxPriceCents": 12000000
+  },
+  "asset": {
+    "url": "https://0eueqocjptcso0qw.public.blob.vercel-storage.com/showroom/dolphin-mini-gs-br-2027-exterior/a45edd9a0fc7523dad14671b53df455879b4388eb656c6087c377418df6fadbc.glb",
+    "sha256": "a45edd9a0fc7523dad14671b53df455879b4388eb656c6087c377418df6fadbc",
+    "hashSource": "Corpo recuperado das respostas capturadas no Safari"
+  },
+  "coldCache": {
+    "startedAt": "2026-12-26T03:51:00-03:00",
+    "clockPrecision": "minute",
+    "cacheDisabled": true,
+    "logClearedBeforeReload": true,
+    "reloadIgnoringCache": true,
+    "resourcesBeforeActivation": 22,
+    "glbBeforeActivation": 0,
+    "glbBytesBeforeActivation": 0,
+    "glbEntriesInHar": 1,
+    "harSha256": "d1e7b57f307d79dd325e8848af8657a64d3820b1da160fc780fc03c490e07c45",
+    "response": {
+      "startedAt": "2026-12-26T06:53:20.351Z",
+      "method": "GET",
+      "status": 200,
+      "mime": "model/gltf-binary",
+      "resourceBytes": 1167412,
+      "bodyBytes": 1087492,
+      "transferBytes": 1087908,
+      "durationMs": 278.342683,
+      "bodySha256Matches": true
+    },
+    "touchRotation": true,
+    "returnedToPoster": true
+  },
+  "blocked": {
+    "source": "Aba Rede do Web Inspector. A requisição bloqueada não consta do HAR.",
+    "scope": "URL exata do GLB",
+    "durationMs": 32.5,
+    "sentBytes": 0,
+    "receivedBytes": 0,
+    "resourceBytes": 0,
+    "httpStatus": null,
+    "mime": null,
+    "message": "Não foi possível abrir o modelo 3D. Você pode tentar novamente.",
+    "posterAlt": "Imagem do exterior de BYD Dolphin Mini GS 2027",
+    "posterSha256": "85c0e4410bd12e9ca656ed3a12e1c9a3c4837c6a630390d05407606156d3b86d",
+    "credits": "Imagem adaptada 2024 BYD Dolphin Mini, tonielpro520, CC BY 4.0",
+    "priceCents": 11999000,
+    "priceSource": "https://prod2.byd.com/br/Calculadorafinanceira"
+  },
+  "recovery": {
+    "overrideDisabled": true,
+    "glbEntriesInHar": 2,
+    "harSha256": "2f8b64bd573bda8901dd045b79cd9a8f2e2c7817ccd3b5c1697c323fc5b40215",
+    "response": {
+      "startedAt": "2026-12-26T06:59:49.999Z",
+      "method": "GET",
+      "status": 200,
+      "mime": "model/gltf-binary",
+      "resourceBytes": 1167412,
+      "bodyBytes": 1087501,
+      "transferBytes": 1087917,
+      "durationMs": 327.272449,
+      "bodySha256Matches": true
+    },
+    "rendered": true,
+    "touchRotation": true,
+    "overrideRemoved": true,
+    "defaultCacheRestored": true
+  }
+}
