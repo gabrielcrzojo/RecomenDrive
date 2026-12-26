@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { createConnection, createServer } from "node:net";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { Pool } from "pg";
@@ -60,6 +62,30 @@ test("RD-18: duas instâncias compartilham os tetos e preservam a busca manual",
   const attempts = async () => (await db.query("SELECT count(*)::int AS n FROM demo_limits.attempts")).rows[0].n;
 
   await db.query("UPDATE demo_limits.policy SET per_client = 2, per_minute = 3, per_day = 4");
+  await t.test("RD-19: admite a primeira busca com handshake acima de 750 ms", async scenario => {
+    const proxy = createServer(incoming => {
+      const timer = setTimeout(() => {
+        const upstream = createConnection({ host: url.hostname, port: Number(url.port || 5432) });
+        incoming.on("close", () => upstream.destroy());
+        upstream.on("error", () => incoming.destroy());
+        incoming.pipe(upstream).pipe(incoming);
+      }, 900);
+      incoming.on("close", () => clearTimeout(timer));
+      incoming.on("error", () => incoming.destroy());
+    });
+    proxy.listen(0, "127.0.0.1");
+    await once(proxy, "listening");
+    scenario.after(() => { proxy.close(); });
+    const address = proxy.address();
+    assert.ok(address && typeof address === "object");
+    const slow = new URL(url);
+    slow.host = `127.0.0.1:${address.port}`;
+    const app = await startApp(scenario, slow.href, { ...env, AI_INTERPRETER: "hybrid", GROQ_API_KEY: "" });
+    const result = await post(app.origin, body, "192.0.2.35");
+    assert.equal(result.http, 200);
+    assert.equal(result.body.status, "clarification");
+    assert.equal(await attempts(), 0);
+  });
   assert.deepEqual(await post(disabled.origin, body), unavailable);
   const polo = JSON.stringify({ mode: "text", query: "Volkswagen Polo" });
   assert.deepEqual(await post(disabled.origin, polo), unavailable);

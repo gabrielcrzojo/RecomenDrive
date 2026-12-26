@@ -24,13 +24,10 @@ export function withTextLimit(scope: "client" | "global", request: Request, inte
     const started = performance.now();
     let admitted: boolean | undefined;
     try {
-      const timeout = AbortSignal.timeout(750);
+      const timeout = AbortSignal.timeout(1_500);
       const deadline = signal ? AbortSignal.any([signal, timeout]) : timeout;
-      admitted = await runStage(() => {
-        if (scope === "global") return admitText(null, null);
-        const { key, windowId } = clientIdentity(request);
-        return admitText(key, windowId);
-      }, deadline);
+      const identity = () => scope === "global" ? null : clientIdentity(request);
+      admitted = await runStage(() => admitText(identity, deadline), deadline);
       deadline.throwIfAborted();
     } catch {
       admitted = undefined;
